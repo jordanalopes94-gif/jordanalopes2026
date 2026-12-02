@@ -1,0 +1,2086 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jordana Lopes | Portfólio UGC Creator</title>
+<meta name="description" content="Jordana Lopes, UGC Creator de Nepomuceno-MG. Conteúdos autênticos e estratégicos que conectam marcas e pessoas. Atendimento nacional.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Manrope:wght@400;500;700;800&family=Caveat:wght@500;700&family=Parisienne&family=Playfair+Display:ital,wght@0,600;1,500;1,600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --fundo:#f6f1eb;
+    --fundo-2:#eee5da;
+    --papel:#fffdfa;
+    --tinta:#211b17;
+    --tinta-suave:#5e544c;
+    --cafe:#3a2e27;
+    --caramelo:#b8612b;
+    --caramelo-claro:#e9c7a8;
+    --linha:#e2d7ca;
+    --raio:22px;
+    --sombra:0 1px 2px rgba(33,27,23,.05), 0 14px 40px rgba(33,27,23,.10);
+    --display:"Bricolage Grotesque", "Arial Black", system-ui, sans-serif;
+    --serifa:"Playfair Display", Georgia, serif;
+    --script:"Parisienne", "Segoe Script", cursive;
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:84px}
+  body{margin:0;font-family:"Manrope",system-ui,sans-serif;font-size:17px;line-height:1.65;color:var(--tinta);background:var(--fundo);overflow-x:hidden}
+  img{max-width:100%;display:block}
+  a{color:inherit}
+  h1,h2,h3{margin:0;line-height:1.05}
+  p{margin:0 0 1em}
+  ul{margin:0;padding:0;list-style:none}
+  .container{width:min(1180px, 100% - 48px);margin-inline:auto}
+  .pular{position:absolute;left:-9999px;top:8px;background:var(--tinta);color:#fff;padding:10px 14px;border-radius:8px;z-index:300}
+  .pular:focus{left:12px}
+  :focus-visible{outline:3px solid var(--caramelo);outline-offset:3px;border-radius:6px}
+
+  /* textos de apoio */
+  .sobrelinha{display:inline-flex;align-items:center;gap:12px;font-size:.78rem;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:var(--tinta-suave)}
+  .sobrelinha::before{content:"";width:34px;height:1.5px;background:var(--caramelo)}
+  .sobrelinha.centro::after{content:"";width:34px;height:1.5px;background:var(--caramelo)}
+  .script{font-family:var(--script);font-weight:400;color:var(--caramelo);text-transform:none;letter-spacing:0}
+  .titulo-secao{font-family:var(--display);font-weight:800;text-transform:uppercase;font-size:clamp(2rem,4.6vw,3.4rem);letter-spacing:-.01em;margin:10px 0 0}
+  .titulo-secao .script{font-size:1.2em;display:inline-block;margin-left:6px;transform:translateY(.08em)}
+  .cabeca{margin-bottom:38px}
+  .cabeca.centro{text-align:center}
+  .cabeca .apoio{color:var(--tinta-suave);max-width:52ch;margin:14px 0 0}
+  .cabeca.centro .apoio{margin-inline:auto}
+
+  .botao{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:15px 26px;border-radius:14px;font-weight:800;font-size:1rem;text-decoration:none;border:1.5px solid transparent;cursor:pointer;font-family:inherit;transition:transform .2s, box-shadow .2s, background .2s}
+  .botao:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(33,27,23,.18)}
+  .botao.escuro{background:var(--cafe);color:#fff}
+  .botao.escuro:hover{background:var(--tinta)}
+  .botao.claro{background:transparent;color:var(--tinta);border-color:var(--tinta)}
+  .botao.caramelo{background:var(--caramelo);color:#fff}
+
+  /* espaço de foto ou vídeo: degradê no lugar da imagem real */
+  .midia{position:relative;overflow:hidden;background:linear-gradient(160deg,#d8c3ad 0%,#b88b6a 55%,#6e4a35 100%);display:flex;align-items:flex-end}
+  .midia.t2{background:linear-gradient(160deg,#e6d6c4 0%,#c9a27f 50%,#8a5a3b 100%)}
+  .midia.t3{background:linear-gradient(160deg,#cfc6b8 0%,#8f8574 55%,#3f3a32 100%)}
+  .midia.t4{background:linear-gradient(160deg,#f0d9c2 0%,#d89a6a 50%,#a2532a 100%)}
+  .midia img,.midia video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .legenda-formato{position:relative;z-index:1;margin:14px;background:rgba(255,253,250,.9);color:var(--tinta);font-size:.76rem;font-weight:800;padding:5px 12px;border-radius:999px;letter-spacing:.02em}
+
+  /* ========== MENU FIXO ========== */
+  .topo{position:fixed;inset:0 0 auto 0;z-index:100;background:rgba(246,241,235,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid rgba(33,27,23,.06)}
+  .topo .container{display:flex;align-items:center;justify-content:space-between;height:74px;gap:18px}
+  .logo{font-family:var(--serifa);font-weight:600;font-size:1.35rem;text-decoration:none;white-space:nowrap}
+  .logo em{font-style:italic;font-weight:500}
+  .logo::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--caramelo);margin-left:5px}
+  .menu ul{display:flex;align-items:center;gap:6px}
+  .menu a{display:block;padding:8px 12px;text-decoration:none;font-size:.8rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;border-bottom:1.5px solid transparent}
+  .menu a:hover{border-bottom-color:var(--caramelo)}
+  .menu a.cta{background:var(--cafe);color:#fff;border-radius:12px;padding:12px 18px;letter-spacing:.06em;text-transform:none;font-size:.95rem;margin-left:10px;border:0}
+  .menu a.cta:hover{background:var(--tinta)}
+  .sanduiche{display:none;background:var(--papel);border:1.5px solid var(--tinta);border-radius:12px;width:48px;height:44px;cursor:pointer;padding:0;align-items:center;justify-content:center}
+  .sanduiche span,.sanduiche span::before,.sanduiche span::after{display:block;width:20px;height:2px;background:var(--tinta);position:relative;transition:transform .25s}
+  .sanduiche span::before,.sanduiche span::after{content:"";position:absolute;left:0}
+  .sanduiche span::before{top:-6px}.sanduiche span::after{top:6px}
+  .sanduiche[aria-expanded="true"] span{background:transparent}
+  .sanduiche[aria-expanded="true"] span::before{transform:translateY(6px) rotate(45deg)}
+  .sanduiche[aria-expanded="true"] span::after{transform:translateY(-6px) rotate(-45deg)}
+
+  section{padding:100px 0}
+
+  /* ========== CAPA ========== */
+  .capa{padding:120px 0 0;position:relative;background:repeating-linear-gradient(90deg, transparent 0 58px, rgba(33,27,23,.025) 58px 60px)}
+  .capa-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;min-height:calc(100vh - 170px)}
+  .local-capa{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .capa h1{font-family:var(--display);font-weight:800;text-transform:uppercase;font-size:clamp(2.6rem,6.4vw,5.2rem);letter-spacing:-.02em;line-height:.95;margin:22px 0 4px;color:var(--tinta)}
+  .capa h1 .suave{color:#b9aea3}
+  .capa h1 .script{display:block;font-size:1.05em;line-height:1.1;margin-top:6px}
+  /* nome em cima da foto da capa */
+  .nome-foto{position:absolute;z-index:3;left:50%;top:0;transform:translate(-50%,-62%);margin:0;white-space:nowrap;font-family:var(--serifa);font-weight:600;font-size:clamp(2.2rem,5.4vw,4.4rem);line-height:1;color:var(--tinta);text-shadow:0 2px 0 var(--fundo),0 0 18px var(--fundo)}
+  .nome-foto em{font-style:italic;font-weight:500;color:var(--caramelo)}
+  .capa .frase{font-size:1.12rem;color:var(--tinta-suave);max-width:44ch;margin:18px 0 20px}
+  /* três números da capa: mesmo tamanho, lado a lado */
+  .numeros-capa{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:560px;margin-bottom:30px}
+  .numeros-capa li{display:flex;flex-direction:column;justify-content:flex-start;background:var(--papel);border:1px solid var(--linha);border-radius:18px;padding:16px 16px 14px;box-shadow:var(--sombra)}
+  .numeros-capa strong{font-family:var(--display);font-weight:800;font-size:clamp(1.6rem,3vw,2.1rem);line-height:1;color:var(--tinta)}
+  .numeros-capa span{margin-top:8px;font-size:.8rem;line-height:1.3;font-weight:600;color:var(--tinta-suave)}
+  .botoes{display:flex;flex-wrap:wrap;gap:12px}
+  .foto-wrap{position:relative;align-self:end;margin-top:40px;justify-self:center;width:min(440px,100%)}
+  .foto-capa{aspect-ratio:4/5;border-radius:220px 220px 26px 26px;box-shadow:var(--sombra)}
+  .prova{position:absolute;z-index:2;display:flex;gap:12px;align-items:center;background:rgba(255,253,250,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.7);border-radius:16px;padding:12px 16px;box-shadow:var(--sombra);font-size:.86rem;line-height:1.35;max-width:250px;animation:flutuar 6s ease-in-out infinite}
+  .prova strong{font-family:var(--display);font-size:1.25rem;display:block;line-height:1.1}
+  .prova .icone{flex:0 0 38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--fundo-2);font-weight:800;color:var(--caramelo);font-size:.8rem}
+  /* provas ficam na metade de baixo da foto, longe do rosto */
+  .prova.p1{bottom:36%;left:-70px}
+  .prova.p2{bottom:17%;right:-40px;animation-delay:-2s}
+  .prova.p3{bottom:-4%;left:-30px;animation-delay:-4s}
+  @keyframes flutuar{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+
+  /* faixa escura com marcas */
+  .faixa{background:var(--cafe);color:#f4e8dc;overflow:hidden;padding:16px 0;margin-top:56px}
+  .faixa-trilho{display:flex;gap:34px;width:max-content;animation:rolar 70s linear infinite}
+  .faixa-trilho span{font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:.88rem;white-space:nowrap}
+  .faixa-trilho span::after{content:"✦";color:var(--caramelo-claro);margin-left:34px}
+  .faixa-trilho.com-logos{gap:18px;align-items:center}
+  .faixa-trilho.com-logos span::after{content:none}
+  .logo-marca{flex:0 0 auto;width:64px;height:64px;border-radius:50%;background:#fff;overflow:hidden;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+  .logo-marca img{width:100%;height:100%;object-fit:contain}
+  .faixa:hover .faixa-trilho{animation-play-state:paused}
+  @keyframes rolar{to{transform:translateX(-50%)}}
+
+  /* ========== QUEM SOU EU ========== */
+  .sobre{background:var(--papel);position:relative;overflow:hidden}
+  .sobre-grid{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center}
+  /* colagem de três fotos estilo polaroid */
+  .colagem{position:relative;height:560px;max-width:520px;width:100%;justify-self:center}
+  .polaroid{position:absolute;background:#fff;padding:12px 12px 46px;box-shadow:0 18px 40px rgba(33,27,23,.18);border-radius:6px;transition:transform .4s}
+  .polaroid .midia{border-radius:3px}
+  .polaroid figcaption{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-family:var(--script);font-size:1.5rem;color:var(--tinta);line-height:1}
+  .polaroid.a{width:56%;top:2%;left:0;transform:rotate(-6deg);z-index:2}
+  .polaroid.a .midia{aspect-ratio:4/5}
+  .polaroid.b{width:46%;top:16%;right:0;transform:rotate(5deg);z-index:3}
+  .polaroid.b .midia{aspect-ratio:1/1}
+  .polaroid.c{width:50%;bottom:0;left:30%;transform:rotate(-2deg);z-index:4}
+  .polaroid.c .midia{aspect-ratio:5/4}
+  .polaroid:hover{transform:rotate(0) scale(1.04);z-index:6}
+  .fita{position:absolute;top:-12px;left:50%;width:90px;height:26px;background:rgba(233,199,168,.75);transform:translateX(-50%) rotate(-3deg)}
+  .selo{position:absolute;z-index:5;top:-10px;right:4%;width:136px;height:136px;border-radius:50%;background:var(--caramelo);color:#fff;display:grid;place-items:center;text-align:center;font-weight:800;font-size:.74rem;line-height:1.2;padding:10px;box-shadow:var(--sombra);animation:girar 18s linear infinite}
+  .selo b{font-family:var(--display);font-size:1.8rem;display:block}
+  @keyframes girar{50%{transform:rotate(8deg)}}
+  .sobre h2{font-family:var(--script);font-weight:400;font-size:clamp(3rem,6.4vw,4.8rem);color:var(--tinta);margin:10px 0 10px;line-height:1}
+  .sobre h2 em{font-style:normal;color:var(--caramelo)}
+  .manifesto{font-family:var(--serifa);font-style:italic;font-size:clamp(1.25rem,2.2vw,1.55rem);line-height:1.35;color:var(--tinta);margin:0 0 18px;max-width:30ch}
+  .manifesto mark{background:linear-gradient(transparent 60%, var(--caramelo-claro) 60%);color:inherit;padding:0 2px}
+  .sobre p{color:var(--tinta-suave)}
+  /* quatro papéis que ela faz */
+  .papeis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:22px 0}
+  .papel{background:var(--fundo);border:1px solid var(--linha);border-radius:18px;padding:14px 16px;transition:background .25s, color .25s, transform .25s}
+  .papel:hover{background:var(--cafe);color:#fff;transform:translateY(-3px)}
+  .papel:hover p{color:#e9ddd1}
+  .papel strong{display:flex;align-items:center;gap:8px;font-size:.98rem}
+  .papel strong span{font-size:1.1rem}
+  .papel p{margin:4px 0 0;font-size:.86rem;line-height:1.45}
+  .promessas{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+  .promessas li{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--cafe);border-radius:999px;padding:7px 14px;font-weight:700;font-size:.88rem}
+  .promessas li::before{content:"✓";width:20px;height:20px;border-radius:50%;background:var(--cafe);color:#fff;display:grid;place-items:center;font-size:.7rem}
+  .assinatura{font-family:var(--script);font-size:2.6rem;color:var(--caramelo);line-height:1}
+  .rodape-sobre{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;font-weight:700;font-size:.9rem}
+  .giro-papeis{margin-top:70px;border-block:1px solid var(--linha);overflow:hidden;padding:14px 0}
+  .giro-papeis .faixa-trilho span{font-family:var(--serifa);font-style:italic;font-weight:500;letter-spacing:0;text-transform:none;font-size:1.6rem;color:var(--tinta)}
+  .giro-papeis .faixa-trilho span::after{color:var(--caramelo)}
+  .giro-papeis .faixa-trilho{animation-direction:reverse;animation-duration:40s}
+
+  /* ========== DESTAQUES ========== */
+  .cabeca-linha{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap}
+  .contagem{font-family:var(--display);font-size:1rem;color:var(--tinta-suave);vertical-align:super;margin-left:6px}
+  .destaques{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+  .card-video{display:block;text-decoration:none;color:inherit}
+  .card-video .tela{position:relative;border-radius:var(--raio);overflow:hidden;box-shadow:var(--sombra);aspect-ratio:9/16;transition:transform .35s}
+  .card-video .tela .midia{position:absolute;inset:0;align-items:flex-start}
+  .card-video:hover .tela{transform:translateY(-6px)}
+  .card-video .tela::after{content:"";position:absolute;inset:0;background:linear-gradient(to top, rgba(20,15,12,.85) 0%, rgba(20,15,12,0) 55%);pointer-events:none}
+  .etiqueta{position:absolute;top:14px;left:14px;z-index:2;background:rgba(255,253,250,.92);color:var(--tinta);font-size:.72rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:6px 12px;border-radius:999px}
+  .card-video .legenda-formato{position:absolute;top:14px;right:0;margin:0 14px}
+  .play{position:absolute;top:50%;left:50%;z-index:2;transform:translate(-50%,-50%);width:66px;height:66px;border-radius:50%;background:rgba(58,46,39,.82);display:grid;place-items:center;transition:transform .25s, background .25s}
+  .play::before{content:"";border-left:18px solid #fff;border-top:11px solid transparent;border-bottom:11px solid transparent;margin-left:5px}
+  .card-video:hover .play{transform:translate(-50%,-50%) scale(1.1);background:var(--caramelo)}
+  .card-video .sobreposto{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:20px 22px;color:#fff}
+  .card-video .num{font-family:var(--display);font-weight:800;font-size:2.6rem;line-height:1}
+  .card-video .rot{display:block;font-size:.76rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;opacity:.85;margin-top:4px}
+  .card-video h3{font-family:var(--serifa);font-style:italic;font-weight:600;font-size:1.3rem;margin:16px 0 6px}
+  .card-video p{font-size:.95rem;color:var(--tinta-suave);margin:0}
+
+  /* ========== TRABALHOS ========== */
+  .trabalhos{background:var(--fundo-2)}
+  /* atalhos de nicho: grudam no topo enquanto a pessoa rola pelos trabalhos */
+  .nichos-nav{position:sticky;top:74px;z-index:20;background:rgba(238,229,218,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:12px 0;margin-bottom:20px;border-bottom:1px solid var(--linha)}
+  .nichos-nav ul{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px}
+  .nichos-nav ul::-webkit-scrollbar{display:none}
+  .nichos-nav a{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;text-decoration:none;font-weight:700;font-size:.9rem;padding:9px 16px;border-radius:999px;border:1px solid var(--linha);background:var(--papel);transition:background .2s, color .2s, border-color .2s}
+  .nichos-nav a small{font-size:.72rem;opacity:.6;font-weight:800}
+  .nichos-nav a:hover{border-color:var(--cafe)}
+  .nichos-nav a.ativo{background:var(--cafe);border-color:var(--cafe);color:#fff}
+  /* cada nicho é uma esteira que corre para o lado */
+  .nichos-nav a small{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--fundo-2);color:var(--caramelo);opacity:1}
+  .nichos-nav a.ativo small{background:var(--caramelo);color:#fff}
+  .esteira-bloco{padding:40px 0 10px;scroll-margin-top:150px;border-bottom:1px solid var(--linha)}
+  .esteira-bloco:last-child{border-bottom:0}
+  /* nicho: número grande + nome */
+  .nicho-titulo{display:flex;align-items:center;gap:16px;font-family:var(--display);font-weight:800;text-transform:uppercase;font-size:clamp(1.8rem,4vw,2.8rem);letter-spacing:-.01em;margin-bottom:12px}
+  .nicho-num{display:grid;place-items:center;flex:0 0 auto;width:1.6em;height:1.6em;border-radius:50%;background:var(--cafe);color:#fff;font-size:.7em}
+  .subs-atalhos{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 6px;font-size:.86rem;font-weight:700;color:var(--tinta-suave)}
+  .subs-atalhos span::before{content:"·";color:var(--caramelo);margin-right:6px;font-weight:800}
+  /* subtópico: 1.1, 1.2... */
+  .sub-bloco{padding-top:22px}
+  .esteira-topo{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:12px}
+  .esteira-topo h4{margin:0;display:flex;align-items:baseline;gap:10px;font-family:var(--serifa);font-weight:600;font-style:italic;font-size:clamp(1.2rem,2.2vw,1.5rem)}
+  .sub-num{font-family:var(--display);font-style:normal;font-weight:800;font-size:.8em;color:var(--caramelo);min-width:2.2em}
+  .esteira-topo h4 small{font-family:var(--display);font-style:normal;font-size:.62em;color:var(--tinta-suave);margin-left:2px}
+  .setas{display:flex;gap:8px;flex:0 0 auto}
+  .setas button{width:44px;height:44px;border-radius:50%;border:1px solid var(--tinta);background:transparent;cursor:pointer;font-size:1.1rem;color:var(--tinta);transition:background .2s, color .2s}
+  .setas button:hover{background:var(--cafe);color:#fff;border-color:var(--cafe)}
+  .esteira{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:6px 2px 18px;scrollbar-width:thin;scrollbar-color:var(--caramelo) transparent}
+  .esteira::-webkit-scrollbar{height:6px}
+  .esteira::-webkit-scrollbar-thumb{background:var(--caramelo);border-radius:6px}
+  .trabalho{flex:0 0 230px;scroll-snap-align:start;background:var(--papel);border-radius:var(--raio);overflow:hidden;box-shadow:var(--sombra);display:flex;flex-direction:column;transition:transform .3s}
+  .trabalho:hover{transform:translateY(-4px)}
+  .trabalho .midia{aspect-ratio:4/5}
+  .trabalho .etiqueta{top:12px;left:12px}
+  .trabalho .corpo{padding:16px 18px 20px}
+  .trabalho .formato{font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--caramelo)}
+  .trabalho h3{font-family:var(--serifa);font-weight:600;font-size:1.18rem;margin:6px 0 6px}
+  .trabalho p{font-size:.92rem;color:var(--tinta-suave);margin:0}
+  .nota{margin-top:28px;font-size:.95rem;color:var(--tinta-suave);text-align:center}
+  .nota a{font-weight:800;color:var(--caramelo)}
+
+  /* ========== SERVIÇOS ========== */
+  .servicos-secao{position:relative;overflow:hidden}
+  .fundo-palavra{position:absolute;inset:40px 0 auto 0;z-index:0;pointer-events:none;font-family:var(--display);font-weight:800;text-transform:uppercase;font-size:clamp(4rem,13vw,10rem);line-height:.9;color:transparent;-webkit-text-stroke:1.5px rgba(33,27,23,.07);white-space:nowrap;user-select:none}
+  .servicos-grid{position:relative;z-index:1;display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:center}
+  .foto-servicos{aspect-ratio:4/5;border-radius:var(--raio);box-shadow:var(--sombra)}
+  .servicos{display:grid;gap:12px;counter-reset:s}
+  .servico{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;background:rgba(255,253,250,.86);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--linha);border-radius:18px;padding:16px 20px;transition:transform .25s, border-color .25s}
+  .servico:hover{transform:translateX(6px);border-color:var(--caramelo)}
+  .servico .n{grid-row:span 2;font-family:var(--display);font-weight:800;color:var(--caramelo);font-size:1.1rem;padding-top:2px}
+  .servico h3{font-size:1.08rem;font-weight:800}
+  .servico p{margin:0;font-size:.93rem;color:var(--tinta-suave)}
+  .formatos{margin-top:16px;font-size:.92rem;color:var(--tinta-suave)}
+
+  /* ========== NÚMEROS E DEPOIMENTOS ========== */
+  .numeros{background:var(--papel)}
+  .caso{display:grid;grid-template-columns:.7fr 1.3fr;gap:48px;align-items:center;margin-bottom:70px}
+  .caso .tela{aspect-ratio:9/16;max-width:320px;border-radius:var(--raio);box-shadow:var(--sombra);justify-self:center;width:100%}
+  .caso h3{font-family:var(--script);font-weight:400;font-size:clamp(2.2rem,4.6vw,3.2rem);color:var(--tinta);margin-bottom:12px}
+  .caso .grande{font-family:var(--display);font-weight:800;text-transform:uppercase;font-size:clamp(1.3rem,2.6vw,1.8rem);line-height:1.15;margin:8px 0 18px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+  .chips li{background:var(--fundo);border:1px solid var(--linha);border-radius:14px;padding:10px 14px;min-width:96px}
+  .chips strong{display:block;font-family:var(--display);font-size:1.15rem;line-height:1.1}
+  .chips span{font-size:.76rem;color:var(--tinta-suave);font-weight:700}
+  .caso p{color:var(--tinta-suave)}
+  .metricas{display:grid;grid-template-columns:repeat(4,1fr);border-block:1px solid var(--linha);margin-bottom:56px}
+  .metrica{padding:30px 22px;text-align:center}
+  .metrica + .metrica{border-left:1px solid var(--linha)}
+  .metrica strong{display:block;font-family:var(--display);font-weight:800;font-size:clamp(2rem,3.6vw,2.8rem);line-height:1;color:var(--tinta)}
+  .metrica span{display:block;margin-top:8px;font-size:.88rem;color:var(--tinta-suave);font-weight:600}
+  .resultados{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;margin-bottom:70px}
+  .resultado{background:var(--cafe);color:#f6ece2;border-radius:var(--raio);padding:28px 30px}
+  .resultado .destaque-num{font-family:var(--display);font-weight:800;font-size:2.2rem;color:var(--caramelo-claro);line-height:1;display:block;margin-bottom:10px}
+  .resultado h3{font-size:1.15rem;font-weight:800;margin-bottom:6px}
+  .resultado p{margin:0;opacity:.85;font-size:.96rem}
+  .depoimentos{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .depoimento{background:var(--fundo);border-radius:20px;padding:24px 22px;display:flex;flex-direction:column;border:1px solid var(--linha)}
+  .depoimento blockquote{margin:0 0 18px;font-family:var(--serifa);font-style:italic;font-size:1.08rem;line-height:1.45;flex:1}
+  .depoimento blockquote::before{content:"“";display:block;font-family:var(--serifa);font-size:3rem;line-height:.6;color:var(--caramelo);margin-bottom:8px}
+  .depoimento cite{font-style:normal;font-weight:800;font-size:.95rem}
+  .depoimento .empresa{font-size:.84rem;color:var(--tinta-suave)}
+
+  /* ========== CONTATO ========== */
+  .contato-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:48px;align-items:start}
+  .contato h2{font-family:var(--script);font-weight:400;font-size:clamp(2.8rem,6vw,4.2rem);line-height:1;margin:12px 0 16px}
+  .contato .apoio{color:var(--tinta-suave);max-width:40ch}
+  .canais{display:grid;gap:10px;margin-top:22px}
+  .canal{display:flex;align-items:center;gap:14px;text-decoration:none;background:var(--papel);border:1px solid var(--linha);border-radius:16px;padding:12px 16px;transition:border-color .2s, transform .2s}
+  .canal:hover{border-color:var(--caramelo);transform:translateX(4px)}
+  .canal .ic{flex:0 0 40px;height:40px;border-radius:12px;background:var(--cafe);color:#fff;display:grid;place-items:center;font-weight:800;font-size:.78rem}
+  .canal b{display:block;font-size:.95rem}
+  .canal small{color:var(--tinta-suave);font-size:.86rem;overflow-wrap:anywhere}
+  .cartao-form{background:var(--papel);border:1px solid var(--linha);border-radius:26px;padding:30px;box-shadow:var(--sombra)}
+  .duas{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .campo{margin-bottom:16px}
+  label{display:block;font-size:.74rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;margin-bottom:8px}
+  input,textarea{width:100%;font:inherit;font-size:1rem;padding:13px 16px;border:1px solid var(--linha);border-radius:14px;background:var(--fundo);color:var(--tinta)}
+  input:focus,textarea:focus{outline:none;border-color:var(--cafe);box-shadow:0 0 0 3px rgba(184,97,43,.18);background:#fff}
+  textarea{min-height:130px;resize:vertical}
+  .cartao-form .botao{width:100%}
+  .confirmacao{display:none;text-align:center;padding:36px 10px}
+  .confirmacao.ativo{display:block}
+  .confirmacao .grande{font-family:var(--script);font-size:2.6rem;color:var(--caramelo);line-height:1;margin-bottom:8px}
+
+  /* ========== CADA NICHO COM A SUA CARA ========== */
+  .esteira-bloco{--bg:var(--fundo-2);--txt:var(--tinta);--txt2:var(--tinta-suave);--acento:var(--caramelo);--card:var(--papel);
+    position:relative;overflow:hidden;margin-inline:calc(50% - 50vw);padding:70px calc(50vw - 50%) 50px;background:var(--bg);color:var(--txt);border-bottom:0}
+  .esteira-bloco > *{position:relative;z-index:1}
+  .palavra-fundo{position:absolute !important;z-index:0 !important;right:-2vw;top:20px;font-family:var(--display);font-weight:800;text-transform:uppercase;font-size:clamp(5rem,16vw,14rem);line-height:.85;color:transparent;-webkit-text-stroke:1.5px var(--txt);opacity:.08;white-space:nowrap;pointer-events:none;user-select:none}
+  .esteira-bloco .nicho-titulo{color:var(--txt)}
+  .esteira-bloco .nicho-num{background:var(--acento);color:var(--bg)}
+  .nicho-frase{margin:-4px 0 14px;font-size:1.05rem;color:var(--txt2);max-width:52ch}
+  .esteira-bloco .subs-atalhos{color:var(--txt2)}
+  .esteira-bloco .subs-atalhos span::before{color:var(--acento)}
+  .esteira-bloco .esteira-topo h4{color:var(--txt)}
+  .esteira-bloco .sub-num{color:var(--acento)}
+  .esteira-bloco .esteira-topo h4 small,.esteira-bloco .sub-desc{color:var(--txt2)}
+  .esteira-bloco .setas button{border-color:var(--txt);color:var(--txt)}
+  .esteira-bloco .setas button:hover{background:var(--acento);border-color:var(--acento);color:var(--bg)}
+  .esteira-bloco .trabalho{background:var(--card);color:var(--txt)}
+  .esteira-bloco .esteira{scrollbar-color:var(--acento) transparent}
+  .esteira-bloco .esteira::-webkit-scrollbar-thumb{background:var(--acento)}
+
+  /* 1 FITNESS: escuro, energia de academia, cards com faixa neon */
+  .tema-fitness{--bg:#191512;--txt:#f7efe6;--txt2:#bfb2a5;--acento:#d4f54a;--card:#26201b}
+  .tema-fitness .nicho-titulo{font-size:clamp(2.4rem,6vw,4.4rem);font-style:italic;letter-spacing:-.03em}
+  .tema-fitness .trabalho{border-radius:6px;box-shadow:none;border-bottom:5px solid var(--acento);transform:skewX(-4deg)}
+  .tema-fitness .trabalho > *{transform:skewX(4deg)}
+  .tema-fitness .trabalho:hover{transform:skewX(-4deg) translateY(-6px)}
+  .tema-fitness .trabalho h3{text-transform:uppercase;letter-spacing:.06em;font-family:var(--display);font-size:.9rem}
+  .tema-fitness .play-redondo{background:var(--acento);border-color:var(--acento)}
+  .tema-fitness .play-redondo::before{border-left-color:#191512}
+
+  /* 2 MODA: revista, polaroids tortinhas com legenda escrita à mão */
+  .tema-moda{--bg:#f4e8df;--txt:#2b1f1a;--txt2:#7a6556;--acento:#b5476b;--card:#fff}
+  .tema-moda .nicho-titulo{font-family:var(--serifa);text-transform:none;font-style:italic;font-weight:600;font-size:clamp(2.6rem,6vw,4.6rem)}
+  .tema-moda .nicho-num{border-radius:4px}
+  .tema-moda .trabalho{padding:10px 10px 0;border-radius:4px;box-shadow:0 12px 28px rgba(43,31,26,.16)}
+  .tema-moda .trabalho:nth-child(odd){transform:rotate(-2deg)}
+  .tema-moda .trabalho:nth-child(even){transform:rotate(2deg) translateY(14px)}
+  .tema-moda .trabalho:hover{transform:rotate(0) scale(1.03)}
+  .tema-moda .trabalho .video-card{border-radius:2px}
+  .tema-moda .trabalho .corpo{text-align:center;padding:8px 6px 12px}
+  .tema-moda .trabalho h3{font-family:var(--script);font-weight:400;font-size:1.45rem;line-height:1.1}
+  .tema-moda .esteira{padding-bottom:34px}
+
+  /* 3 CUIDADOS PESSOAIS: rosé, cards em arco, calmos */
+  .tema-cuidados{--bg:#f3dfdb;--txt:#3b2a2a;--txt2:#8a6a66;--acento:#c4707a;--card:transparent}
+  .tema-cuidados .nicho-titulo{font-family:var(--script);text-transform:none;font-weight:400;font-size:clamp(3rem,7vw,5rem)}
+  .tema-cuidados .nicho-num{font-family:var(--display);font-size:.45em}
+  .tema-cuidados .trabalho{box-shadow:none;background:transparent}
+  .tema-cuidados .trabalho .video-card{border-radius:999px 999px 26px 26px;box-shadow:0 14px 30px rgba(196,112,122,.3)}
+  .tema-cuidados .trabalho .corpo{text-align:center}
+  .tema-cuidados .trabalho h3{font-family:var(--serifa);font-style:italic}
+
+  /* 4 ESTÉTICA: verde sálvia, molduras finas deslocadas */
+  .tema-estetica{--bg:#e3eadf;--txt:#24312a;--txt2:#617366;--acento:#557a63;--card:transparent}
+  .tema-estetica .nicho-titulo{font-family:var(--serifa);text-transform:none;font-weight:600;letter-spacing:.01em}
+  .tema-estetica .nicho-num{background:transparent;color:var(--acento);border:2px solid var(--acento)}
+  .tema-estetica .trabalho{box-shadow:none;background:transparent;overflow:visible;padding:10px}
+  .tema-estetica .trabalho .video-card{border-radius:18px;outline:1.5px solid var(--acento);outline-offset:8px}
+  .tema-estetica .trabalho .corpo{padding-top:18px}
+  .tema-estetica .trabalho h3{font-weight:700;letter-spacing:.04em;text-transform:uppercase;font-size:.82rem;color:var(--acento)}
+
+  /* 5 GASTRONOMIA: cardápio, vídeos em pratos redondos */
+  .tema-gastronomia{--bg:#a9542a;--txt:#fff4e8;--txt2:#f3d2b8;--acento:#ffd9a8;--card:transparent}
+  .tema-gastronomia .nicho-titulo{font-family:var(--serifa);font-style:italic;text-transform:none}
+  .tema-gastronomia .trabalho{box-shadow:none;background:transparent;text-align:center}
+  .tema-gastronomia .trabalho .video-card{border-radius:16px;border:7px solid #fff4e8;box-shadow:0 0 0 2px var(--acento),0 18px 34px rgba(0,0,0,.3)}
+  .tema-gastronomia .trabalho:hover .video-card{transform:rotate(-2deg) translateY(-4px)}
+  .tema-gastronomia .video-card{transition:transform .4s}
+  .tema-gastronomia .trabalho .corpo{padding:14px 4px}
+  .tema-gastronomia .trabalho h3{font-family:var(--serifa);font-style:italic;font-size:1.15rem}
+  .tema-gastronomia .trabalho h3::after{content:"· · · · ·";display:block;color:var(--acento);letter-spacing:.2em;font-style:normal;font-size:.8rem;margin-top:2px}
+
+  /* 6 TECNOLOGIA: vídeos dentro de um celular */
+  .tema-tecnologia{--bg:#12161c;--txt:#eef4fb;--txt2:#93a3b5;--acento:#6fd0ff;--card:transparent}
+  .tema-tecnologia .nicho-titulo{font-family:var(--display);letter-spacing:.04em}
+  .tema-tecnologia .nicho-titulo::after{content:"_";color:var(--acento);animation:piscar 1s steps(1) infinite}
+  @keyframes piscar{50%{opacity:0}}
+  .tema-tecnologia .trabalho{box-shadow:none;background:transparent}
+  .tema-tecnologia .trabalho .video-card{border:9px solid #05070a;border-radius:34px;box-shadow:0 0 0 1.5px #39424e,0 20px 40px rgba(0,0,0,.5)}
+  .tema-tecnologia .trabalho .video-card::before{content:"";position:absolute;top:8px;left:50%;transform:translateX(-50%);width:34%;height:16px;border-radius:12px;background:#05070a;z-index:3}
+  .tema-tecnologia .trabalho h3{font-family:ui-monospace,Consolas,monospace;font-size:.85rem;color:var(--acento)}
+
+  /* 7 OUTROS: adesivos coloridos */
+  .tema-outros{--bg:#fbf4ea;--txt:#2a211c;--txt2:#6e625a;--acento:#e0632e;--card:#fff}
+  .tema-outros .nicho-titulo{font-family:var(--display)}
+  .tema-outros .trabalho{border:3px solid var(--cor, #e0632e);border-radius:22px;box-shadow:6px 6px 0 var(--cor, #e0632e)}
+  .tema-outros .trabalho:nth-child(5n+1){--cor:#e0632e;transform:rotate(-2deg)}
+  .tema-outros .trabalho:nth-child(5n+2){--cor:#3d8bd9;transform:rotate(1.5deg)}
+  .tema-outros .trabalho:nth-child(5n+3){--cor:#2fa36b;transform:rotate(-1deg)}
+  .tema-outros .trabalho:nth-child(5n+4){--cor:#d9a52b;transform:rotate(2deg)}
+  .tema-outros .trabalho:nth-child(5n+5){--cor:#b5476b;transform:rotate(-1.5deg)}
+  .tema-outros .trabalho:hover{transform:rotate(0) translateY(-6px)}
+  .tema-outros .trabalho .video-card{border-radius:18px 18px 0 0}
+  .tema-outros .trabalho h3{font-weight:800}
+
+  /* assinatura em cima da foto e "pessoas" perto de "marcas e" */
+  .nome-foto{font-family:var(--script) !important;font-weight:400 !important;font-size:clamp(3rem,6.6vw,5.4rem) !important;transform:translate(-50%,-92%) rotate(-5deg) !important;color:var(--tinta) !important;line-height:1.1 !important}
+  .nome-foto em{font-style:normal !important;color:var(--caramelo) !important}
+  .nome-foto::after{content:"";display:block;height:2px;width:70%;margin:-6px auto 0;background:linear-gradient(90deg,transparent,var(--caramelo),transparent)}
+  .foto-wrap{margin-top:70px !important}
+  .capa h1 .script{display:inline !important;margin:0 0 0 .08em !important;font-size:1em !important}
+  .capa h1 .junto{white-space:nowrap}
+  @media (max-width: 420px){.capa h1 .junto{white-space:normal}}
+
+  @media (max-width: 600px){
+    .esteira-bloco{padding-top:56px;padding-bottom:36px}
+    .tema-gastronomia .trabalho{flex-basis:62%}
+    .tema-fitness .trabalho{transform:none}.tema-fitness .trabalho > *{transform:none}
+  }
+
+  /* ========== NICHOS EM ABAS ========== */
+  .nichos-nav{position:relative !important;top:auto !important;background:transparent !important;backdrop-filter:none !important;border-bottom:0 !important;padding:0 0 26px !important;margin:0 !important}
+  .nichos-nav ul{flex-wrap:wrap;justify-content:center;overflow:visible}
+  .nichos-nav button{white-space:nowrap;display:inline-flex;align-items:center;gap:8px;font:inherit;font-weight:700;font-size:.95rem;padding:11px 18px;border-radius:999px;border:1px solid var(--linha);background:var(--papel);color:var(--tinta);cursor:pointer;transition:transform .2s, background .2s, color .2s}
+  .nichos-nav button:hover{transform:translateY(-2px);border-color:var(--cafe)}
+  .nichos-nav button small{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--fundo-2);color:var(--caramelo);font-weight:800;font-size:.75rem}
+  .nichos-nav button em{font-style:normal;font-size:.75rem;opacity:.55;font-weight:800}
+  .nichos-nav button.ativo{background:var(--cafe);color:#fff;border-color:var(--cafe);transform:scale(1.04)}
+  .nichos-nav button.ativo small{background:var(--caramelo);color:#fff}
+  .esteira-bloco[hidden],.sub-bloco[hidden]{display:none !important}
+  .esteira-bloco{border-radius:0;padding-top:56px}
+  .esteira-bloco.entrando,.sub-bloco.entrando{animation:entrar .5s cubic-bezier(.2,.7,.2,1)}
+  @keyframes entrar{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+  .painel-topo{display:flex;align-items:flex-end;justify-content:space-between;gap:20px}
+  .sub-abas{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:4px 2px 6px;margin:10px 0 4px}
+  .sub-abas::-webkit-scrollbar{display:none}
+  .sub-abas button{flex:0 0 auto;font:inherit;font-size:.9rem;font-weight:700;padding:9px 16px;border-radius:999px;border:1.5px solid color-mix(in srgb, var(--txt) 25%, transparent);background:transparent;color:var(--txt);cursor:pointer;transition:.2s}
+  .sub-abas button b{color:var(--acento);margin-right:2px}
+  .sub-abas button small{opacity:.6;font-weight:800;font-size:.72rem;margin-left:2px}
+  .sub-abas button:hover{border-color:var(--acento)}
+  .sub-abas button.ativo{background:var(--acento);border-color:var(--acento);color:var(--bg)}
+  .sub-abas button.ativo b{color:var(--bg)}
+  /* cards maiores, 3 por vez no computador */
+  .esteira-bloco .trabalho{flex:0 0 calc((100% - 36px) / 3)}
+  @media (max-width: 960px){ .esteira-bloco .trabalho{flex-basis:46%} .tema-gastronomia .trabalho{flex-basis:46% !important} }
+  @media (max-width: 600px){ .esteira-bloco .trabalho,.tema-gastronomia .trabalho{flex-basis:76% !important} }
+
+  /* ver por abas ou ver tudo */
+  .modo-ver{display:flex;justify-content:center;gap:6px;margin:0 auto 18px;background:var(--papel);border:1px solid var(--linha);border-radius:999px;padding:5px;width:max-content;max-width:100%}
+  .modo-ver button{font:inherit;font-weight:800;font-size:.85rem;border:0;background:transparent;color:var(--tinta-suave);padding:9px 16px;border-radius:999px;cursor:pointer}
+  .modo-ver button.ativo{background:var(--caramelo);color:#fff}
+  #esteiras.modo-tudo .esteira-bloco[hidden],#esteiras.modo-tudo .sub-bloco[hidden]{display:block !important}
+  #esteiras.modo-tudo .sub-abas{display:none}
+  #esteiras.modo-tudo .esteira-bloco{scroll-margin-top:84px}
+  #esteiras.modo-tudo ~ .filme{margin-top:40px}
+  .trabalhos.ver-tudo .nichos-nav{position:sticky !important;top:74px !important;z-index:30;background:rgba(238,229,218,.96) !important;padding:10px 0 !important}
+  .trabalhos.ver-tudo .nichos-nav ul{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto}
+  .trabalhos.ver-tudo .nichos-nav button{flex:0 0 auto}
+  /* botão de próximo nicho */
+  .painel-rodape{display:flex;justify-content:flex-end;margin-top:30px}
+  .proximo-nicho{display:inline-flex;align-items:center;gap:14px;font:inherit;text-decoration:none;cursor:pointer;background:var(--acento);color:var(--bg);border:0;border-radius:999px;padding:12px 14px 12px 24px;transition:transform .25s, gap .25s}
+  .proximo-nicho span{font-size:.78rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;opacity:.8}
+  .proximo-nicho b{font-family:var(--display);font-size:1.05rem}
+  .proximo-nicho i{font-style:normal;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--bg);color:var(--acento);font-size:1.1rem}
+  .proximo-nicho:hover{transform:translateX(4px);gap:20px}
+  @media (max-width: 600px){ .painel-rodape{justify-content:stretch} .proximo-nicho{width:100%;justify-content:space-between} .proximo-nicho span{display:none} }
+
+  /* post-it com a descrição do subtópico */
+  .sub-desc.postit{position:relative;display:inline-block;max-width:340px;margin:14px 0 6px;padding:16px 18px 18px;background:#fff3a8;color:#3a3020 !important;font-family:"Caveat", var(--script);font-size:1.3rem;line-height:1.2;transform:rotate(-1.8deg);box-shadow:0 10px 18px rgba(0,0,0,.18), inset 0 -10px 18px rgba(0,0,0,.04);clip-path:polygon(0 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%)}
+  .sub-desc.postit::before{content:"";position:absolute;top:-9px;left:50%;width:70px;height:20px;transform:translateX(-50%) rotate(2deg);background:rgba(255,255,255,.55);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+  .sub-desc.postit::after{content:"";position:absolute;right:0;bottom:0;width:16px;height:16px;background:linear-gradient(135deg,#e8d97a 50%,transparent 50%)}
+  .sub-bloco:nth-child(even) .sub-desc.postit{transform:rotate(1.4deg);background:#ffd9e2}
+  .sub-bloco:nth-child(3n) .sub-desc.postit{background:#d8f1e0}
+  .esteira-topo{align-items:flex-end}
+  /* seta "mais vídeos" */
+  .esteira-wrap{position:relative}
+  .mais-lado{position:absolute;top:0;right:0;bottom:18px;z-index:4;width:120px;border:0;cursor:pointer;display:flex;align-items:center;justify-content:flex-end;gap:8px;padding-right:6px;color:var(--txt);font:inherit;background:linear-gradient(90deg,transparent,var(--bg) 75%);opacity:0;pointer-events:none;transition:opacity .3s}
+  .esteira-wrap.tem-mais .mais-lado{opacity:1;pointer-events:auto}
+  .mais-lado span{font-family:"Caveat", var(--script);font-size:1.25rem;writing-mode:vertical-rl;transform:rotate(180deg);opacity:.85}
+  .mais-lado i{font-style:normal;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--acento);color:var(--bg);font-size:1.3rem;box-shadow:0 8px 18px rgba(0,0,0,.25);animation:cutucar 1.4s ease-in-out infinite}
+  @keyframes cutucar{50%{transform:translateX(7px)}}
+  @media (max-width: 600px){ .mais-lado{width:70px} .mais-lado span{display:none} }
+
+  /* ========== FAIXA DE FILME ========== */
+  .filme{margin-top:60px}
+  .filme-cabeca{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 20px;margin-bottom:14px}
+  .filme-cabeca p{margin:0;color:var(--tinta-suave)}
+  .filme-cabeca b{font-family:var(--display);color:var(--tinta);font-size:1.2rem}
+  .filme-faixa{margin-inline:calc(50% - 50vw);background:#1b1512;padding:26px 0;overflow:hidden;position:relative;
+    background-image:radial-gradient(circle, #f6f1eb 0 4px, transparent 4.5px),radial-gradient(circle, #f6f1eb 0 4px, transparent 4.5px);
+    background-size:26px 26px,26px 26px;background-position:0 1px,0 calc(100% - 1px);background-repeat:repeat-x}
+  .filme-trilho{display:flex;gap:10px;width:max-content;animation:rolar 160s linear infinite}
+  .filme-faixa:hover .filme-trilho,.filme-faixa:focus-within .filme-trilho{animation-play-state:paused}
+  .video-card.quadro{flex:0 0 auto;width:118px;border-radius:4px}
+  .video-card.quadro .play-redondo{width:40px;height:40px;margin:-20px 0 0 -20px;opacity:0}
+  .video-card.quadro .play-redondo::before{border-left-width:12px;border-top-width:7px;border-bottom-width:7px}
+  .video-card.quadro:hover .play-redondo{opacity:1}
+  .video-card.quadro .duracao{font-size:.62rem;left:6px;bottom:6px;padding:2px 6px}
+  .video-card.quadro .selo-assistido{font-size:.58rem;top:6px;right:6px;padding:2px 6px}
+  @media (prefers-reduced-motion: reduce){ .filme-faixa{overflow-x:auto} }
+
+  /* ========== VÍDEOS ========== */
+  .foto-capa img,.polaroid img,.foto-servicos img{object-position:center 18%}
+  .midia video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#2a211c}
+  .card-video .tela .midia{background:#2a211c}
+  .som{position:absolute;top:14px;right:14px;z-index:3;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,253,250,.9);font-size:1.05rem;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+  .som:hover{transform:scale(1.08)}
+  .trabalho.foto .midia{aspect-ratio:9/16}
+  .tocar{position:absolute;inset:0;z-index:2;border:0;background:linear-gradient(to top, rgba(20,15,12,.45), transparent 50%);cursor:pointer;display:grid;place-items:center}
+  .tocar span{width:58px;height:58px;border-radius:50%;background:rgba(58,46,39,.85);display:grid;place-items:center;transition:transform .2s, background .2s}
+  .tocar span::before{content:"";border-left:16px solid #fff;border-top:10px solid transparent;border-bottom:10px solid transparent;margin-left:4px}
+  .video-card:hover .tocar span{transform:scale(1.1);background:var(--caramelo)}
+  .video-card.tocando .tocar{background:transparent}
+  .video-card.tocando .tocar span{opacity:0}
+  .trabalho .corpo{padding:12px 16px 16px}
+  .trabalho h3{font-size:1rem;margin:0}
+  .sub-desc{margin:4px 0 0;font-size:.9rem;color:var(--tinta-suave);max-width:60ch}
+
+  /* ========== ALCANCE E CONVERSÕES ========== */
+  .alcance{background:var(--cafe);color:#f6ece2}
+  .alcance .sobrelinha{color:#e0cfbf}
+  .alcance .titulo-secao{color:#fff}
+  .alcance-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:28px}
+  .alcance-grid li{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:18px 16px}
+  .alcance-grid strong{display:block;font-family:var(--display);font-weight:800;font-size:clamp(1.5rem,2.6vw,2.1rem);line-height:1;color:var(--caramelo-claro)}
+  .alcance-grid span{display:block;margin-top:8px;font-size:.84rem;line-height:1.35;opacity:.85}
+  .publico-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:28px}
+  .painel{background:var(--papel);color:var(--tinta);border-radius:20px;padding:20px}
+  .painel h3{font-family:var(--display);font-size:1rem;text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px}
+  .painel li{margin-bottom:10px}
+  .painel .linha{display:flex;justify-content:space-between;font-size:.88rem}
+  .painel .linha b{font-family:var(--display)}
+  .barra{height:7px;border-radius:7px;background:var(--fundo-2);overflow:hidden;margin-top:4px}
+  .barra i{display:block;height:100%;width:0;border-radius:7px;background:linear-gradient(90deg,var(--caramelo),#d9895a);transition:width 1.2s cubic-bezier(.2,.7,.2,1)}
+  .painel.visivel .barra i{width:var(--w)}
+  .interesses{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-bottom:70px}
+  .interesses ul{display:flex;flex-wrap:wrap;gap:8px}
+  .interesses li{border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:6px 14px;font-size:.88rem;font-weight:700}
+  .conversoes{display:grid;grid-template-columns:.9fr 1.1fr;gap:40px;align-items:center;background:var(--papel);color:var(--tinta);border-radius:28px;padding:40px}
+  .conversoes .titulo-secao{color:var(--tinta);margin-bottom:12px}
+  .conversoes .sobrelinha{color:var(--tinta-suave)}
+  .conversoes p{color:var(--tinta-suave)}
+  .conversoes .mini{font-weight:800;color:var(--tinta);margin:18px 0 8px}
+  .checks{display:grid;gap:6px}
+  .checks li{display:flex;gap:10px;align-items:center;font-weight:700;font-size:.95rem}
+  .checks li::before{content:"✓";flex:0 0 22px;height:22px;border-radius:50%;background:var(--caramelo);color:#fff;display:grid;place-items:center;font-size:.72rem}
+  .gocase{margin-top:18px;background:var(--fundo);border-radius:14px;padding:12px 16px}
+  .gocase strong{color:var(--caramelo);font-family:var(--display)}
+  .conv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .conv-grid li{background:var(--fundo);border:1px solid var(--linha);border-radius:18px;padding:18px 16px}
+  .conv-grid strong{display:block;font-family:var(--display);font-weight:800;font-size:clamp(1.5rem,2.6vw,2rem);line-height:1}
+  .conv-grid span{display:block;margin-top:6px;font-size:.84rem;color:var(--tinta-suave)}
+
+  /* ========== FORMATOS E PROCESSO ========== */
+  .processo-secao{background:var(--fundo-2)}
+  .formatos-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .formato-card{background:var(--papel);border-radius:22px;padding:24px;border:1px solid var(--linha);transition:transform .25s, box-shadow .25s}
+  .formato-card:hover{transform:translateY(-4px);box-shadow:var(--sombra)}
+  .formato-card .icone{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:var(--fundo);font-size:1.5rem;margin-bottom:14px}
+  .formato-card h3{font-size:1.15rem;font-weight:800;margin-bottom:6px}
+  .formato-card p{margin:0;color:var(--tinta-suave);font-size:.95rem}
+  .linha-processo{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:18px;position:relative}
+  .linha-processo::before{content:"";position:absolute;top:28px;left:8%;right:8%;height:2px;background:repeating-linear-gradient(90deg,var(--caramelo) 0 10px,transparent 10px 18px)}
+  .etapa{position:relative;text-align:center}
+  .etapa .bola{position:relative;z-index:1;display:grid;place-items:center;width:58px;height:58px;margin:0 auto 14px;border-radius:50%;background:var(--cafe);color:#fff;font-family:var(--display);font-weight:800;border:5px solid var(--fundo-2)}
+  .etapa h3{font-family:var(--serifa);font-style:italic;font-weight:600;font-size:1.25rem;margin-bottom:6px}
+  .etapa p{margin:0;font-size:.9rem;color:var(--tinta-suave)}
+
+  /* prints de comentários */
+  .subtitulo-prints{font-family:var(--display);font-weight:800;text-transform:uppercase;font-size:clamp(1.5rem,3vw,2.2rem);margin:70px 0 20px;text-align:center}
+  .prints{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;align-items:start}
+  .prints li{border-radius:18px;overflow:hidden;box-shadow:var(--sombra);background:#fff}
+  .prints li:nth-child(odd){transform:rotate(-1.5deg)}
+  .prints li:nth-child(even){transform:rotate(1.5deg);margin-top:20px}
+
+  /* ========== CARDS DE VÍDEO (abrem o modo cinema) ========== */
+  .video-card{position:relative;display:block;width:100%;padding:0;border:0;background:#2a211c;cursor:pointer;overflow:hidden;aspect-ratio:9/16;font:inherit;color:#fff}
+  .video-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.2,.7,.2,1), filter .4s}
+  .video-card::after{content:"";position:absolute;inset:0;background:linear-gradient(to top, rgba(20,15,12,.65), transparent 45%);pointer-events:none}
+  .video-card:hover img,.video-card:focus-visible img{transform:scale(1.06);filter:saturate(1.15)}
+  .play-redondo{position:absolute;top:50%;left:50%;z-index:2;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;background:rgba(255,253,250,.18);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1.5px solid rgba(255,255,255,.7);display:grid;place-items:center;transition:transform .3s, background .3s}
+  .play-redondo::before{content:"";border-left:17px solid #fff;border-top:10px solid transparent;border-bottom:10px solid transparent;margin-left:5px}
+  .video-card:hover .play-redondo{transform:scale(1.12);background:var(--caramelo);border-color:var(--caramelo)}
+  .duracao{position:absolute;left:12px;bottom:12px;z-index:2;font-size:.76rem;font-weight:800;letter-spacing:.04em;background:rgba(20,15,12,.55);padding:4px 10px;border-radius:999px}
+  .selo-assistido{position:absolute;right:12px;top:12px;z-index:2;font-size:.7rem;font-weight:800;background:var(--caramelo);color:#fff;padding:4px 10px;border-radius:999px;opacity:0;transform:scale(.8);transition:.3s}
+  .video-card.assistido .selo-assistido{opacity:1;transform:none}
+  .card-video .tela .video-card{position:absolute;inset:0;aspect-ratio:auto;height:100%}
+  .card-video .tela .sobreposto{pointer-events:none}
+  .card-video .tela .duracao{display:none}
+  .trabalho .video-card{border-radius:0}
+
+  /* cursor "assistir" */
+  .cursor-assistir{position:fixed;left:0;top:0;z-index:150;pointer-events:none;margin:-22px 0 0 18px;background:var(--caramelo);color:#fff;font-weight:800;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;padding:9px 14px;border-radius:999px;opacity:0;transition:opacity .2s;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+  .cursor-assistir.visivel{opacity:1}
+
+  /* ========== MODO CINEMA ========== */
+  .cinema{position:fixed;inset:0;z-index:250;background:radial-gradient(circle at 30% 20%, #3a2e27 0%, #120e0b 70%);color:#f6ece2;display:flex;flex-direction:column;opacity:0;transition:opacity .3s}
+  .cinema.aberto{opacity:1}
+  .cinema[hidden]{display:none}
+  .cinema-barras{display:flex;gap:4px;padding:14px 70px 0 18px}
+  .cinema-barras span{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.22);overflow:hidden}
+  .cinema-barras span i{display:block;height:100%;width:0;background:#fff}
+  .cinema-barras span.cheia i{width:100% !important}
+  .cinema-fechar{position:absolute;top:10px;right:14px;z-index:5;width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;font-size:1.6rem;line-height:1;cursor:pointer}
+  .cinema-palco{flex:1;display:flex;align-items:center;justify-content:center;gap:24px;padding:16px 24px 24px;min-height:0}
+  .cinema-tela{position:relative;height:min(86vh, 900px);aspect-ratio:9/16;max-width:100%;border-radius:22px;overflow:hidden;background:#000;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+  .cinema-tela video{width:100%;height:100%;object-fit:cover;display:block}
+  .cinema-pausa{position:absolute;inset:0;border:0;background:transparent;cursor:pointer}
+  .cinema-pausa span{position:absolute;top:50%;left:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;background:rgba(0,0,0,.45);display:grid;place-items:center;opacity:0;transition:opacity .2s}
+  .cinema-pausa span::before{content:"";border-left:26px solid #fff;border-top:15px solid transparent;border-bottom:15px solid transparent;margin-left:7px}
+  .cinema.pausado .cinema-pausa span{opacity:1}
+  .cinema-resta{position:absolute;right:14px;bottom:14px;font-size:.78rem;font-weight:800;background:rgba(0,0,0,.45);padding:5px 11px;border-radius:999px;pointer-events:none}
+  .cinema-resta:empty{display:none}
+  .cinema-seta{flex:0 0 auto;width:54px;height:54px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;font-size:1.3rem;cursor:pointer;transition:background .2s}
+  .cinema-seta:hover:not(:disabled){background:var(--caramelo);border-color:var(--caramelo)}
+  .cinema-seta:disabled{opacity:.25;cursor:default}
+  .cinema-info{width:300px;flex:0 0 auto}
+  .cinema-grupo{font-size:.76rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--caramelo-claro)}
+  .cinema-info h3{font-family:var(--serifa);font-style:italic;font-weight:600;font-size:2rem;line-height:1.1;margin:10px 0 10px;color:#fff}
+  .cinema-desc{opacity:.8;font-size:.95rem}
+  .cinema-posicao{font-weight:800;font-size:.9rem}
+  .cinema-info .botao{margin:10px 0 16px}
+  .cinema-assistidos{font-size:.9rem;font-weight:700;color:var(--caramelo-claro)}
+  .cinema-dica{font-size:.78rem;opacity:.55}
+  .cinema-proximo{position:absolute;left:50%;bottom:70px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;background:rgba(20,15,12,.85);padding:10px 16px;border-radius:999px;white-space:nowrap}
+  .cinema-proximo[hidden]{display:none}
+  .cinema-proximo p{margin:0;font-size:.9rem}
+  .cinema-proximo svg{width:30px;height:30px;transform:rotate(-90deg)}
+  .cinema-proximo circle{fill:none;stroke:rgba(255,255,255,.25);stroke-width:4}
+  .cinema-proximo circle.anel{stroke:var(--caramelo);stroke-dasharray:120;stroke-dashoffset:120}
+  .cinema-proximo.girando circle.anel{animation:anel 3s linear forwards}
+  @keyframes anel{to{stroke-dashoffset:0}}
+  .cinema-proximo button{background:none;border:0;color:#fff;text-decoration:underline;cursor:pointer;font:inherit;font-size:.82rem;opacity:.8}
+  .cinema-fim{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:30px;background:rgba(20,15,12,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  .cinema-fim[hidden]{display:none}
+  .cinema-fim .script{font-size:2.8rem;line-height:1;color:var(--caramelo-claro)}
+  .botao.claro-escuro{background:transparent;color:#fff;border-color:rgba(255,255,255,.6)}
+
+  /* ========== CARROSSEL IGUAL AO CANVA ========== */
+  .carrossel-post{max-width:880px;background:var(--papel);border-radius:22px;box-shadow:var(--sombra);overflow:hidden}
+  .carrossel-topo{display:flex;align-items:center;gap:10px;padding:12px 16px;font-size:.9rem}
+  .carrossel-avatar{width:34px;height:34px;border-radius:50%;background:var(--cafe);color:#fff;display:grid;place-items:center;font-size:.72rem;font-weight:800}
+  .carrossel-marca{margin-left:auto;background:#000;color:#fff;font-weight:800;letter-spacing:.08em;font-size:.78rem;padding:6px 12px;border-radius:999px}
+  .carrossel-tira{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;height:min(420px,70vh)}
+  .carrossel-tira::-webkit-scrollbar{display:none}
+  .carrossel-tira img{height:100%;width:auto;flex:0 0 auto;scroll-snap-align:start;object-fit:cover}
+  .carrossel-pontos{display:flex;justify-content:center;gap:6px;padding:12px}
+  .carrossel-pontos i{width:7px;height:7px;border-radius:50%;background:var(--linha);transition:.25s}
+  .carrossel-pontos i.ativo{background:var(--caramelo);width:20px;border-radius:7px}
+
+  .carrossel-tira.esteira{gap:0;padding:0;scroll-snap-type:x mandatory}
+  .carrossel-wrap .mais-lado{bottom:0;background:linear-gradient(90deg,transparent,rgba(255,253,250,.92) 75%)}
+  /* Missão Barretos: imagem inteira */
+  .caso-imagem{justify-self:center;max-width:340px;width:100%}
+  .caso-imagem img{width:100%;height:auto;border-radius:var(--raio);box-shadow:var(--sombra);background:#fff}
+
+  @media (max-width: 960px){
+    .cinema-info{display:none}
+    .cinema-palco{gap:8px;padding:10px}
+    .cinema-seta{position:absolute;bottom:22px;z-index:4;width:46px;height:46px}
+    #cinema-ant{left:16px}#cinema-prox{right:16px}
+    .cinema-tela{height:auto;width:100%;max-height:82vh;max-width:calc(82vh * 9 / 16)}
+    .carrossel-tira{height:340px}
+  }
+
+  /* ========== NATAL ========== */
+  .faixa-natal{display:flex;align-items:center;justify-content:center;gap:10px 16px;flex-wrap:wrap;min-height:40px;padding:6px 16px;font-size:.88rem;color:#fff;
+    background:#7a1f1f;background-image:repeating-linear-gradient(45deg, rgba(255,255,255,.06) 0 10px, transparent 10px 20px)}
+  .faixa-natal[hidden]{display:none}
+  .natal-selo{background:#fff;color:#7a1f1f;font-weight:800;font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;padding:3px 10px;border-radius:999px}
+  .natal-conta{font-weight:800}
+  .natal-conta b{font-family:var(--display);font-size:1.05rem;color:#ffd9a8}
+  .natal-texto{opacity:.85}
+  .natal-link{font-weight:800;text-decoration:none;border-bottom:1.5px solid #ffd9a8;color:#fff}
+  .natal-link:hover{color:#ffd9a8}
+  body.natal{--topo:114px}
+  body.natal .capa{padding-top:calc(var(--topo) + 36px)}
+  body.natal .menu{top:var(--topo) !important;max-height:calc(100vh - var(--topo)) !important}
+  body.natal .trabalhos.ver-tudo .nichos-nav{top:var(--topo) !important}
+  body.natal .topo .container{height:74px}
+  /* laço vermelho no canto da foto da capa */
+  body.natal .foto-wrap::after{content:"🎀";position:absolute;z-index:4;top:6%;right:4%;font-size:2.6rem;transform:rotate(14deg);filter:drop-shadow(0 4px 6px rgba(0,0,0,.25))}
+  /* neve */
+  .neve{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+  .neve i{position:absolute;top:-10px;color:#fff;text-shadow:0 0 3px rgba(122,31,31,.35);font-style:normal;animation:cair linear infinite;opacity:.9}
+  @keyframes cair{to{transform:translate(var(--dx), 110vh) rotate(360deg)}}
+  .capa .container,.capa .faixa{position:relative;z-index:1}
+  @media (max-width: 600px){
+    .natal-texto,.natal-selo{display:none}
+    .faixa-natal{flex-wrap:nowrap;font-size:.8rem;gap:10px;white-space:nowrap}
+  }
+
+  /* ===== NATAL: enfeites (só com a faixa de Natal ligada) ===== */
+  .pisca,.enfeite-laco,.cantinho-natal{display:none}
+  body.natal .pisca{display:block;overflow:hidden;position:absolute;left:0;right:0;top:calc(var(--topo) - 2px);height:46px;z-index:2;pointer-events:none;
+    background:radial-gradient(ellipse 60px 26px at 30px 0, transparent 24px, #2f5d3a 25px, #2f5d3a 27px, transparent 28px) 0 0/60px 46px repeat-x}
+  body.natal .pisca i{position:absolute;top:20px;width:11px;height:15px;border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;animation:piscar-luz 1.6s ease-in-out infinite;box-shadow:0 0 10px currentColor;background:currentColor}
+  body.natal .pisca i::before{content:"";position:absolute;top:-4px;left:3px;width:5px;height:5px;background:#3c3c3c;border-radius:1px}
+  @keyframes piscar-luz{50%{opacity:.35;box-shadow:none}}
+  /* faixa de marcas em xadrez vermelho, logos viram bolinhas de Natal penduradas */
+  body.natal .faixa{background-color:#7a1f1f;background-image:
+    repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0 6px, transparent 6px 22px),
+    repeating-linear-gradient(90deg, rgba(0,0,0,.18) 0 6px, transparent 6px 22px),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.07) 0 2px, transparent 2px 11px);padding:30px 0 18px}
+  body.natal .logo-marca{position:relative;overflow:visible;border:2px solid #f3e2c3}
+  body.natal .logo-marca img{border-radius:50%}
+  body.natal .logo-marca::before{content:"";position:absolute;top:-10px;left:50%;transform:translateX(-50%);width:14px;height:9px;border-radius:3px 3px 1px 1px;background:linear-gradient(#f7d77c,#b98a2c)}
+  body.natal .logo-marca::after{content:"";position:absolute;top:-24px;left:50%;width:1.5px;height:14px;background:#f3e2c3}
+  /* bengala doce nas polaroids e laço */
+  body.natal .polaroid.a{background:repeating-linear-gradient(45deg,#c62828 0 10px,#fff 10px 20px);padding:12px 12px 46px}
+  body.natal .polaroid.a figcaption{background:#fff;left:12px;right:12px;bottom:8px;padding:6px 0;border-radius:4px}
+  body.natal .enfeite-laco{display:block;position:absolute;z-index:7;top:-14px;left:22%;font-size:3rem;transform:rotate(-12deg);filter:drop-shadow(0 4px 6px rgba(0,0,0,.25))}
+  body.natal .selo{background:#a52a2a}
+  /* arvorezinha e presentes no canto do quem sou eu */
+  body.natal .cantinho-natal{display:block;position:absolute;right:2%;bottom:90px;z-index:0;pointer-events:none;text-align:right;line-height:1}
+  body.natal .cantinho-natal .arvore{display:block;font-size:clamp(5rem,11vw,9rem);filter:drop-shadow(0 10px 14px rgba(0,0,0,.15))}
+  body.natal .cantinho-natal .presentes{font-size:clamp(2rem,4vw,3rem)}
+  body.natal .sobre{position:relative}
+  body.natal .sobre-grid{position:relative;z-index:1}
+  /* pequenos detalhes vermelhos */
+  body.natal .flutuante{background:#7a1f1f}
+  body.natal .menu a.cta{background:#7a1f1f}
+  body.natal .neve i{color:#d9e6ee}
+  @media (max-width: 960px){ body.natal .cantinho-natal{display:none} }
+  @media (prefers-reduced-motion: reduce){ body.natal .pisca i{animation:none} }
+
+  /* capas da série Missão Barretos */
+  .capas-serie{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:0 0 20px}
+  .capas-serie li{position:relative;border-radius:12px;overflow:hidden;box-shadow:var(--sombra);aspect-ratio:187/230;background:#2a211c;transition:transform .25s}
+  .capas-serie li:nth-child(2){transform:translateY(-8px)}
+  .capas-serie li:hover{transform:translateY(-6px) scale(1.03)}
+  .capas-serie img{width:100%;height:100%;object-fit:cover}
+  .capas-serie .views{position:absolute;left:0;right:0;bottom:0;padding:22px 8px 8px;font-weight:800;font-size:.9rem;color:#fff;background:linear-gradient(to top, rgba(0,0,0,.75), transparent)}
+  @media (max-width: 600px){ .capas-serie{grid-template-columns:repeat(3,1fr)} .capas-serie .views{font-size:.78rem} }
+  /* uso do conteúdo, equipamentos e estratégia */
+  .duas-colunas{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:80px}
+  .bloco-extra{background:var(--papel);border:1px solid var(--linha);border-radius:24px;padding:28px}
+  .titulo-extra{font-family:var(--display);font-weight:800;text-transform:uppercase;font-size:clamp(1.4rem,2.6vw,1.9rem);margin:8px 0 18px}
+  .titulo-extra .script{font-size:1.2em}
+  .uso-grid,.equip-grid{display:flex;flex-wrap:wrap;gap:8px}
+  .uso-grid li,.equip-grid li{display:inline-flex;align-items:center;gap:8px;background:var(--fundo);border:1px solid var(--linha);border-radius:999px;padding:8px 14px;font-weight:700;font-size:.9rem}
+  .uso-grid li span,.equip-grid li span{font-size:1.1rem}
+  .obs-extra{margin:16px 0 0;font-size:.9rem;color:var(--tinta-suave);background:var(--fundo);border-radius:12px;padding:10px 14px}
+  .estrategia{margin-top:20px;background:var(--cafe);color:#f6ece2;border-radius:24px;padding:32px}
+  .estrategia-frase{font-family:var(--serifa);font-style:italic;font-size:clamp(1.25rem,2.4vw,1.7rem);margin:0 0 6px;color:#fff}
+  .estrategia-frase b{color:var(--caramelo-claro);font-weight:600}
+  .estrategia-sub{opacity:.75;margin:0 0 18px}
+  .estrategia-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+  .estr-col b{display:flex;align-items:center;gap:8px;font-size:.95rem;margin-bottom:10px}
+  .estr-col b i{font-style:normal;font-family:var(--display);color:var(--caramelo-claro);font-size:.8rem}
+  .estr-col ul{display:flex;flex-wrap:wrap;gap:6px}
+  .estr-col li{border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:4px 10px;font-size:.82rem}
+  @media (max-width: 960px){ .duas-colunas{grid-template-columns:1fr} .estrategia-grid{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width: 600px){ .estrategia-grid{grid-template-columns:1fr} .estrategia{padding:24px} }
+
+  /* ========== RODAPÉ ========== */
+  footer{background:var(--tinta);color:#e9ddd1;padding:46px 0 36px}
+  footer .container{display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between}
+  footer .logo{color:#fff}
+  footer ul{display:flex;flex-wrap:wrap;gap:8px 22px}
+  footer a{text-decoration:none;font-size:.92rem}
+  footer a:hover{color:var(--caramelo-claro)}
+  footer p{margin:0;font-size:.86rem;opacity:.75;width:100%}
+
+  /* botão flutuante do mídia kit */
+  .flutuante{position:fixed;right:20px;bottom:20px;z-index:90;display:inline-flex;align-items:center;gap:8px;background:var(--tinta);color:#fff;border:0;border-radius:999px;padding:13px 20px;font:inherit;font-weight:800;font-size:.92rem;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+  .flutuante:hover{background:var(--caramelo)}
+
+  /* ========== CARD DE CAPTURA ========== */
+  .fundo-modal{position:fixed;inset:0;z-index:200;background:rgba(25,20,17,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:20px}
+  .fundo-modal.aberto{display:flex}
+  .modal{position:relative;width:min(440px,100%);max-height:calc(100vh - 40px);overflow:auto;background:var(--papel);border-radius:26px;padding:34px 28px 28px;box-shadow:0 30px 80px rgba(0,0,0,.35);animation:subir .35s ease}
+  .modal h2{font-family:var(--serifa);font-weight:600;font-size:1.7rem;line-height:1.15;margin:0 0 8px;padding-right:36px}
+  .modal .apoio{color:var(--tinta-suave);margin-bottom:20px}
+  .fechar{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:50%;border:1px solid var(--linha);background:var(--fundo);font-size:1.3rem;line-height:1;cursor:pointer;color:var(--tinta)}
+  .modal .botao{width:100%}
+  @keyframes subir{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+
+  /* ========== ANIMAÇÃO DE ENTRADA ========== */
+  .revelar{opacity:0;transform:translateY(28px);transition:opacity .8s ease, transform .8s cubic-bezier(.2,.7,.2,1)}
+  .revelar.visivel{opacity:1;transform:none}
+
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{animation:none !important;transition:none !important}
+    .revelar{opacity:1;transform:none}
+    .faixa-trilho{flex-wrap:wrap;width:auto;justify-content:center;gap:8px 24px;padding:0 20px}
+    .faixa-trilho span[aria-hidden="true"]{display:none}
+  }
+
+  /* ========== RESPONSIVO ========== */
+  @media (max-width: 1240px){
+    .sanduiche{display:inline-flex}
+    .menu{position:fixed;top:74px;left:0;right:0;background:var(--fundo);border-bottom:1px solid var(--linha);box-shadow:var(--sombra);display:none;max-height:calc(100vh - 74px);overflow:auto}
+    .menu.aberto{display:block}
+    .menu ul{flex-direction:column;align-items:stretch;padding:12px 24px 24px;gap:0}
+    .menu a{padding:15px 4px;font-size:.95rem;border-bottom:1px solid var(--linha)}
+    .menu a.cta{margin:16px 0 0;text-align:center;border-bottom:0}
+  }
+  @media (max-width: 1080px){
+    .alcance-grid{grid-template-columns:repeat(3,1fr)}
+    .publico-grid{grid-template-columns:repeat(2,1fr)}
+    .formatos-grid{grid-template-columns:repeat(2,1fr)}
+    .prints{grid-template-columns:repeat(2,1fr)}
+    .menu a{letter-spacing:.08em;padding:8px 8px}
+    .depoimentos{grid-template-columns:repeat(2,1fr)}
+  }
+  @media (max-width: 960px){
+    .sanduiche{display:inline-flex}
+    .menu{position:fixed;top:74px;left:0;right:0;background:var(--fundo);border-bottom:1px solid var(--linha);box-shadow:var(--sombra);display:none;max-height:calc(100vh - 74px);overflow:auto}
+    .menu.aberto{display:block}
+    .menu ul{flex-direction:column;align-items:stretch;padding:12px 24px 24px;gap:0}
+    .menu a{padding:15px 4px;font-size:.95rem;border-bottom:1px solid var(--linha)}
+    .menu a.cta{margin:16px 0 0;text-align:center;border-bottom:0}
+    .capa-grid,.sobre-grid,.servicos-grid,.caso,.contato-grid,.conversoes{grid-template-columns:1fr}
+    .linha-processo{grid-template-columns:1fr;gap:6px}
+    .linha-processo::before{top:20px;bottom:20px;left:28px;right:auto;width:2px;height:auto;background:repeating-linear-gradient(180deg,var(--caramelo) 0 10px,transparent 10px 18px)}
+    .etapa{text-align:left;display:grid;grid-template-columns:58px 1fr;column-gap:16px;padding:8px 0}
+    .etapa .bola{grid-row:span 2;margin:0}
+    .conversoes{padding:26px}
+    .capa-grid{min-height:0;gap:56px}
+    .foto-wrap{width:min(380px,82%)}
+    .prova.p1{left:-34px}.prova.p2{right:-24px}.prova.p3{left:-20px}
+    .colagem{height:500px}
+    .foto-servicos{max-width:380px;aspect-ratio:1/1}
+    .destaques{grid-template-columns:1fr;max-width:400px;margin-inline:auto}
+    .metricas{grid-template-columns:repeat(2,1fr)}
+    .metrica:nth-child(3){border-left:0}
+    .metrica:nth-child(n+3){border-top:1px solid var(--linha)}
+  }
+  @media (max-width: 600px){
+    body{font-size:16px}
+    .container{width:calc(100% - 32px)}
+    section{padding:72px 0}
+    .capa{padding-top:104px}
+    .foto-wrap{width:78%}
+    .numeros-capa{gap:8px}
+    .numeros-capa li{padding:12px 10px}
+    .numeros-capa strong{font-size:1.35rem}
+    .numeros-capa span{font-size:.7rem}
+    .prova{max-width:190px;padding:9px 12px;font-size:.78rem;gap:8px}
+    .prova strong{font-size:1.05rem}
+    .prova .icone{flex-basis:30px;height:30px;font-size:.7rem}
+    .prova.p1{left:-12%}.prova.p2{right:-12%}.prova.p3{left:-8%}
+    .resultados,.depoimentos,.duas,.papeis,.formatos-grid{grid-template-columns:1fr}
+    .alcance-grid,.publico-grid,.conv-grid{grid-template-columns:repeat(2,1fr)}
+    .trabalho{flex-basis:62%}
+    .colagem{height:400px}
+    .selo{width:112px;height:112px;font-size:.66rem;right:0}
+    .selo b{font-size:1.4rem}
+    .polaroid{padding:8px 8px 34px}
+    .polaroid figcaption{font-size:1.15rem;bottom:7px}
+    .trabalho{flex-basis:78%}
+    .esteira-bloco{scroll-margin-top:140px}
+    .setas button{width:38px;height:38px}
+    .giro-papeis .faixa-trilho span{font-size:1.2rem}
+    .duas{gap:0}
+    .cartao-form{padding:22px}
+    .metrica{padding:22px 10px}
+    .flutuante{right:12px;bottom:12px;padding:11px 16px;font-size:.85rem}
+    .selo{right:0}
+  }
+</style>
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+<!-- ================= MENU FIXO ================= -->
+<header class="topo">
+  <!-- FAIXA DE NATAL: aparece sozinha de 1º de novembro até 25 de dezembro (pra desligar, troque natalLigado para false no script) -->
+  <div class="faixa-natal" id="faixa-natal" hidden>
+    <span class="natal-selo">Natal</span>
+    <span class="natal-conta" id="natal-conta"></span>
+    <span class="natal-texto">vídeos para campanha de fim de ano</span>
+    <a href="#contato" class="natal-link">reservar agenda →</a>
+  </div>
+  <div class="container">
+    <a class="logo" href="#inicio">Jordana <em>Lopes</em></a>
+    <button class="sanduiche" type="button" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu"><span></span></button>
+    <nav class="menu" id="menu" aria-label="Menu principal">
+      <ul>
+        <li><a href="#sobre">Sobre</a></li>
+        <li><a href="#destaques">Destaques</a></li>
+        <li><a href="#trabalhos">Trabalhos</a></li>
+        <li><a href="#alcance">Alcance</a></li>
+        <li><a href="#servicos">Serviços</a></li>
+        <li><a href="#processo">Processo</a></li>
+        <li><a href="#numeros">Números</a></li>
+        <li><a href="#contato">Contato</a></li>
+        <li><a class="cta" href="#contato">Fale comigo</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="conteudo">
+
+  <!-- ================= CAPA ================= -->
+  <section class="capa" id="inicio" aria-labelledby="titulo-capa">
+    <div class="neve" id="neve" aria-hidden="true"></div>
+    <div class="pisca" id="pisca" aria-hidden="true"></div>
+    <div class="container capa-grid">
+      <div class="revelar">
+        <div class="local-capa">
+          <span class="sobrelinha">UGC Creator</span>
+          <span class="sobrelinha" style="gap:6px">📍 Nepomuceno, MG</span>
+        </div>
+        <h1 id="titulo-capa">Conexões reais <span class="suave">entre</span> <span class="junto"><span class="suave">marcas e</span> <span class="script">pessoas</span></span></h1>
+        <p class="frase">Eu sou a Jordana Lopes e crio conteúdos autênticos e estratégicos que fazem o público confiar, comentar e comprar.</p>
+        <!-- Os três números da capa vêm da lista "numerosCapa", no script -->
+        <ul class="numeros-capa" id="numeros-capa"></ul>
+        <div class="botoes">
+          <a class="botao escuro" href="#contato">Falar comigo</a>
+          <a class="botao claro" href="#trabalhos">Ver os trabalhos</a>
+        </div>
+      </div>
+
+      <div class="foto-wrap revelar">
+        <!--
+          FOTO DA CAPA: coloque a sua foto na mesma pasta deste arquivo (exemplo: foto-capa.jpg)
+          e troque a linha de baixo por:
+          <div class="midia foto-capa"><img src="foto-capa.jpg" alt="Jordana Lopes sorrindo de chapéu"></div>
+          Foto em pé, formato 4:5, de preferência com no máximo 300 KB.
+        -->
+        <p class="nome-foto" aria-hidden="true">Jordana <em>Lopes</em></p>
+        <div class="midia foto-capa"><img src="fotos/foto-capa.webp" alt="Jordana Lopes sorrindo de chapéu em uma festa country" width="450" height="800"></div>
+        <!-- provas flutuando sobre a foto -->
+        <div class="prova p1"><span class="icone" aria-hidden="true">BN</span><span>"Aprovadíssima, você é incrível, amamos!"</span></div>
+        <div class="prova p2"><span class="icone" aria-hidden="true">▶</span><span><strong>+3,4M</strong>views na série Missão Barretos</span></div>
+        <div class="prova p3"><span class="icone" aria-hidden="true">▶</span><span><strong>151 mil</strong>views no vídeo da UBY</span></div>
+      </div>
+    </div>
+
+    <!-- Faixa com os nomes das marcas (lista "marcas" no script) -->
+    <div class="faixa" aria-label="Marcas e eventos que já trabalharam comigo">
+      <div class="faixa-trilho" id="faixa-trilho"></div>
+    </div>
+  </section>
+
+  <!-- ================= QUEM SOU EU ================= -->
+  <section class="sobre" id="sobre" aria-labelledby="titulo-sobre">
+    <div class="container sobre-grid">
+      <!--
+        COLAGEM DE FOTOS: são três fotos estilo polaroid. Para trocar cada uma, coloque a imagem na pasta
+        e troque a <div class="midia ..."> dela por:
+        <div class="midia"><img src="sobre-1.jpg" alt="descreva a foto aqui"></div>
+        Foto 1: em pé 4:5. Foto 2: quadrada 1:1. Foto 3: deitada 5:4.
+      -->
+      <div class="colagem revelar">
+        <span class="enfeite-laco" aria-hidden="true">🎀</span>
+        <span class="selo"><span><b>+105</b>marcas e eventos<br>atendidos em 2026</span></span>
+        <figure class="polaroid a"><span class="fita" aria-hidden="true"></span>
+          <div class="midia t2"><img src="fotos/sobre-1.webp" alt="Jordana Lopes de chapéu e terno preto" loading="lazy"></div>
+          <figcaption>eu, de verdade</figcaption>
+        </figure>
+        <figure class="polaroid b">
+          <div class="midia t3"><img src="fotos/sobre-2.webp" alt="Jordana Lopes fazendo selfie de chapéu branco" loading="lazy"></div>
+          <figcaption>sempre gravando</figcaption>
+        </figure>
+        <figure class="polaroid c">
+          <div class="midia t4"><img src="fotos/sobre-3.webp" alt="Jordana Lopes à noite no parque de Barretos" loading="lazy"></div>
+          <figcaption>Barretos 2026</figcaption>
+        </figure>
+      </div>
+
+      <div class="revelar">
+        <span class="sobrelinha">Quem sou eu</span>
+        <h2 id="titulo-sobre">oi, eu sou a <em>Jordana</em></h2>
+        <p class="manifesto">Mais do que uma creator, eu sou a <mark>ponte entre a sua marca</mark> e um público que quer viver cada experiência de perto.</p>
+        <p>Sou mineira de Nepomuceno e apaixonada pelo universo country. Tudo começou no Instagram, criando conteúdo do meu jeito, e foi ali que eu encontrei o meu lugar. De lá pra cá, já fiz cobertura de várias festas, entrevistei cantores e aprendi a transformar cada experiência em conteúdo que faz quem assiste querer viver aquilo também.</p>
+        <p>Hoje, uno essa experiência de comunicadora à estratégia pra criar vídeos que prendem a atenção, mostram o valor do produto e levam à compra, no orgânico ou em anúncios. Só em 2026 foram mais de 105 marcas e eventos e mais de 300 vídeos entregues, pra marcas do Brasil inteiro.</p>
+        <ul class="papeis">
+          <li class="papel"><strong><span aria-hidden="true">🎥</span>UGC Creator</strong><p>Vídeos autênticos que mostram o produto na vida real.</p></li>
+          <li class="papel"><strong><span aria-hidden="true">🎤</span>Apresentadora</strong><p>Conduzo eventos e produções com espontaneidade e presença.</p></li>
+          <li class="papel"><strong><span aria-hidden="true">💬</span>Entrevistadora</strong><p>Conversas leves e estratégicas com artistas e profissionais.</p></li>
+          <li class="papel"><strong><span aria-hidden="true">✨</span>Influencer</strong><p>Dou vida à mensagem da marca com naturalidade e conexão.</p></li>
+        </ul>
+        <ul class="promessas" aria-label="O que eu garanto">
+          <li>Roteiro aprovado antes de gravar</li>
+          <li>Uma rodada de ajuste inclusa</li>
+          <li>Entrega em até 5 dias úteis</li>
+        </ul>
+        <div class="rodape-sobre">
+          <span class="assinatura">com carinho, Jordana Lopes</span>
+          <span>📍 Nepomuceno, MG · atendimento nacional</span>
+        </div>
+      </div>
+    </div>
+    <div class="cantinho-natal" aria-hidden="true"><span class="arvore">🎄</span><span class="presentes">🎁🎁</span></div>
+    <div class="giro-papeis" aria-hidden="true">
+      <div class="faixa-trilho"><span>comunicadora</span><span>UGC creator</span><span>apresentadora</span><span>entrevistadora</span><span>influencer</span><span>comunicadora</span><span>UGC creator</span><span>apresentadora</span><span>entrevistadora</span><span>influencer</span><span>comunicadora</span><span>UGC creator</span><span>apresentadora</span><span>entrevistadora</span><span>influencer</span><span>comunicadora</span><span>UGC creator</span><span>apresentadora</span><span>entrevistadora</span><span>influencer</span></div>
+    </div>
+  </section>
+
+  <!-- ================= CONTEÚDOS DE DESTAQUE ================= -->
+  <section id="destaques" aria-labelledby="titulo-destaques">
+    <div class="container">
+      <div class="cabeca cabeca-linha revelar">
+        <div>
+          <span class="sobrelinha">Portfólio</span>
+          <h2 class="titulo-secao" id="titulo-destaques">Destaques<span class="contagem">03</span></h2>
+        </div>
+        <p class="apoio" style="margin:0;max-width:38ch;color:var(--tinta-suave)">Os vídeos que mais deram o que falar. Toque no card pra assistir.</p>
+      </div>
+      <!--
+        Os três destaques vêm da lista "destaques", no script.
+        LINK DO VÍDEO: troque o campo "link" pelo endereço do Reels (no Instagram: ··· e depois Copiar link).
+        CAPA DO VÍDEO: coloque a imagem na pasta e preencha o campo "capa" (exemplo: "capa-uby.jpg"), formato vertical 9:16.
+      -->
+      <div class="destaques" id="lista-destaques"></div>
+    </div>
+  </section>
+
+  <!-- ================= TRABALHOS POR NICHO ================= -->
+  <section class="trabalhos" id="trabalhos" aria-labelledby="titulo-trabalhos">
+    <div class="container">
+      <div class="cabeca revelar">
+        <span class="sobrelinha">Navegue por nichos</span>
+        <h2 class="titulo-secao" id="titulo-trabalhos">Trabalhos <span class="script">por nicho</span></h2>
+      </div>
+      <!-- atalhos: clicar leva até o nicho; rolando, todos os nichos aparecem um embaixo do outro -->
+      <div class="modo-ver revelar" role="group" aria-label="Como ver os nichos">
+        <button type="button" data-modo="tudo" class="ativo" aria-pressed="true">↓ Ver tudo rolando</button>
+        <button type="button" data-modo="abas" aria-pressed="false">▦ Ver um nicho por vez</button>
+      </div>
+      <nav class="nichos-nav" aria-label="Escolha um nicho"><ul id="nichos-nav"></ul></nav>
+      <div id="esteiras" class="modo-tudo"></div>
+      <p class="nota">Para eventos, <a href="#contato">peça o mídia kit exclusivo</a>.</p>
+    </div>
+  </section>
+
+  <!-- ================= ALCANCE, IMPACTO E CONVERSÕES (dados nas listas "alcance", "publico", "conversoes") ================= -->
+  <section class="alcance" id="alcance" aria-labelledby="titulo-alcance">
+    <div class="container">
+      <div class="cabeca revelar">
+        <span class="sobrelinha">Números do perfil</span>
+        <h2 class="titulo-secao" id="titulo-alcance">Alcance <span class="script">e impacto</span></h2>
+      </div>
+      <ul class="alcance-grid" id="lista-alcance"></ul>
+      <div class="publico-grid" id="publico"></div>
+      <div class="interesses revelar">
+        <span class="sobrelinha">Público interessado em</span>
+        <ul id="lista-interesses"></ul>
+      </div>
+
+      <div class="conversoes revelar">
+        <div class="conv-texto">
+          <span class="sobrelinha">Vendas no orgânico</span>
+          <h3 class="titulo-secao">Conversões</h3>
+          <p>Vendas geradas no orgânico a partir de parcerias estratégicas com link de compra.</p>
+          <p class="mini">Resultados impulsionados por:</p>
+          <ul class="checks" id="lista-impulso"></ul>
+          <p class="gocase"><strong>+190 pedidos</strong> feitos com o meu cupom em um mês de parceria com a Gocase.</p>
+        </div>
+        <ul class="conv-grid" id="lista-conversoes"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= COMO EU TE AJUDO ================= -->
+  <section class="servicos-secao" id="servicos" aria-labelledby="titulo-servicos">
+    <div class="fundo-palavra" aria-hidden="true">Serviços serviços<br>Conteúdo conteúdo</div>
+    <div class="container servicos-grid">
+      <div class="revelar">
+        <span class="sobrelinha">Como eu te ajudo</span>
+        <h2 class="titulo-secao" id="titulo-servicos" style="margin-bottom:26px">Serviços <span class="script">pra sua marca</span></h2>
+        <!--
+          FOTO DOS SERVIÇOS: troque a linha de baixo por
+          <div class="midia foto-servicos"><img src="foto-servicos.jpg" alt="Jordana Lopes segurando um produto"></div>
+        -->
+        <div class="midia t3 foto-servicos"><img src="fotos/servicos.webp" alt="Jordana Lopes de chapéu mexendo no celular" loading="lazy"></div>
+      </div>
+      <div class="revelar">
+        <ul class="servicos" id="lista-servicos"></ul>
+        <p class="formatos">Formatos: Reels, Stories, carrossel, cobertura de evento e ativações. Mensal, sazonal, evento específico ou campanha.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FORMATOS DE TRABALHO E PROCESSO CRIATIVO (listas "formatos" e "processo") ================= -->
+  <section class="processo-secao" id="processo" aria-labelledby="titulo-formatos">
+    <div class="container">
+      <div class="cabeca centro revelar">
+        <span class="sobrelinha centro">Como eu trabalho</span>
+        <h2 class="titulo-secao" id="titulo-formatos">Formatos <span class="script">de trabalho</span></h2>
+      </div>
+      <ul class="formatos-grid" id="lista-formatos"></ul>
+
+      <div class="cabeca centro revelar" style="margin-top:90px">
+        <span class="sobrelinha centro">Do briefing à entrega</span>
+        <h2 class="titulo-secao">Processo <span class="script">criativo</span></h2>
+      </div>
+      <ol class="linha-processo" id="lista-processo"></ol>
+
+      <div class="duas-colunas">
+        <div class="bloco-extra revelar">
+          <span class="sobrelinha">Uso do conteúdo</span>
+          <h3 class="titulo-extra">Onde o seu vídeo <span class="script">pode ir</span></h3>
+          <ul class="uso-grid" id="lista-uso"></ul>
+          <p class="obs-extra">Entregas pensadas pra uso orgânico e campanhas, conforme alinhamento prévio.</p>
+        </div>
+        <div class="bloco-extra revelar">
+          <span class="sobrelinha">Equipamentos</span>
+          <h3 class="titulo-extra">O que eu uso <span class="script">pra gravar</span></h3>
+          <ul class="equip-grid" id="lista-equip"></ul>
+        </div>
+      </div>
+
+      <div class="estrategia revelar">
+        <p class="estrategia-frase">Mais do que valores, entrego <b>estratégia, posicionamento e presença</b> dentro do universo country.</p>
+        <p class="estrategia-sub">Cada estratégia é montada considerando:</p>
+        <div class="estrategia-grid" id="lista-estrategia"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= NÚMEROS E DEPOIMENTOS ================= -->
+  <section class="numeros" id="numeros" aria-labelledby="titulo-numeros">
+    <div class="container">
+      <div class="cabeca centro revelar">
+        <span class="sobrelinha centro">Resultados e performance</span>
+        <h2 class="titulo-secao" id="titulo-numeros">Números <span class="script">e o que dizem</span></h2>
+      </div>
+
+      <!-- Resultado em destaque (o primeiro da lista "resultados") -->
+      <div class="caso" id="caso"></div>
+
+      <ul class="metricas revelar" id="lista-metricas"></ul>
+
+      <ul class="resultados" id="lista-resultados"></ul>
+
+      <ul class="depoimentos" id="lista-depoimentos"></ul>
+
+      <h3 class="subtitulo-prints revelar">Comentários <span class="script">de verdade</span></h3>
+      <ul class="prints" id="lista-prints"></ul>
+    </div>
+  </section>
+
+  <!-- ================= BORA CRIAR JUNTOS ================= -->
+  <section class="contato" id="contato" aria-labelledby="titulo-contato">
+    <div class="container contato-grid">
+      <div class="revelar">
+        <span class="sobrelinha">Contato</span>
+        <h2 id="titulo-contato">bora criar juntos?</h2>
+        <p class="apoio">Me conta um pouco da sua marca e do que você precisa. Eu respondo com as ideias, formatos e prazos.</p>
+        <div class="canais">
+          <a class="canal" href="https://wa.me/5535984346588" target="_blank" rel="noopener"><span class="ic" aria-hidden="true">WA</span><span><b>WhatsApp</b><small>(35) 98434-6588</small></span></a>
+          <a class="canal" href="mailto:jordanalopes94@gmail.com"><span class="ic" aria-hidden="true">@</span><span><b>E-mail</b><small>jordanalopes94@gmail.com</small></span></a>
+          <a class="canal" href="https://www.instagram.com/jordanalopes2/" target="_blank" rel="noopener"><span class="ic" aria-hidden="true">IG</span><span><b>Instagram</b><small>@jordanalopes2</small></span></a>
+          <a class="canal" href="https://www.tiktok.com/@jordana_lopes2" target="_blank" rel="noopener"><span class="ic" aria-hidden="true">TT</span><span><b>TikTok</b><small>@jordana_lopes2</small></span></a>
+        </div>
+      </div>
+
+      <div class="cartao-form revelar">
+        <!--
+          O formulário mostra a confirmação na tela e ainda não envia pra lugar nenhum.
+          Pra receber as mensagens no seu e-mail, dá pra ligar a um serviço gratuito como o Formspree depois.
+        -->
+        <form id="form-contato" novalidate>
+          <div class="duas">
+            <div class="campo">
+              <label for="c-nome">Nome</label>
+              <input id="c-nome" name="nome" type="text" autocomplete="name" placeholder="Seu nome" required>
+            </div>
+            <div class="campo">
+              <label for="c-email">E-mail</label>
+              <input id="c-email" name="email" type="email" autocomplete="email" placeholder="voce@marca.com.br" required>
+            </div>
+          </div>
+          <div class="campo">
+            <label for="c-tel">Telefone ou WhatsApp</label>
+            <input id="c-tel" name="telefone" type="tel" autocomplete="tel" inputmode="tel" placeholder="(00) 00000-0000">
+          </div>
+          <div class="campo">
+            <label for="c-msg">Mensagem</label>
+            <textarea id="c-msg" name="mensagem" placeholder="Marca, produto, formato e prazo da campanha" required></textarea>
+          </div>
+          <button class="botao escuro" type="submit">Enviar mensagem</button>
+        </form>
+        <div class="confirmacao" id="confirmacao" role="status" tabindex="-1">
+          <p class="grande">mensagem recebida!</p>
+          <p>Obrigada pelo contato. Eu respondo em breve.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ================= RODAPÉ ================= -->
+<footer>
+  <div class="container">
+    <a class="logo" href="#inicio">Jordana <em>Lopes</em></a>
+    <ul>
+      <li><a href="https://www.instagram.com/jordanalopes2/" target="_blank" rel="noopener">Instagram @jordanalopes2</a></li>
+      <li><a href="https://www.tiktok.com/@jordana_lopes2" target="_blank" rel="noopener">TikTok @jordana_lopes2</a></li>
+      <li><a href="https://wa.me/5535984346588" target="_blank" rel="noopener">WhatsApp</a></li>
+      <li><a href="mailto:jordanalopes94@gmail.com">E-mail</a></li>
+    </ul>
+    <p>© <span id="ano"></span> Jordana Lopes · UGC Creator · Nepomuceno, MG</p>
+  </div>
+</footer>
+
+<!-- ================= MODO CINEMA: abre quando a marca clica num vídeo ================= -->
+<div class="cinema" id="cinema" role="dialog" aria-modal="true" aria-labelledby="cinema-titulo" hidden>
+  <div class="cinema-barras" id="cinema-barras" aria-hidden="true"></div>
+  <button type="button" class="cinema-fechar" id="cinema-fechar" aria-label="Fechar o vídeo">×</button>
+  <div class="cinema-palco">
+    <button type="button" class="cinema-seta" id="cinema-ant" aria-label="Vídeo anterior">←</button>
+    <div class="cinema-tela" id="cinema-tela">
+      <video id="cinema-video" playsinline preload="auto"></video>
+      <button type="button" class="cinema-pausa" id="cinema-pausa" aria-label="Pausar ou continuar"><span></span></button>
+      <div class="cinema-resta" id="cinema-resta"></div>
+      <div class="cinema-proximo" id="cinema-proximo" hidden>
+        <svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19"></circle><circle class="anel" cx="22" cy="22" r="19"></circle></svg>
+        <p>Próximo vídeo em <b id="cinema-conta">3</b></p>
+        <button type="button" id="cinema-cancela">ficar neste</button>
+      </div>
+      <div class="cinema-fim" id="cinema-fim" hidden>
+        <span class="script">gostou do que viu?</span>
+        <p>Você assistiu tudo de <b id="cinema-fim-grupo"></b>. Bora criar o vídeo da sua marca?</p>
+        <a class="botao caramelo" href="#contato" id="cinema-fim-cta">Quero um vídeo assim</a>
+        <button type="button" class="botao claro-escuro" id="cinema-repetir">Assistir de novo</button>
+      </div>
+    </div>
+    <button type="button" class="cinema-seta" id="cinema-prox" aria-label="Próximo vídeo">→</button>
+    <aside class="cinema-info">
+      <span class="cinema-grupo" id="cinema-grupo"></span>
+      <h3 id="cinema-titulo"></h3>
+      <p class="cinema-desc" id="cinema-desc"></p>
+      <p class="cinema-posicao" id="cinema-posicao"></p>
+      <a class="botao caramelo" href="#contato" id="cinema-cta">Quero um vídeo assim</a>
+      <p class="cinema-assistidos" id="cinema-assistidos"></p>
+      <p class="cinema-dica">Use ← → ou arraste pro lado. Esc fecha.</p>
+    </aside>
+  </div>
+</div>
+
+<!-- cursor "assistir" que aparece em cima dos vídeos no computador -->
+<div class="cursor-assistir" id="cursor-assistir" aria-hidden="true">assistir ▶</div>
+
+<!-- botão flutuante que abre o card do mídia kit -->
+<button class="flutuante" type="button" id="abrir-kit">✦ Mídia kit</button>
+
+<!-- ================= CARD DE CAPTURA (abre sozinho depois de 7 segundos) ================= -->
+<div class="fundo-modal" id="fundo-modal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="titulo-modal">
+    <button class="fechar" type="button" id="fechar-modal" aria-label="Fechar">×</button>
+    <h2 id="titulo-modal">Quer meu mídia kit completo?</h2>
+    <p class="apoio">Deixa seu contato que eu te mando.</p>
+    <form id="form-kit" novalidate>
+      <div class="campo">
+        <label for="k-nome">Nome</label>
+        <input id="k-nome" name="nome" type="text" autocomplete="name" placeholder="Seu nome" required>
+      </div>
+      <div class="campo">
+        <label for="k-email">E-mail</label>
+        <input id="k-email" name="email" type="email" autocomplete="email" placeholder="voce@marca.com.br" required>
+      </div>
+      <button class="botao escuro" type="submit">Quero receber</button>
+    </form>
+    <div class="confirmacao" id="confirmacao-kit" role="status" tabindex="-1">
+      <p class="grande">anotado!</p>
+      <p>O mídia kit chega no seu e-mail em breve.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   DADOS DO PORTFÓLIO: edite aqui sem mexer no HTML.
+   ===================================================================== */
+
+/* Três números curtos da capa */
+const numerosCapa = [
+  { valor: "+105",  rotulo: "marcas e eventos atendidos em 2026" },
+  { valor: "+300",  rotulo: "vídeos entregues em 2026" },
+  { valor: "+1,2M", rotulo: "views em um só vídeo em 2026" }
+];
+
+/* LOGOS DAS MARCAS: ficam na pasta "marcas", ao lado deste arquivo (logo-01.webp até logo-87.webp,
+   na mesma ordem do seu Canva). Pra incluir um logo novo, salve na pasta como logo-88.webp e troque 87 por 88.
+   Se a pasta sumir, troque a linha por: const logos = []; e a faixa volta a mostrar os nomes. */
+const logos = Array.from({ length: 87 }, (_, i) => `marcas/logo-${String(i + 1).padStart(2, "0")}.webp`);
+
+/* Nomes das marcas e eventos (usados enquanto não houver logos). Adicione ou tire nomes à vontade. */
+const marcas = [
+  "Sicredi","TikTok Shop","Shopee","Shein","Dove","Neutrogena","Amazon","Elseve",
+  "L'Oréal","O Boticário","Nestlé","Nutren","Everfit","Alva","Milon","Dock's",
+  "Gocase","Maxinutri","Villa Fitness","DrySkin","Kokeshi","Choco Boost","Pri Joias",
+  "Median","Noué","Rex","Oggi","Nita Up","UBY","abc decoração","Essência","Sabores de Minas",
+  "Brahma","Lama Fest","035 Produções","Reaviva Jovem"
+];
+
+/* Três conteúdos de destaque. Os vídeos ficam na pasta "videos".
+   video: arquivo do vídeo. capa: imagem que aparece antes de tocar (mesmo nome, terminando em .webp). */
+const destaques = [
+  {
+    numero: "151 mil",
+    rotuloNumero: "views",
+    titulo: "UBY, app de mobilidade",
+    contexto: "Gravado nas ruas de Nepomuceno, com a cidade como cenário e linguagem de vizinha.",
+    video: "videos/destaques-trafego-01.mp4",
+    capa: "videos/destaques-trafego-01.webp"
+  },
+  {
+    numero: "46",
+    rotuloNumero: "compartilhamentos",
+    titulo: "Conteúdo informativo espontâneo",
+    contexto: "Gancho que gera curiosidade: 27 salvamentos e 46 comentários no orgânico.",
+    video: "videos/destaques-organico-01.mp4",
+    capa: "videos/destaques-organico-01.webp"
+  },
+  {
+    numero: "27",
+    rotuloNumero: "salvamentos",
+    titulo: "Gancho, humor e necessidade",
+    contexto: "Prova de que conteúdo autêntico e bem editado gera alcance e ação do público.",
+    video: "videos/fitness-estabelecimentos-06.mp4",
+    capa: "videos/fitness-estabelecimentos-06.webp"
+  }
+];
+
+/* NICHOS E SUBTÓPICOS (igual ao seu Canva). A numeração (1, 1.1, 1.2...) é feita sozinha, na ordem da lista.
+   Cada subtópico vira uma esteira:
+   - pasta e videos: os vídeos ficam em videos/<pasta>-01.mp4, -02.mp4... "videos" é quantos são.
+     Pra incluir um vídeo novo, salve como o próximo número (exemplo: fitness-suplementos-05.mp4 e a capa .webp) e some 1 em "videos".
+   - titulos: o nome que aparece embaixo de cada vídeo, na ordem.
+   - fotos: fotos que entram na esteira depois dos vídeos, no formato ["arquivo", "título"].
+   Cada nicho tem um "tema" (o visual dele: fitness, moda, cuidados, estetica, gastronomia, tecnologia ou outros) e uma "frase". */
+const nichosTrabalhos = [
+  { nome:"Fitness", tema:"fitness", frase:"Energia de academia de verdade: treino, suplemento e rotina.", subs:[
+    { nome:"Suplementos", pasta:"fitness-suplementos", videos:4,
+      descricao:"Produto integrado de forma natural na rotina fitness, com link de compra e cupom personalizado.",
+      titulos:["Suplemento na rotina","Pré-treino em contexto real","Vlog, rotina e review","Unboxing e review"],
+      fotos:[["fotos/fitness-creatina.webp","Fotos de identidade visual"],["fotos/fitness-bevinutri.webp","Produto em cena"]] },
+    { nome:"Moda fitness", pasta:"fitness-moda-fitness", videos:2,
+      descricao:"Primeira impressão, percepção de qualidade e transformação visual que valoriza a peça.",
+      titulos:["Primeira impressão da peça","Estilo aesthetic"] },
+    { nome:"Estabelecimentos", pasta:"fitness-estabelecimentos", videos:9,
+      descricao:"Academias e espaços fitness em vídeos de vlog, informativos e de humor.",
+      titulos:["Vlog","Vlog","Informativo","Informativo","Humor","Humor","Humor","Rotina na academia","Rotina na academia"] },
+    { nome:"Bebida proteica", pasta:"fitness-bebida-proteica", videos:1,
+      descricao:"Rotina fitness com integração natural do produto.",
+      titulos:["Bebida proteica no dia a dia"] },
+    { nome:"Profissionais da área fitness", pasta:"fitness-profissionais", videos:2,
+      descricao:"Parcerias que reforçam autoridade, conexão com o público e a experiência real.",
+      titulos:["Parceria com profissional","Parceria com profissional"] }
+  ]},
+  { nome:"Moda", tema:"moda", frase:"Looks com cara de revista e alma country.", subs:[
+    { nome:"Country", pasta:"moda-country", videos:4,
+      descricao:"Preparação pra Barretos e looks pra festa sertaneja, com comentários que viram vendas.",
+      titulos:["Episódio: o chapéu","Arrume-se comigo","Bora se preparar pro Barretão","Arrume-se comigo pra Barretos"] },
+    { nome:"Arrume-se comigo", pasta:"moda-grwm", videos:5,
+      descricao:"Look divulgado de forma natural, valorizando caimento, detalhes e composição numa rotina real.",
+      titulos:["Arrume-se comigo","Arrume-se comigo","Arrume-se comigo","Arrume-se comigo","Arrume-se comigo"] },
+    { nome:"Carrossel", pasta:"", videos:0, marca:"SHEIN",
+      /* lâminas na ordem: ["arquivo", "descrição", "formato"] */
+      laminas:[["fotos/carrossel-1.webp","Capa: SHEIN Kids e Baby, 1 look, 1 ocasião","9/16"],["fotos/carrossel-2.webp","Look pra rodeio e cavalgada","9/16"],["fotos/carrossel-3.webp","Look pra futebol","9/16"],["fotos/carrossel-4.webp","Look pra escola","4/5"],["fotos/carrossel-5.webp","Look pra lanchonete","4/5"]] },
+    { nome:"Transição", pasta:"moda-transicao", videos:6,
+      descricao:"Impacto visual e retenção com mudança de cenário e look, ritmo e efeito surpresa.",
+      titulos:["Transição","Transição","Transição","Transição","Transição","Transição"] },
+    { nome:"Recebidos", pasta:"moda-recebidos", videos:4,
+      descricao:"A reação real ao abrir o pacote, com os detalhes de cada peça.",
+      titulos:["Recebidos","Recebidos","Recebidos","Recebidos"] }
+  ]},
+  { nome:"Cuidados pessoais", tema:"cuidados", frase:"Cuidado real, pele real, resultado de verdade.", subs:[
+    { nome:"Cabelo", pasta:"cuidados-cabelo", videos:7,
+      descricao:"Raiz oleosa, pontas secas, progressiva e cabelo em crescimento: conteúdo real pra quem se identifica.",
+      titulos:["Cabelo","Cabelo","Cabelo","Cabelo","Cabelo","Cabelo","Cabelo"] },
+    { nome:"Skincare e rosto", pasta:"cuidados-skincare", videos:2,
+      descricao:"Pele levemente oleosa, com melasma e mini cravos: resultado mostrado com honestidade.",
+      titulos:["Skincare","Skincare"] }
+  ]},
+  { nome:"Estética", tema:"estetica", frase:"Procedimentos contados com leveza, humor e confiança.", subs:[
+    { nome:"Vlog e rotina", pasta:"estetica-vlog", videos:4,
+      descricao:"A experiência do procedimento contada no dia a dia.",
+      titulos:["Vlog","Vlog","Vlog","Vlog"] },
+    { nome:"Storytelling com gancho", pasta:"estetica-storytelling", videos:1,
+      descricao:"Uma história que prende do começo ao fim.",
+      titulos:["Storytelling"] },
+    { nome:"Humor e datas", pasta:"estetica-humor", videos:2,
+      descricao:"Humor e datas especiais pra gerar necessidade e agendamento.",
+      titulos:["Humor","Datas especiais"] }
+  ]},
+  { nome:"Gastronomia", tema:"gastronomia", frase:"Conteúdo que dá fome: textura, cor e momento de consumo.", subs:[
+    { nome:"Apelo sensorial", pasta:"gastronomia-sensorial", videos:2,
+      descricao:"Textura, cores e momento de consumo pra despertar desejo imediato.",
+      titulos:["Apelo sensorial","Apelo sensorial"] },
+    { nome:"Produção visual", pasta:"gastronomia-producao", videos:2,
+      descricao:"Preparo e apresentação com composição, luz e enquadramento.",
+      titulos:["Produção visual","Produção visual"] },
+    { nome:"Experiência e receita", pasta:"gastronomia-experiencia", videos:4,
+      descricao:"Da compra ao preparo, com vlog, receita e review.",
+      titulos:["Vlog e review","Receita","Experiência","Experiência"] }
+  ]},
+  { nome:"Tecnologia", tema:"tecnologia", frase:"Tecnologia explicada na prática, do unboxing ao dia a dia.", subs:[
+    { nome:"Uso no dia a dia", pasta:"tecnologia-dia-a-dia", videos:3,
+      descricao:"Experiência autêntica, da compra ao uso, pra impulsionar a decisão de compra.",
+      titulos:["Tecnologia na rotina","Tecnologia na rotina","Tecnologia na rotina"] }
+  ]},
+  { nome:"Outros", tema:"outros", frase:"Pet, mercado, apps, infantil e o que mais a sua marca precisar.", subs:[
+    { nome:"Pet, infantil, mercado, apps e mais", pasta:"outros-variados", videos:13,
+      descricao:"Pet, supermercados, infantil, posto de gasolina, app de assinatura, utilidades, automóvel e renda extra.",
+      titulos:[] },
+    { nome:"Carrossel interativo", pasta:"", videos:0, marca:"SHEIN Kids & Baby",
+      laminas:[["fotos/carrossel-futebol-1.webp","Capa: eu não tava pronta pra essa escolha do Rafa","4/5"],["fotos/carrossel-futebol-2.webp","Se fosse pro Rafa entrar em campo hoje: 1 ou 2?","4/5"],["fotos/carrossel-futebol-3.webp","E entre a 3 e a 4: qual combina mais com o Rafa?","4/5"],["fotos/carrossel-futebol-4.webp","Qual o Rafa escolheria? Cupom e links no direct","4/5"]] }
+  ]}
+];
+
+/* Seis serviços (sem valores) */
+const servicos = [
+  { titulo:"Vídeo UGC", descricao:"Vídeo vertical gravado por mim, com roteiro aprovado, pra você usar nas redes da sua marca." },
+  { titulo:"Corte para anúncio", descricao:"Versões curtas do mesmo vídeo, com ganchos diferentes, prontas pro tráfego pago." },
+  { titulo:"Fotos do produto", descricao:"Fotos de identidade visual com luz natural e contexto real, pro feed, site e anúncios." },
+  { titulo:"Unboxing", descricao:"Primeira impressão de verdade: abrir, mostrar detalhes e contar o que achei." },
+  { titulo:"Publicação no meu perfil", descricao:"Reels, Stories ou carrossel postado em collab com a sua marca, no orgânico." },
+  { titulo:"Pacote mensal", descricao:"Presença constante: conteúdos todo mês, com exclusividade no segmento durante o contrato." }
+];
+
+/* Quatro métricas com contador animado.
+   valor: só o número. prefixo e sufixo aparecem antes e depois. */
+const metricas = [
+  { valor:105,    prefixo:"+", sufixo:"", rotulo:"marcas e eventos atendidos em 2026" },
+  { valor:300,    prefixo:"+", sufixo:"", rotulo:"vídeos entregues em 2026" },
+  { valor:26700,  prefixo:"",  sufixo:"", rotulo:"cliques no link em parcerias" },
+  { valor:323,    prefixo:"",  sufixo:"", rotulo:"itens vendidos pelo meu link" }
+];
+
+/* Três resultados de campanha. O primeiro aparece grande, com as etiquetas de números ("chips"). */
+const resultados = [
+  {
+    destaque:"+3,4 milhões de views",
+    titulo:"Missão Barretos 2026",
+    texto:"Série gravada na Festa do Peão de Barretos, 100% no orgânico. Só esses 5 vídeos somam mais de 3,4 milhões de views, e a série tem outros episódios, então o total é ainda maior. A estratégia: acompanhar um assunto que o público inteiro está vivendo, com gancho forte e bastidor real.",
+    /* capas dos episódios com as views: ["capa", "views"] */
+    chips:[ ["fotos/barretos-1.webp","437 mil"], ["fotos/barretos-2.webp","1,2 mi"], ["fotos/barretos-3.webp","599 mil"], ["fotos/barretos-4.webp","529 mil"], ["fotos/barretos-5.webp","636 mil"] ],
+    capa:"fotos/barretos-print.webp"   // print de um episódio da série
+  },
+  { destaque:"323 itens", titulo:"Vendas no orgânico", texto:"26,7 mil cliques, 293 pedidos e 323 itens vendidos em parcerias com link, sem anúncio pago." },
+  { destaque:"190 pedidos", titulo:"Cupom Gocase", texto:"190 pedidos feitos com o meu cupom em um mês de parceria com a Gocase." }
+];
+
+/* Quatro depoimentos. O primeiro é da marca BN (print do seu Canva).
+   Os outros três são comentários reais do público no Reels de look pra Barretos (sem o @ das pessoas).
+   Quando tiver elogio de outra marca, troque um deles: texto, nome e empresa. */
+const depoimentos = [
+  { texto:"Acabei de ver, aprovadíssima! Você é incrível, amamos. Arrasou!", nome:"Equipe BN", empresa:"BN, suplementos (creatina)" },
+  { texto:"Essa calça é de onde?", nome:"Comentário do público", empresa:"Reels de look pra Barretos" },
+  { texto:"Amei demais esse look.", nome:"Comentário do público", empresa:"Reels de look pra Barretos" },
+  { texto:"Amo vídeos assim de looks.", nome:"Comentário do público", empresa:"Reels de look pra Barretos" },
+  { texto:"Ficou lindo esse look!", nome:"Comentário do público", empresa:"Reels de look country" },
+  { texto:"Esse look está um arraso!", nome:"Comentário do público", empresa:"Reels de look country" },
+  { texto:"Eu amei o look.", nome:"Comentário do público", empresa:"Reels de look country" },
+  { texto:"Arrasou, amei seu look!", nome:"Comentário do público", empresa:"Reels de look pra Barretos" }
+];
+
+/* Prints de comentários reais (pasta "fotos"). Pra incluir outro, salve a imagem e acrescente aqui. */
+const printsComentarios = [
+  ["fotos/comentarios-1.webp", "Comentários em um Reels de look pra Barretos"],
+  ["fotos/comentarios-2.webp", "Comentários elogiando o look"],
+  ["fotos/comentarios-3.webp", "Comentários perguntando onde comprar"],
+  ["fotos/comentarios-4.webp", "Comentários interativos em um carrossel"]
+];
+
+/* ALCANCE E IMPACTO (do seu Canva) */
+const alcance = [
+  { valor:"60 mil",  rotulo:"seguidores no Instagram" },
+  { valor:"+9 mi",   rotulo:"no TikTok" },
+  { valor:"50 mil",  rotulo:"média de visualizações por vídeo" },
+  { valor:"16,6 mi", rotulo:"de alcance mensal" },
+  { valor:"78%",     rotulo:"do público é feminino" },
+  { valor:"MG, SP e GO", rotulo:"principais regiões" }
+];
+/* Público: cada item é [nome, porcentagem] */
+const publico = {
+  "Faixa etária": [["25 a 34", 42.5], ["18 a 24", 21.6], ["35 a 44", 21.5], ["45 a 54", 7.0]],
+  "Gênero":       [["Mulheres", 78.0], ["Homens", 22.0]],
+  "Cidades":      [["São Paulo", 2.5], ["Nepomuceno", 1.7], ["Belo Horizonte", 1.1], ["Goiânia", 1.0]],
+  "Países":       [["Brasil", 98.7], ["Estados Unidos", 0.4], ["Paraguai", 0.2], ["Portugal", 0.2]]
+};
+const interesses = ["Lifestyle", "Eventos e experiências", "Moda e identidade", "Marcas com posicionamento claro", "Produtos integrados à rotina"];
+
+/* CONVERSÕES: vendas no orgânico, por parcerias com link (sem valores em reais) */
+const conversoes = [
+  { valor:"38",        rotulo:"vídeos que geraram venda" },
+  { valor:"184,3 mil", rotulo:"visualizações" },
+  { valor:"26,7 mil",  rotulo:"cliques no link" },
+  { valor:"293",       rotulo:"pedidos" },
+  { valor:"323",       rotulo:"itens vendidos" },
+  { valor:"289",       rotulo:"compradores" }
+];
+const impulsionadoPor = ["Confiança do público", "Linguagem natural", "Leitura de comportamento", "Chamada pra ação estratégica"];
+
+/* FORMATOS DE TRABALHO */
+const formatos = [
+  { icone:"🎤", titulo:"Comunicação", texto:"Entrevistas com artistas, apresentações de palco e conteúdos ao vivo com comunicação clara e estratégica." },
+  { icone:"📷", titulo:"UGC", texto:"Conteúdos autênticos em vídeo e imagem, focados em performance e conexão." },
+  { icone:"🎬", titulo:"Reels", texto:"Vídeos criativos pra alcance e engajamento nas redes sociais." },
+  { icone:"📱", titulo:"Stories", texto:"Conteúdos espontâneos pra interação e ação do público." },
+  { icone:"📣", titulo:"Conteúdo pra campanhas", texto:"Materiais estratégicos pra lançamentos e ativações." },
+  { icone:"🤠", titulo:"Presença em eventos", texto:"Cobertura e quadros especiais em eventos ao vivo, de rodeios a lançamentos." }
+];
+
+/* PROCESSO CRIATIVO: as etapas, na ordem */
+const processo = [
+  { titulo:"Briefing", texto:"Entender os objetivos da marca, a mensagem principal, o público e o formato ideal do conteúdo." },
+  { titulo:"Ideia e roteiro", texto:"Criar um conceito com uma narrativa que conecta o produto a quem assiste. Você aprova antes de gravar." },
+  { titulo:"Produção", texto:"Gravação com atenção à estética, enquadramento, luz, áudio e fala natural, em 4K e modo cinema." },
+  { titulo:"Edição", texto:"Edição profissional e estratégica, com ritmo, cortes, trilha, efeitos sonoros e ajustes finais." },
+  { titulo:"Entrega", texto:"Envio do material final pelo Google Drive, com orientação de uso pra anúncios, redes sociais ou campanhas." }
+];
+
+
+/* USO DO CONTEÚDO */
+const usoConteudo = [["💬","Redes sociais da marca"],["📣","Campanhas digitais"],["🎯","Anúncios pagos"],["🚩","Fortalecimento de branding"],["🗂️","Materiais institucionais"]];
+/* EQUIPAMENTOS */
+const equipamentos = [["📱","iPhone"],["🎙️","Microfone sem fio"],["💡","Luz de LED"],["📷","Câmera Canon"],["⭕","Ring light com tripé"],["🤳","Suporte que segue o rosto"],["📲","iPad"],["🎚️","Estabilizador"],["🎨","Canva"],["✂️","CapCut"],["🖼️","Lightroom"]];
+/* COMO EU MONTO A SUA CAMPANHA (sem valores) */
+const estrategia = [
+  { titulo:"Objetivo da campanha", itens:["Posicionamento","Reconhecimento","Conversão"] },
+  { titulo:"Período de ativação", itens:["Mensal","Sazonal","Eventos específicos","Recebidos","Campanhas"] },
+  { titulo:"Formato de entrega", itens:["Reels","Stories","Cobertura","Ativações"] },
+  { titulo:"Exclusividade", itens:["Categoria","Segmento"] },
+  { titulo:"Presença estratégica", itens:["Barretos","Festivais sertanejos","Encontros off-road","Rodeios","Cavalgadas","Inaugurações","Lançamentos","Shows","Restaurantes"] }
+];
+
+/* =====================================================================
+   DAQUI PRA BAIXO É O FUNCIONAMENTO. Não precisa mexer.
+   ===================================================================== */
+const reduzir = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = (s) => document.querySelector(s);
+const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const tons = ["", "t2", "t3", "t4"];
+
+function midiaHTML(capa, legenda, alt, tom, extra) {
+  const img = capa ? `<img src="${esc(capa)}" alt="${esc(alt)}" loading="lazy">` : "";
+  const papel = capa ? "" : ` role="img" aria-label="${esc(alt)}"`;
+  return `<div class="midia ${tom || ""} ${extra || ""}"${papel}>${img}<span class="legenda-formato">${esc(legenda)}</span></div>`;
+}
+
+/* Capa */
+$("#numeros-capa").innerHTML = numerosCapa.map(n => `<li><strong>${esc(n.valor)}</strong><span>${esc(n.rotulo)}</span></li>`).join("");
+const listaMarcas = logos.length
+  ? logos.map(l => `<span class="logo-marca"><img src="${esc(l)}" alt="Logo de marca parceira" loading="lazy" width="64" height="64"></span>`).join("")
+  : marcas.map(m => `<span>${esc(m)}</span>`).join("");
+if (logos.length) $("#faixa-trilho").classList.add("com-logos");
+$("#faixa-trilho").innerHTML = listaMarcas + listaMarcas.replace(/<span class="logo-marca">|<span>/g, (s) => s.replace("<span", '<span aria-hidden="true"'));
+
+/* Duração de cada vídeo em segundos (medida automaticamente; não precisa mexer) */
+const duracoes = {"cuidados-cabelo-01":48,"cuidados-cabelo-02":46,"cuidados-cabelo-03":38,"cuidados-cabelo-04":31,"cuidados-cabelo-05":50,"cuidados-cabelo-06":22,"cuidados-cabelo-07":53,"cuidados-skincare-01":51,"cuidados-skincare-02":43,"destaques-organico-01":67,"destaques-trafego-01":59,"estetica-humor-01":13,"estetica-humor-02":8,"estetica-storytelling-01":13,"estetica-vlog-01":65,"estetica-vlog-02":54,"estetica-vlog-03":58,"estetica-vlog-04":54,"fitness-bebida-proteica-01":49,"fitness-estabelecimentos-01":41,"fitness-estabelecimentos-02":42,"fitness-estabelecimentos-03":60,"fitness-estabelecimentos-04":28,"fitness-estabelecimentos-05":19,"fitness-estabelecimentos-06":8,"fitness-estabelecimentos-07":12,"fitness-estabelecimentos-08":25,"fitness-estabelecimentos-09":16,"fitness-moda-fitness-01":24,"fitness-moda-fitness-02":43,"fitness-profissionais-01":72,"fitness-profissionais-02":51,"fitness-suplementos-01":44,"fitness-suplementos-02":33,"fitness-suplementos-03":32,"fitness-suplementos-04":35,"gastronomia-experiencia-01":47,"gastronomia-experiencia-02":38,"gastronomia-experiencia-03":90,"gastronomia-experiencia-04":65,"gastronomia-producao-01":44,"gastronomia-producao-02":53,"gastronomia-sensorial-01":106,"gastronomia-sensorial-02":57,"moda-country-01":106,"moda-country-02":50,"moda-country-03":59,"moda-country-04":55,"moda-grwm-01":73,"moda-grwm-02":52,"moda-grwm-03":48,"moda-grwm-04":64,"moda-grwm-05":55,"moda-recebidos-01":49,"moda-recebidos-02":54,"moda-recebidos-03":120,"moda-recebidos-04":99,"moda-transicao-01":23,"moda-transicao-02":12,"moda-transicao-03":23,"moda-transicao-04":26,"moda-transicao-05":34,"moda-transicao-06":26,"outros-variados-01":50,"outros-variados-02":68,"outros-variados-03":35,"outros-variados-04":41,"outros-variados-05":63,"outros-variados-06":86,"outros-variados-07":11,"outros-variados-08":98,"outros-variados-09":55,"outros-variados-10":54,"outros-variados-11":127,"outros-variados-12":20,"outros-variados-13":94,"tecnologia-dia-a-dia-01":102,"tecnologia-dia-a-dia-02":63,"tecnologia-dia-a-dia-03":56};
+const tempo = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
+const nomeArquivo = (caminho) => caminho.split("/").pop().replace(/\.\w+$/, "");
+
+/* Listas de reprodução do modo cinema: cada grupo de vídeos vira uma lista */
+const listas = {};
+function registrar(chave, item) {
+  (listas[chave] = listas[chave] || []).push(item);
+  return listas[chave].length - 1;
+}
+function cardVideoHTML(item, chave, extraClasse) {
+  const idx = registrar(chave, item);
+  const dur = duracoes[nomeArquivo(item.video)];
+  return `<button type="button" class="video-card ${extraClasse || ""}" data-lista="${chave}" data-idx="${idx}" data-arquivo="${esc(nomeArquivo(item.video))}" aria-label="Assistir: ${esc(item.titulo)}${dur ? ", " + tempo(dur) : ""}">
+      <img src="${esc(item.capa)}" alt="" loading="lazy">
+      <span class="play-redondo" aria-hidden="true"></span>
+      ${dur ? `<span class="duracao">▶ ${tempo(dur)}</span>` : ""}
+      <span class="selo-assistido" aria-hidden="true">✓ assistido</span>
+    </button>`;
+}
+
+/* Destaques: só tocam quando a marca clica (abre o modo cinema) */
+$("#lista-destaques").innerHTML = destaques.map((d) => `
+  <article class="card-video revelar">
+    <div class="tela">
+      ${cardVideoHTML({ video: d.video, capa: d.capa, titulo: d.titulo, grupo: "Destaques", desc: d.contexto }, "destaques")}
+      <div class="sobreposto">
+        <span class="num">${esc(d.numero)}</span>
+        <span class="rot">${esc(d.rotuloNumero)}</span>
+      </div>
+    </div>
+    <h3>${esc(d.titulo)}</h3>
+    <p>${esc(d.contexto)}</p>
+  </article>`).join("");
+
+/* Trabalhos em ABAS: a marca clica num nicho e aparece só ele; dentro, cada subtópico também é uma aba */
+const idNicho = (n) => "nicho-" + n.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-");
+$("#nichos-nav").setAttribute("role", "tablist");
+$("#nichos-nav").innerHTML = nichosTrabalhos.map((n, i) => {
+  const qtd = n.subs.reduce((t, s) => t + (s.videos || 0) + (s.fotos || []).length + (s.laminas ? 1 : 0), 0);
+  return `<li role="presentation"><button type="button" role="tab" id="aba-${idNicho(n.nome)}" aria-controls="${idNicho(n.nome)}" aria-selected="${i === 0}" class="${i === 0 ? "ativo" : ""}" data-nicho="${i}"><small>${i + 1}</small> ${esc(n.nome)} <em>${qtd}</em></button></li>`;
+}).join("");
+function itensDoSub(s) {
+  const lista = [];
+  for (let k = 1; k <= (s.videos || 0); k++) {
+    const base = `videos/${s.pasta}-${String(k).padStart(2, "0")}`;
+    lista.push({ tipo: "video", video: base + ".mp4", capa: base + ".webp", titulo: (s.titulos && s.titulos[k - 1]) || s.nome });
+  }
+  (s.fotos || []).forEach(f => lista.push({ tipo: "foto", capa: f[0], titulo: f[1] }));
+  return lista;
+}
+function cardTrabalho(t, chave) {
+  const midia = t.tipo === "video"
+    ? cardVideoHTML(t, chave)
+    : `<div class="midia"><img src="${esc(t.capa)}" alt="${esc(t.titulo)}" loading="lazy"></div>`;
+  return `<li class="trabalho ${t.tipo}">${midia}<div class="corpo"><h3>${esc(t.titulo)}</h3></div></li>`;
+}
+function carrosselHTML(s) {
+  return `<div class="carrossel-post">
+    <div class="carrossel-topo"><span class="carrossel-avatar">JL</span><b>jordanalopes2</b>${s.marca ? `<span class="carrossel-marca">${esc(s.marca)}</span>` : ""}</div>
+    <div class="esteira-wrap carrossel-wrap"><div class="carrossel-tira esteira" tabindex="0" aria-label="Carrossel: ${esc(s.nome)}">${(s.laminas || []).map((l) => `<img src="${esc(l[0])}" alt="${esc(l[1])}" loading="lazy" style="aspect-ratio:${l[2] || "9/16"}">`).join("")}</div><button type="button" class="mais-lado" tabindex="-1" aria-hidden="true"><span>arraste</span><i>→</i></button></div>
+    <div class="carrossel-pontos" aria-hidden="true">${(s.laminas || []).map((_, k) => `<i${k === 0 ? ' class="ativo"' : ""}></i>`).join("")}</div>
+  </div>`;
+}
+const todosVideos = [];
+$("#esteiras").innerHTML = nichosTrabalhos.map((n, i) => `
+  <div class="esteira-bloco tema-${n.tema || "padrao"}" id="${idNicho(n.nome)}" role="tabpanel" aria-labelledby="aba-${idNicho(n.nome)}" ${i === 0 ? "" : "hidden"}>
+    <span class="palavra-fundo" aria-hidden="true">${esc(n.nome)}</span>
+    <div class="painel-topo">
+      <div>
+        <h3 class="nicho-titulo"><span class="nicho-num">${i + 1}</span>${esc(n.nome)}</h3>
+        ${n.frase ? `<p class="nicho-frase">${esc(n.frase)}</p>` : ""}
+      </div>
+    </div>
+    ${n.subs.length > 1 ? `<div class="sub-abas" role="tablist" aria-label="Subtópicos de ${esc(n.nome)}">${n.subs.map((s, j) => {
+      const q = s.laminas ? s.laminas.length : itensDoSub(s).length;
+      return `<button type="button" role="tab" aria-selected="${j === 0}" class="${j === 0 ? "ativo" : ""}" data-sub="${j}"><b>${i + 1}.${j + 1}</b> ${esc(s.nome)} <small>${String(q).padStart(2, "0")}</small></button>`;
+    }).join("")}</div>` : ""}
+    ${n.subs.map((s, j) => { const itens = itensDoSub(s); return `
+    <div class="sub-bloco" data-sub="${j}" ${j === 0 ? "" : "hidden"}>
+      <div class="esteira-topo">
+        <div>
+          <h4><span class="sub-num">${i + 1}.${j + 1}</span>${esc(s.nome)}<small>${String(s.laminas ? s.laminas.length : itens.length).padStart(2, "0")}</small></h4>
+          ${s.descricao ? `<p class="sub-desc postit">${esc(s.descricao)}</p>` : ""}
+        </div>
+        ${itens.length > 3 ? `<div class="setas">
+          <button type="button" data-dir="-1" aria-label="Ver anteriores de ${esc(s.nome)}">←</button>
+          <button type="button" data-dir="1" aria-label="Ver próximos de ${esc(s.nome)}">→</button>
+        </div>` : ""}
+      </div>
+      ${s.laminas ? carrosselHTML(s) : `<div class="esteira-wrap"><ul class="esteira" aria-label="Trabalhos de ${esc(s.nome)}">${itens.map(it => {
+        Object.assign(it, { grupo: `${i + 1}.${j + 1} ${s.nome}`, desc: s.descricao });
+        if (it.tipo === "video") todosVideos.push(Object.assign({}, it));
+        return cardTrabalho(it, `n${i}-${j}`);
+      }).join("")}</ul><button type="button" class="mais-lado" tabindex="-1" aria-hidden="true"><span>mais vídeos</span><i>→</i></button></div>`}
+    </div>`; }).join("")}
+    <div class="painel-rodape">
+      ${i < nichosTrabalhos.length - 1
+        ? `<button type="button" class="proximo-nicho" data-ir="${i + 1}"><span>Próximo nicho</span><b>${i + 2} ${esc(nichosTrabalhos[i + 1].nome)}</b><i aria-hidden="true">→</i></button>`
+        : `<a class="proximo-nicho" href="#alcance"><span>Você viu todos os nichos</span><b>Continuar: Alcance e impacto</b><i aria-hidden="true">↓</i></a>`}
+    </div>
+  </div>`).join("");
+
+/* trocar de nicho */
+let modoTudo = true;
+$("#esteiras").classList.add("modo-tudo");
+$("#trabalhos").classList.add("ver-tudo");
+function marcarAba(alvo) {
+  document.querySelectorAll("#nichos-nav button").forEach((x, k) => { const on = k === alvo; x.classList.toggle("ativo", on); x.setAttribute("aria-selected", on); });
+}
+function mostrarNicho(alvo) {
+  marcarAba(alvo);
+  const paineis = document.querySelectorAll("#esteiras .esteira-bloco");
+  if (modoTudo) { paineis[alvo].scrollIntoView({ behavior: reduzir ? "auto" : "smooth", block: "start" }); return; }
+  paineis.forEach((p, k) => {
+    p.hidden = k !== alvo;
+    if (k === alvo) { p.classList.remove("entrando"); void p.offsetWidth; p.classList.add("entrando"); }
+  });
+  setTimeout(atualizarSetas, 50);
+  const topo = $(".nichos-nav").getBoundingClientRect().top;
+  if (topo < 0 || topo > innerHeight * 0.6) $(".nichos-nav").scrollIntoView({ behavior: reduzir ? "auto" : "smooth", block: "start" });
+}
+$("#nichos-nav").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-nicho]"); if (b) mostrarNicho(Number(b.dataset.nicho));
+});
+/* botão "próximo nicho" no fim de cada painel */
+$("#esteiras").addEventListener("click", (e) => {
+  const b = e.target.closest("button.proximo-nicho"); if (b) mostrarNicho(Number(b.dataset.ir));
+});
+/* ver por abas ou ver tudo rolando */
+document.querySelector(".modo-ver").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-modo]"); if (!b) return;
+  modoTudo = b.dataset.modo === "tudo";
+  document.querySelectorAll(".modo-ver button").forEach(x => { const on = x === b; x.classList.toggle("ativo", on); x.setAttribute("aria-pressed", on); });
+  $("#esteiras").classList.toggle("modo-tudo", modoTudo);
+  $("#trabalhos").classList.toggle("ver-tudo", modoTudo);
+  setTimeout(atualizarSetas, 50);
+  if (!modoTudo) mostrarNicho(Math.max(0, [...document.querySelectorAll("#nichos-nav button")].findIndex(x => x.classList.contains("ativo"))));
+});
+/* no modo "ver tudo", a aba do nicho que está na tela fica marcada */
+if ("IntersectionObserver" in window) {
+  const obsTudo = new IntersectionObserver((ents) => ents.forEach(en => {
+    if (modoTudo && en.isIntersecting) marcarAba([...document.querySelectorAll("#esteiras .esteira-bloco")].indexOf(en.target));
+  }), { rootMargin: "-40% 0px -55% 0px" });
+  document.querySelectorAll("#esteiras .esteira-bloco").forEach(p => obsTudo.observe(p));
+}
+/* trocar de subtópico e setas */
+$("#esteiras").addEventListener("click", (e) => {
+  const sb = e.target.closest(".sub-abas button");
+  if (sb) {
+    const painel = sb.closest(".esteira-bloco");
+    painel.querySelectorAll(".sub-abas button").forEach(x => { const on = x === sb; x.classList.toggle("ativo", on); x.setAttribute("aria-selected", on); });
+    painel.querySelectorAll(".sub-bloco").forEach(bl => {
+      const on = bl.dataset.sub === sb.dataset.sub; bl.hidden = !on;
+      if (on) { bl.classList.remove("entrando"); void bl.offsetWidth; bl.classList.add("entrando"); }
+    });
+    setTimeout(atualizarSetas, 50);
+    return;
+  }
+  const b = e.target.closest(".setas button");
+  if (!b) return;
+  const trilho = b.closest(".sub-bloco").querySelector(".esteira");
+  trilho.scrollBy({ left: Number(b.dataset.dir) * trilho.clientWidth * 0.9, behavior: reduzir ? "auto" : "smooth" });
+});
+
+
+
+
+/* seta "mais vídeos": aparece quando tem vídeo escondido do lado e some no fim */
+function atualizarSetas() {
+  document.querySelectorAll(".esteira-wrap").forEach(w => {
+    const e = w.querySelector(".esteira");
+    const sobra = e.scrollWidth - e.clientWidth - e.scrollLeft;
+    w.classList.toggle("tem-mais", sobra > 12);
+  });
+}
+document.querySelectorAll(".esteira").forEach(e => e.addEventListener("scroll", atualizarSetas, { passive: true }));
+window.addEventListener("resize", atualizarSetas);
+document.addEventListener("click", (ev) => {
+  const m = ev.target.closest(".mais-lado"); if (!m) return;
+  const e = m.parentElement.querySelector(".esteira");
+  e.scrollBy({ left: e.clientWidth * 0.9, behavior: reduzir ? "auto" : "smooth" });
+});
+setTimeout(atualizarSetas, 300);
+
+/* Serviços */
+$("#lista-servicos").innerHTML = servicos.map((s, i) => `
+  <li class="servico">
+    <span class="n">${String(i + 1).padStart(2, "0")}</span>
+    <h3>${esc(s.titulo)}</h3>
+    <p>${esc(s.descricao)}</p>
+  </li>`).join("");
+
+/* Resultado em destaque */
+const caso = resultados[0];
+$("#caso").innerHTML = `
+  <div class="revelar caso-imagem"><img src="${esc(caso.capa)}" alt="Print de um episódio da série ${esc(caso.titulo)}" loading="lazy"></div>
+  <div class="revelar">
+    <h3>${esc(caso.titulo)}</h3>
+    <p class="grande">${esc(caso.destaque)}<br>só em 5 episódios</p>
+    <ul class="capas-serie">${(caso.chips || []).map((c, k) => `<li><img src="${esc(c[0])}" alt="Capa do episódio ${k + 1} da série Missão Barretos" loading="lazy"><span class="views">👁 ${esc(c[1])}</span></li>`).join("")}</ul>
+    <p>${esc(caso.texto)}</p>
+  </div>`;
+
+/* Métricas, outros resultados e depoimentos */
+$("#lista-metricas").innerHTML = metricas.map(m => `
+  <li class="metrica">
+    <strong data-alvo="${m.valor}" data-prefixo="${esc(m.prefixo)}" data-sufixo="${esc(m.sufixo)}">${esc(m.prefixo)}${reduzir ? m.valor.toLocaleString("pt-BR") : 0}${esc(m.sufixo)}</strong>
+    <span>${esc(m.rotulo)}</span>
+  </li>`).join("");
+$("#lista-resultados").innerHTML = resultados.slice(1).map(r => `
+  <li class="resultado revelar">
+    <span class="destaque-num">${esc(r.destaque)}</span>
+    <h3>${esc(r.titulo)}</h3>
+    <p>${esc(r.texto)}</p>
+  </li>`).join("");
+$("#lista-depoimentos").innerHTML = depoimentos.map(d => `
+  <li class="depoimento revelar">
+    <blockquote>${esc(d.texto)}</blockquote>
+    <cite>${esc(d.nome)}</cite>
+    <span class="empresa">${esc(d.empresa)}</span>
+  </li>`).join("");
+
+/* Prints de comentários */
+$("#lista-prints").innerHTML = printsComentarios.map(p => `
+  <li class="revelar"><img src="${esc(p[0])}" alt="${esc(p[1])}" loading="lazy"></li>`).join("");
+
+/* Alcance e impacto */
+$("#lista-alcance").innerHTML = alcance.map(a => `
+  <li class="revelar"><strong>${esc(a.valor)}</strong><span>${esc(a.rotulo)}</span></li>`).join("");
+$("#publico").innerHTML = Object.entries(publico).map(([titulo, itens]) => {
+  const maior = Math.max(...itens.map(i => i[1]));
+  return `<div class="painel revelar">
+    <h3>${esc(titulo)}</h3>
+    <ul>${itens.map(([n, v]) => `<li>
+      <div class="linha"><span>${esc(n)}</span><b>${v.toLocaleString("pt-BR", { minimumFractionDigits: 1 })}%</b></div>
+      <div class="barra"><i style="--w:${Math.max(4, (v / maior) * 100)}%"></i></div>
+    </li>`).join("")}</ul>
+  </div>`;
+}).join("");
+$("#lista-interesses").innerHTML = interesses.map(i => `<li>${esc(i)}</li>`).join("");
+$("#lista-conversoes").innerHTML = conversoes.map(c => `<li><strong>${esc(c.valor)}</strong><span>${esc(c.rotulo)}</span></li>`).join("");
+$("#lista-impulso").innerHTML = impulsionadoPor.map(i => `<li>${esc(i)}</li>`).join("");
+
+/* Formatos de trabalho e processo criativo */
+$("#lista-formatos").innerHTML = formatos.map(f => `
+  <li class="formato-card revelar"><span class="icone" aria-hidden="true">${f.icone}</span><h3>${esc(f.titulo)}</h3><p>${esc(f.texto)}</p></li>`).join("");
+$("#lista-processo").innerHTML = processo.map((p, i) => `
+  <li class="etapa revelar"><span class="bola">${String(i + 1).padStart(2, "0")}</span><h3>${esc(p.titulo)}</h3><p>${esc(p.texto)}</p></li>`).join("");
+
+/* ===== MODO CINEMA ===== */
+const cin = { el: $("#cinema"), video: $("#cinema-video"), lista: null, idx: 0, timer: null, foco: null };
+let assistidos = new Set();
+try { assistidos = new Set(JSON.parse(sessionStorage.getItem("assistidos") || "[]")); } catch (e) {}
+function marcarAssistidos() {
+  document.querySelectorAll(".video-card").forEach(c => c.classList.toggle("assistido", assistidos.has(c.dataset.arquivo)));
+  const total = Object.keys(duracoes).length;
+  $("#cinema-assistidos").textContent = assistidos.size ? `🎬 Você já assistiu ${assistidos.size} de ${total} vídeos` : "";
+}
+function montarBarras() {
+  $("#cinema-barras").innerHTML = cin.lista.map((_, k) => `<span class="${k < cin.idx ? "cheia" : ""}"><i></i></span>`).join("");
+}
+function carregar(idx) {
+  clearInterval(cin.timer);
+  $("#cinema-proximo").hidden = true; $("#cinema-fim").hidden = true;
+  cin.idx = idx;
+  const it = cin.lista[idx];
+  cin.video.src = it.video; cin.video.poster = it.capa;
+  $("#cinema-grupo").textContent = it.grupo || "";
+  $("#cinema-titulo").textContent = it.titulo;
+  $("#cinema-desc").textContent = it.desc || "";
+  $("#cinema-posicao").textContent = cin.lista.length > 1 ? `Vídeo ${idx + 1} de ${cin.lista.length}` : "";
+  $("#cinema-resta").textContent = "";
+  $("#cinema-ant").disabled = idx === 0;
+  $("#cinema-prox").disabled = idx === cin.lista.length - 1;
+  montarBarras();
+  cin.el.classList.remove("pausado");
+  cin.video.play().catch(() => cin.el.classList.add("pausado"));
+}
+function abrirCinema(chave, idx) {
+  cin.lista = listas[chave]; if (!cin.lista) return;
+  cin.foco = document.activeElement;
+  cin.el.hidden = false; document.body.style.overflow = "hidden";
+  requestAnimationFrame(() => cin.el.classList.add("aberto"));
+  carregar(idx);
+  $("#cinema-fechar").focus();
+  marcarAssistidos();
+}
+function fecharCinema() {
+  clearInterval(cin.timer); cin.video.pause(); cin.video.removeAttribute("src"); cin.video.load();
+  cin.el.classList.remove("aberto"); cin.el.hidden = true; document.body.style.overflow = "";
+  if (cin.foco && cin.foco.focus) cin.foco.focus();
+}
+function irPara(delta) {
+  const n = cin.idx + delta;
+  if (n >= 0 && n < cin.lista.length) carregar(n);
+}
+document.addEventListener("click", (e) => {
+  const c = e.target.closest(".video-card");
+  if (c) abrirCinema(c.dataset.lista, Number(c.dataset.idx));
+});
+cin.video.addEventListener("timeupdate", () => {
+  const v = cin.video; if (!v.duration) return;
+  const barra = $("#cinema-barras").children[cin.idx];
+  if (barra) barra.firstElementChild.style.width = (v.currentTime / v.duration * 100) + "%";
+  const falta = Math.max(0, Math.ceil(v.duration - v.currentTime));
+  $("#cinema-resta").textContent = falta > 0 ? `faltam ${falta}s` : "";
+});
+cin.video.addEventListener("ended", () => {
+  const it = cin.lista[cin.idx];
+  assistidos.add(nomeArquivo(it.video));
+  try { sessionStorage.setItem("assistidos", JSON.stringify([...assistidos])); } catch (e) {}
+  marcarAssistidos();
+  const prox = $("#cinema-proximo");
+  if (cin.idx < cin.lista.length - 1) {
+    let n = 3; $("#cinema-conta").textContent = n; prox.hidden = false;
+    prox.classList.remove("girando"); void prox.offsetWidth; prox.classList.add("girando");
+    cin.timer = setInterval(() => { n--; $("#cinema-conta").textContent = n; if (n <= 0) { clearInterval(cin.timer); irPara(1); } }, 1000);
+  } else {
+    $("#cinema-fim-grupo").textContent = it.grupo || "esta seleção";
+    $("#cinema-fim").hidden = false;
+  }
+});
+$("#cinema-cancela").addEventListener("click", () => { clearInterval(cin.timer); $("#cinema-proximo").hidden = true; });
+$("#cinema-repetir").addEventListener("click", () => carregar(0));
+$("#cinema-pausa").addEventListener("click", () => {
+  if (cin.video.paused) { cin.video.play(); cin.el.classList.remove("pausado"); } else { cin.video.pause(); cin.el.classList.add("pausado"); }
+});
+$("#cinema-ant").addEventListener("click", () => irPara(-1));
+$("#cinema-prox").addEventListener("click", () => irPara(1));
+$("#cinema-fechar").addEventListener("click", fecharCinema);
+cin.el.addEventListener("click", (e) => { if (e.target === cin.el || e.target.classList.contains("cinema-palco")) fecharCinema(); });
+function querVideoAssim(e) {
+  e.preventDefault();
+  const it = cin.lista[cin.idx];
+  fecharCinema();
+  const msg = $("#c-msg");
+  if (msg && !msg.value) msg.value = `Oi, Jordana! Assisti ao vídeo "${it.titulo}" (${it.grupo}) no seu portfólio e quero um conteúdo assim pra minha marca.`;
+  $("#contato").scrollIntoView({ behavior: reduzir ? "auto" : "smooth" });
+  setTimeout(() => $("#c-nome").focus({ preventScroll: true }), 700);
+}
+$("#cinema-cta").addEventListener("click", querVideoAssim);
+$("#cinema-fim-cta").addEventListener("click", querVideoAssim);
+document.addEventListener("keydown", (e) => {
+  if (cin.el.hidden) return;
+  if (e.key === "Escape") fecharCinema();
+  else if (e.key === "ArrowRight") irPara(1);
+  else if (e.key === "ArrowLeft") irPara(-1);
+  else if (e.key === "Tab") {
+    const f = [...cin.el.querySelectorAll("button:not([disabled]), a")].filter(x => x.offsetParent !== null);
+    if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+    else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+  }
+});
+let toqueX = null;
+$("#cinema-tela").addEventListener("touchstart", (e) => { toqueX = e.touches[0].clientX; }, { passive: true });
+$("#cinema-tela").addEventListener("touchend", (e) => {
+  if (toqueX === null) return;
+  const dx = e.changedTouches[0].clientX - toqueX; toqueX = null;
+  if (Math.abs(dx) > 50) irPara(dx < 0 ? 1 : -1);
+});
+marcarAssistidos();
+
+/* cursor "assistir" em cima dos vídeos (só no computador) */
+if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+  const cur = $("#cursor-assistir");
+  document.addEventListener("pointermove", (e) => {
+    const sobre = e.target.closest && e.target.closest(".video-card") && cin.el.hidden;
+    cur.classList.toggle("visivel", !!sobre);
+    if (sobre) cur.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
+  });
+}
+
+/* carrossel: bolinhas acompanham a lâmina que está aparecendo */
+document.querySelectorAll(".carrossel-tira").forEach(tira => {
+  const pontos = tira.parentElement.querySelectorAll(".carrossel-pontos i");
+  tira.addEventListener("scroll", () => {
+    const meio = tira.scrollLeft + tira.clientWidth / 2;
+    let k = 0; [...tira.children].forEach((im, j) => { if (im.offsetLeft <= meio) k = j; });
+    pontos.forEach((p, j) => p.classList.toggle("ativo", j === k));
+  }, { passive: true });
+});
+
+/* ===== NATAL: faixa com contagem regressiva e neve (de 1/11 a 25/12) ===== */
+const natalLigado = true;
+(function () {
+  const hoje = new Date();
+  const natal = new Date(hoje.getFullYear(), 11, 25);
+  const inicio = new Date(hoje.getFullYear(), 10, 1);
+  if (!natalLigado || hoje < inicio || hoje > new Date(hoje.getFullYear(), 11, 25, 23, 59)) return;
+  document.body.classList.add("natal");
+  const ajustarTopo = () => {
+    const h = document.querySelector(".topo").offsetHeight;
+    document.body.style.setProperty("--topo", h + "px");
+    document.documentElement.style.scrollPaddingTop = (h + 10) + "px";
+  };
+  window.addEventListener("resize", ajustarTopo);
+  $("#faixa-natal").hidden = false;
+  ajustarTopo(); requestAnimationFrame(ajustarTopo); window.addEventListener("load", ajustarTopo);
+  function contar() {
+    const agora = new Date();
+    const ms = natal - new Date(agora.getFullYear(), agora.getMonth(), agora.getDate());
+    const dias = Math.round(ms / 86400000);
+    $("#natal-conta").innerHTML = dias > 1 ? `Faltam <b>${dias}</b> dias pro Natal` : dias === 1 ? `Falta <b>1</b> dia pro Natal` : `<b>Feliz Natal!</b> 🎄`;
+  }
+  contar(); setInterval(contar, 60 * 60 * 1000);
+  /* pisca-pisca no topo da capa e enfeites nas faixas que correm */
+  const cores = ["#e53935", "#fdd835", "#43a047", "#1e88e5", "#fb8c00"];
+  const pisca = $("#pisca");
+  const montarPisca = () => {
+    const n = Math.ceil(innerWidth / 60);
+    pisca.innerHTML = Array.from({ length: n }, (_, k) => `<i style="left:${k * 60 + 24}px;color:${cores[k % cores.length]};animation-delay:${(k % 5) * .3}s"></i>`).join("");
+  };
+  montarPisca(); window.addEventListener("resize", montarPisca);
+  const estilo = document.createElement("style");
+  estilo.textContent = `body.natal .faixa-trilho span:not(.logo-marca)::after{content:"🎄"} body.natal .giro-papeis .faixa-trilho span::after{content:"❄"}`;
+  document.head.appendChild(estilo);
+
+  if (!reduzir) {
+    const neve = $("#neve");
+    neve.innerHTML = Array.from({ length: 26 }, () => {
+      const tam = (Math.random() * 10 + 8).toFixed(0), esq = (Math.random() * 100).toFixed(1);
+      const dur = (Math.random() * 10 + 12).toFixed(1), atraso = (-Math.random() * 20).toFixed(1), dx = ((Math.random() - .5) * 120).toFixed(0);
+      return `<i style="left:${esq}%;font-size:${tam}px;animation-duration:${dur}s;animation-delay:${atraso}s;--dx:${dx}px">❄</i>`;
+    }).join("");
+  }
+})();
+
+/* uso do conteúdo, equipamentos e estratégia */
+$("#lista-uso").innerHTML = usoConteudo.map(u => `<li><span aria-hidden="true">${u[0]}</span>${esc(u[1])}</li>`).join("");
+$("#lista-equip").innerHTML = equipamentos.map(u => `<li><span aria-hidden="true">${u[0]}</span>${esc(u[1])}</li>`).join("");
+$("#lista-estrategia").innerHTML = estrategia.map((e, i) => `<div class="estr-col"><b><i>${String(i + 1).padStart(2, "0")}</i>${esc(e.titulo)}</b><ul>${e.itens.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>`).join("");
+
+/* Ano automático */
+$("#ano").textContent = new Date().getFullYear();
+
+/* Menu sanduíche */
+const botaoMenu = $(".sanduiche"), menu = $("#menu");
+function fecharMenu() {
+  botaoMenu.setAttribute("aria-expanded", "false");
+  botaoMenu.setAttribute("aria-label", "Abrir menu");
+  menu.classList.remove("aberto");
+}
+botaoMenu.addEventListener("click", () => {
+  const aberto = botaoMenu.getAttribute("aria-expanded") === "true";
+  if (aberto) return fecharMenu();
+  botaoMenu.setAttribute("aria-expanded", "true");
+  botaoMenu.setAttribute("aria-label", "Fechar menu");
+  menu.classList.add("aberto");
+});
+menu.addEventListener("click", (e) => { if (e.target.closest("a")) fecharMenu(); });
+
+/* Contador animado */
+function contar(el) {
+  const alvo = Number(el.dataset.alvo), pre = el.dataset.prefixo, suf = el.dataset.sufixo;
+  if (reduzir) { el.textContent = pre + alvo.toLocaleString("pt-BR") + suf; return; }
+  const dur = 1800, ini = performance.now();
+  (function passo(agora) {
+    const p = Math.min((agora - ini) / dur, 1);
+    el.textContent = pre + Math.round(alvo * (1 - Math.pow(1 - p, 3))).toLocaleString("pt-BR") + suf;
+    if (p < 1) requestAnimationFrame(passo);
+  })(ini);
+}
+
+/* Animação de entrada ao rolar */
+const revelaveis = document.querySelectorAll(".revelar");
+if (reduzir || !("IntersectionObserver" in window)) {
+  revelaveis.forEach(el => el.classList.add("visivel"));
+  document.querySelectorAll("[data-alvo]").forEach(contar);
+} else {
+  const obs = new IntersectionObserver((entradas) => {
+    entradas.forEach(en => {
+      if (!en.isIntersecting) return;
+      en.target.classList.add("visivel");
+      en.target.querySelectorAll("[data-alvo]").forEach(contar);
+      obs.unobserve(en.target);
+    });
+  }, { threshold: 0.15, rootMargin: "0px 0px -40px 0px" });
+  revelaveis.forEach(el => obs.observe(el));
+}
+
+/* Validação simples e confirmação sem recarregar */
+function validar(form) {
+  let ok = true;
+  form.querySelectorAll("[required]").forEach(campo => {
+    const v = campo.value.trim();
+    const valido = v !== "" && (campo.type !== "email" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v));
+    campo.setAttribute("aria-invalid", !valido);
+    campo.style.borderColor = valido ? "" : "var(--caramelo)";
+    if (!valido && ok) { campo.focus(); ok = false; }
+  });
+  return ok;
+}
+$("#form-contato").addEventListener("submit", (e) => {
+  e.preventDefault();
+  if (!validar(e.currentTarget)) return;
+  e.currentTarget.style.display = "none";
+  const c = $("#confirmacao");
+  c.classList.add("ativo");
+  c.focus();
+});
+
+/* Card de captura: abre sozinho depois de 7 segundos, uma vez por visita */
+const fundo = $("#fundo-modal");
+let focoAnterior = null;
+function abrirModal() {
+  focoAnterior = document.activeElement;
+  fundo.classList.add("aberto");
+  document.body.style.overflow = "hidden";
+  setTimeout(() => { const n = $("#k-nome"); if (n.offsetParent) n.focus(); else $("#fechar-modal").focus(); }, 50);
+}
+function fecharModal() {
+  fundo.classList.remove("aberto");
+  document.body.style.overflow = "";
+  if (focoAnterior && focoAnterior.focus) focoAnterior.focus();
+}
+let jaViu = false;
+try { jaViu = sessionStorage.getItem("midiaKitVisto") === "sim"; } catch (e) {}
+if (!jaViu) {
+  setTimeout(() => {
+    try { sessionStorage.setItem("midiaKitVisto", "sim"); } catch (e) {}
+    if (!fundo.classList.contains("aberto")) abrirModal();
+  }, 7000);
+}
+$("#abrir-kit").addEventListener("click", () => {
+  try { sessionStorage.setItem("midiaKitVisto", "sim"); } catch (e) {}
+  abrirModal();
+});
+$("#fechar-modal").addEventListener("click", fecharModal);
+fundo.addEventListener("click", (e) => { if (e.target === fundo) fecharModal(); });
+document.addEventListener("keydown", (e) => {
+  if (!fundo.classList.contains("aberto")) return;
+  if (e.key === "Escape") fecharModal();
+  if (e.key === "Tab") { /* mantém o foco dentro do card */
+    const focaveis = [...fundo.querySelectorAll("button, input")].filter(x => x.offsetParent !== null);
+    const primeiro = focaveis[0], ultimo = focaveis[focaveis.length - 1];
+    if (e.shiftKey && document.activeElement === primeiro) { e.preventDefault(); ultimo.focus(); }
+    else if (!e.shiftKey && document.activeElement === ultimo) { e.preventDefault(); primeiro.focus(); }
+  }
+});
+$("#form-kit").addEventListener("submit", (e) => {
+  e.preventDefault();
+  if (!validar(e.currentTarget)) return;
+  e.currentTarget.style.display = "none";
+  const c = $("#confirmacao-kit");
+  c.classList.add("ativo");
+  c.focus();
+  setTimeout(fecharModal, 2600);
+});
+</script>
+</body>
+</html>
