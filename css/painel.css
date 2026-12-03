@@ -427,10 +427,10 @@ label.botao{cursor:pointer}
 .arvore .acoes-no svg{width:13px;height:13px}
 .cartao-ref .capa{background:var(--fundo-2) center/cover no-repeat;max-height:220px}
 .cartao-ref .capa .plat{font-size:13px;font-weight:800;color:#fff;letter-spacing:.04em}
-.capa-instagram{background-image:linear-gradient(160deg,#f6c9b8,#d9879d 55%,#8f5bb5)}
-.capa-tiktok{background-image:linear-gradient(160deg,#3a2e27,#211b17)}
-.capa-youtube{background-image:linear-gradient(160deg,#f3b4a8,#c0432f)}
-.capa-outro{background-image:linear-gradient(160deg,#eee5da,#cdb59a)}
+.cartao-ref .capa.capa-instagram{background-image:linear-gradient(160deg,#f6c9b8,#d9879d 55%,#8f5bb5)}
+.cartao-ref .capa.capa-tiktok{background-image:linear-gradient(160deg,#3a2e27,#211b17)}
+.cartao-ref .capa.capa-youtube{background-image:linear-gradient(160deg,#f3b4a8,#c0432f)}
+.cartao-ref .capa.capa-outro{background-image:linear-gradient(160deg,#eee5da,#cdb59a)}
 .cartao-ref .info{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
 .cartao-ref .marcadores{display:flex;gap:4px;flex-wrap:wrap}
 .cartao-ref .marcadores span{font-size:10.5px;font-weight:700;color:var(--verde);background:var(--verde-f);border-radius:999px;padding:1px 7px}
