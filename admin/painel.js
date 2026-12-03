@@ -1801,7 +1801,8 @@
   const meuJeito = () => { const a = E.ajustes.find((x) => x.chave === "meu_jeito"); return a && typeof a.valor === "string" && a.valor.trim() ? a.valor : JEITO_PADRAO; };
   /* palavras que ajudam a sugerir a pasta (as pastas podem ser renomeadas; o nome da pasta também conta) */
   const PALAVRAS_NICHO = {
-    academia: ["academia", "treino", "treinar", "gym", "musculacao", "fitness", "whey", "creatina", "pre-treino", "pretreino", "agachamento", "cardio", "personal"],
+    academia: ["academia", "treino", "treinar", "gym", "musculacao", "agachamento", "cardio", "personal"],
+    fitness: ["fitness", "suplemento", "whey", "creatina", "pre-treino", "pretreino", "pre treino", "legging", "top fitness", "conjunto fitness", "look academia", "dieta", "proteina"],
     maquiagem: ["maquiagem", "make", "makeup", "base", "batom", "rimel", "mascara de cilios", "corretivo", "blush", "sombra", "delineado", "po compacto", "gloss"],
     skincare: ["skincare", "skin care", "pele", "serum", "hidratante", "protetor solar", "acido", "espinha", "acne", "limpeza de pele", "vitamina c", "retinol", "olheira"],
     moda: ["moda", "look", "outfit", "tendencia", "estilo", "combinacao", "lookinho", "provador"],
@@ -1816,7 +1817,12 @@
     "b-roll": ["b-roll", "broll", "b roll", "aesthetic", "sem fala", "cenas", "detalhes"],
     vlog: ["vlog", "rotina", "dia comigo", "arrume-se", "arruma comigo", "grwm", "get ready", "um dia", "acompanha"],
     review: ["review", "resenha", "testei", "vale a pena", "opiniao", "honesta", "avaliacao", "funciona mesmo", "teste"],
-    unboxing: ["unboxing", "recebidos", "abrindo", "chegou", "abri", "caixa", "recebi", "pacote"]
+    unboxing: ["unboxing", "recebidos", "abrindo", "chegou", "abri", "caixa", "recebi", "pacote"],
+    "look academia": ["look academia", "look de academia", "roupa de academia", "look pra treinar", "look do treino"],
+    "look fitness": ["look fitness", "legging", "top", "conjunto", "moda fitness", "short fitness"],
+    suplementos: ["suplemento", "whey", "creatina", "pre-treino", "pretreino", "pre treino", "proteina", "shot", "cupom"],
+    treino: ["treino", "treinar", "exercicio", "agachamento", "musculacao", "cardio"],
+    alimentacao: ["alimentacao", "dieta", "receita", "marmita", "lanche", "proteina"]
   };
   const nichos = () => E.pastas.filter((p) => !p.pai).sort((a, b) => num(a.ordem) - num(b.ordem) || compara(a.nome, b.nome));
   const formatosDe = (id) => E.pastas.filter((p) => p.pai === id).sort((a, b) => num(a.ordem) - num(b.ordem) || compara(a.nome, b.nome));
