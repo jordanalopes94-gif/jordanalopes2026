@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Entrar | Painel da Jordana</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/painel.css">
+</head>
+<body>
+<main class="tela-login">
+  <div class="cartao-login">
+    <p class="marca">Jordana <em>Lopes</em></p>
+    <p class="sub" id="sub">Entre pra abrir o seu painel.</p>
+
+    <div class="faixa-aviso erro" id="faixa-erro" role="alert" hidden></div>
+    <div class="faixa-aviso ok" id="faixa-ok" role="status" hidden></div>
+
+    <!-- entrar -->
+    <form id="form-entrar" novalidate>
+      <div class="campo">
+        <label for="email">E-mail</label>
+        <input id="email" type="email" autocomplete="username" required>
+      </div>
+      <div class="campo">
+        <label for="senha">Senha</label>
+        <input id="senha" type="password" autocomplete="current-password" required>
+      </div>
+      <button class="botao principal" type="submit" id="btn-entrar">Entrar</button>
+      <p class="rodape"><button type="button" class="link-texto" id="esqueci">Esqueci minha senha</button></p>
+    </form>
+
+    <!-- criar senha nova (abre quando você chega pelo e-mail de recuperação) -->
+    <form id="form-nova" novalidate hidden>
+      <div class="campo">
+        <label for="nova">Senha nova</label>
+        <input id="nova" type="password" autocomplete="new-password" minlength="6" required>
+        <span class="ajuda">Pelo menos 6 letras ou números.</span>
+      </div>
+      <button class="botao principal" type="submit" id="btn-nova">Salvar senha nova</button>
+    </form>
+
+    <a class="voltar" href="../">voltar pro portfólio</a>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../js/banco.js"></script>
+<script>
+(async function () {
+  const $ = (s) => document.querySelector(s);
+  const erro = $("#faixa-erro"), ok = $("#faixa-ok");
+  const mostrarErro = (t) => { ok.hidden = true; erro.textContent = t; erro.hidden = false; };
+  const mostrarOk = (t) => { erro.hidden = true; ok.textContent = t; ok.hidden = false; };
+  const limpar = () => { erro.hidden = true; ok.hidden = true; };
+
+  const sb = window.banco();
+  if (!sb) { mostrarErro("Não consegui ligar com o banco. Confira a internet e recarregue a página."); return; }
+
+  /* Traduz os erros do Supabase. Nada de mensagem em inglês na tela. */
+  function traduzir(e) {
+    const m = String((e && e.message) || "").toLowerCase();
+    if (m.includes("invalid login") || m.includes("invalid credentials")) return "E-mail ou senha incorretos";
+    if (m.includes("not confirmed")) return "Esse e-mail ainda não foi confirmado. Abra o e-mail do Supabase e clique no link.";
+    if (m.includes("rate limit") || m.includes("too many") || m.includes("security purposes")) return "Muitas tentativas seguidas. Espere um minutinho e tente de novo.";
+    if (m.includes("fetch") || m.includes("network")) return "Sem conexão com a internet. Confira e tente de novo.";
+    if (m.includes("password") && m.includes("6")) return "A senha precisa ter pelo menos 6 caracteres.";
+    if (m.includes("same") && m.includes("password")) return "A senha nova precisa ser diferente da antiga.";
+    return "Não deu certo agora. Tente de novo em instantes.";
+  }
+
+  const vindoDaRecuperacao = /type=recovery/.test(location.hash) || /type=recovery/.test(location.search);
+  function abrirSenhaNova() {
+    $("#form-entrar").hidden = true;
+    $("#form-nova").hidden = false;
+    $("#sub").textContent = "Crie a sua senha nova.";
+    $("#nova").focus();
+  }
+
+  sb.auth.onAuthStateChange((evento) => { if (evento === "PASSWORD_RECOVERY") abrirSenhaNova(); });
+
+  /* Já tem sessão aberta? Vai direto pro painel. */
+  if (vindoDaRecuperacao) {
+    abrirSenhaNova();
+  } else {
+    const { data } = await sb.auth.getSession();
+    if (data && data.session) { location.replace("../admin/"); return; }
+  }
+
+  $("#form-entrar").addEventListener("submit", async (e) => {
+    e.preventDefault(); limpar();
+    const email = $("#email").value.trim(), senha = $("#senha").value;
+    if (!email || !senha) { mostrarErro("Preencha o e-mail e a senha."); return; }
+    const btn = $("#btn-entrar"); btn.disabled = true; btn.textContent = "Entrando...";
+    try {
+      const { error } = await sb.auth.signInWithPassword({ email, password: senha });
+      if (error) throw error;
+      location.replace("../admin/");
+    } catch (err) {
+      mostrarErro(traduzir(err));
+      btn.disabled = false; btn.textContent = "Entrar";
+    }
+  });
+
+  $("#esqueci").addEventListener("click", async () => {
+    limpar();
+    const email = $("#email").value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { mostrarErro("Escreva o seu e-mail no campo acima e clique de novo em \"Esqueci minha senha\"."); $("#email").focus(); return; }
+    try {
+      const volta = new URL("./", location.href).href;
+      const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: volta });
+      if (error) throw error;
+      mostrarOk("Pronto! Se esse e-mail for o seu login, chega uma mensagem com o link pra criar uma senha nova. Olhe também o spam.");
+    } catch (err) { mostrarErro(traduzir(err)); }
+  });
+
+  $("#form-nova").addEventListener("submit", async (e) => {
+    e.preventDefault(); limpar();
+    const senha = $("#nova").value;
+    if (senha.length < 6) { mostrarErro("A senha precisa ter pelo menos 6 caracteres."); return; }
+    const btn = $("#btn-nova"); btn.disabled = true;
+    try {
+      const { error } = await sb.auth.updateUser({ password: senha });
+      if (error) throw error;
+      mostrarOk("Senha nova salva. Abrindo o painel...");
+      setTimeout(() => location.replace("../admin/"), 1200);
+    } catch (err) { mostrarErro(traduzir(err)); btn.disabled = false; }
+  });
+})();
+</script>
+</body>
+</html>

@@ -560,6 +560,11 @@
 
   /* ========== CARDS DE VÍDEO (abrem o modo cinema) ========== */
   .video-card{position:relative;display:block;width:100%;padding:0;border:0;background:#2a211c;cursor:pointer;overflow:hidden;aspect-ratio:9/16;font:inherit;color:#fff}
+  .video-card.link-externo{display:grid;place-items:center;text-decoration:none;background:linear-gradient(160deg,#d8c3ad 0%,#b88b6a 55%,#6e4a35 100%)}
+  .video-card.link-externo .externo-rotulo{background:rgba(255,253,250,.92);color:var(--tinta);font-weight:800;font-size:.85rem;padding:9px 16px;border-radius:999px}
+  .erro-envio{display:none;margin:0 0 12px;padding:10px 14px;border-radius:12px;background:#f9e3de;color:#8f2d1f;font-size:.92rem;font-weight:600}
+  .erro-envio.ativo{display:block}
+  .erro-envio a{color:inherit;font-weight:800}
   .video-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.2,.7,.2,1), filter .4s}
   .video-card::after{content:"";position:absolute;inset:0;background:linear-gradient(to top, rgba(20,15,12,.65), transparent 45%);pointer-events:none}
   .video-card:hover img,.video-card:focus-visible img{transform:scale(1.06);filter:saturate(1.15)}
@@ -1138,8 +1143,7 @@
 
       <div class="cartao-form revelar">
         <!--
-          O formulário mostra a confirmação na tela e ainda não envia pra lugar nenhum.
-          Pra receber as mensagens no seu e-mail, dá pra ligar a um serviço gratuito como o Formspree depois.
+          O formulário grava a mensagem na sua base de marcas (aba Marcas do painel), como "Lead".
         -->
         <form id="form-contato" novalidate>
           <div class="duas">
@@ -1250,7 +1254,10 @@
   </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/banco.js"></script>
 <script>
+(async function () {
 /* =====================================================================
    DADOS DO PORTFÓLIO: edite aqui sem mexer no HTML.
    ===================================================================== */
@@ -1278,7 +1285,7 @@ const marcas = [
 
 /* Três conteúdos de destaque. Os vídeos ficam na pasta "videos".
    video: arquivo do vídeo. capa: imagem que aparece antes de tocar (mesmo nome, terminando em .webp). */
-const destaques = [
+let destaques = [
   {
     numero: "151 mil",
     rotuloNumero: "views",
@@ -1312,7 +1319,7 @@ const destaques = [
    - titulos: o nome que aparece embaixo de cada vídeo, na ordem.
    - fotos: fotos que entram na esteira depois dos vídeos, no formato ["arquivo", "título"].
    Cada nicho tem um "tema" (o visual dele: fitness, moda, cuidados, estetica, gastronomia, tecnologia ou outros) e uma "frase". */
-const nichosTrabalhos = [
+let nichosTrabalhos = [
   { nome:"Fitness", tema:"fitness", frase:"Energia de academia de verdade: treino, suplemento e rotina.", subs:[
     { nome:"Suplementos", pasta:"fitness-suplementos", videos:4,
       descricao:"Produto integrado de forma natural na rotina fitness, com link de compra e cupom personalizado.",
@@ -1510,6 +1517,77 @@ const estrategia = [
 ];
 
 /* =====================================================================
+   VÍDEOS DO PAINEL: o site lê os vídeos da tabela "videos" do Supabase
+   (o que você muda no admin aparece aqui sozinho, sem publicar de novo).
+   Se o banco não responder ou ainda estiver vazio, valem as listas fixas acima.
+   ===================================================================== */
+const normalizar = (t) => String(t || "").trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+const linkSeguro = (l) => /^https?:\/\//i.test(String(l || "").trim()) ? String(l).trim() : "#";
+function itemDoBanco(l) {
+  const link = String(l.link || "").trim();
+  const titulo = l.titulo || "Vídeo";
+  if (/\.mp4(\?.*)?$/i.test(link) && !/^\s*javascript:/i.test(link)) {
+    return { tipo: "video", video: link, capa: /^https?:\/\//i.test(link) ? "" : link.replace(/\.mp4$/i, ".webp"), titulo };
+  }
+  return { tipo: "link", link, titulo };
+}
+function montarComBanco(linhas) {
+  /* destaques: os vídeos com o campo "destaque" preenchido (os 3 primeiros da ordem) */
+  const comDestaque = linhas.filter((l) => String(l.destaque || "").trim()).slice(0, 3);
+  if (comDestaque.length) {
+    const antigos = destaques;
+    destaques = comDestaque.map((l) => {
+      const it = itemDoBanco(l);
+      const partes = String(l.destaque).trim().match(/^(\+?[\d.,]+\s*(?:mil|mi|milhões|milhão|M|K|k)?\+?)\s+(.*)$/);
+      const antigo = antigos.find((d) => it.video && d.video === it.video);
+      return {
+        numero: partes ? partes[1] : String(l.destaque).trim(),
+        rotuloNumero: partes ? partes[2] : "",
+        titulo: it.titulo,
+        contexto: antigo ? antigo.contexto : [l.marca, l.formato].filter(Boolean).join(" · "),
+        video: it.video || "", capa: it.capa || "", link: it.tipo === "link" ? it.link : ""
+      };
+    });
+  }
+  /* trabalhos por nicho: agrupa por nicho e, dentro, por formato, na ordem do painel */
+  const grupos = [];
+  linhas.forEach((l) => {
+    const nomeNicho = String(l.nicho || "").trim() || "Outros";
+    if (normalizar(nomeNicho) === "destaques") return;
+    let g = grupos.find((x) => normalizar(x.nome) === normalizar(nomeNicho));
+    if (!g) grupos.push(g = { nome: nomeNicho, formatos: [] });
+    const nomeFormato = String(l.formato || "").trim() || nomeNicho;
+    let f = g.formatos.find((x) => normalizar(x.nome) === normalizar(nomeFormato));
+    if (!f) g.formatos.push(f = { nome: nomeFormato, itens: [] });
+    f.itens.push(itemDoBanco(l));
+  });
+  if (!grupos.length) return;
+  const fixos = nichosTrabalhos;
+  nichosTrabalhos = grupos.map((g) => {
+    const fixo = fixos.find((n) => normalizar(n.nome) === normalizar(g.nome));
+    const subs = g.formatos.map((f) => {
+      const fs = fixo && fixo.subs.find((s) => normalizar(s.nome) === normalizar(f.nome));
+      return { nome: f.nome, descricao: fs ? fs.descricao : "", fotos: fs ? (fs.fotos || []) : [], itens: f.itens };
+    });
+    /* os carrosséis de fotos continuam no mesmo lugar de antes */
+    if (fixo) fixo.subs.forEach((s, i) => { if (s.laminas) subs.splice(Math.min(i, subs.length), 0, s); });
+    return { nome: g.nome, tema: fixo ? fixo.tema : "outros", frase: fixo ? fixo.frase : "", subs };
+  });
+}
+await (async function lerVideosDoPainel() {
+  const sb = window.banco ? window.banco() : null;
+  if (!sb) return;
+  try {
+    const resposta = await Promise.race([
+      sb.rpc("videos_do_site"),
+      new Promise((ok) => setTimeout(() => ok({ demorou: true }), 2500))
+    ]);
+    if (!resposta || resposta.demorou || resposta.error || !Array.isArray(resposta.data) || !resposta.data.length) return;
+    montarComBanco(resposta.data);
+  } catch (e) { /* sem banco: fica a lista fixa */ }
+})();
+
+/* =====================================================================
    DAQUI PRA BAIXO É O FUNCIONAMENTO. Não precisa mexer.
    ===================================================================== */
 const reduzir = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1546,18 +1624,24 @@ function cardVideoHTML(item, chave, extraClasse) {
   const idx = registrar(chave, item);
   const dur = duracoes[nomeArquivo(item.video)];
   return `<button type="button" class="video-card ${extraClasse || ""}" data-lista="${chave}" data-idx="${idx}" data-arquivo="${esc(nomeArquivo(item.video))}" aria-label="Assistir: ${esc(item.titulo)}${dur ? ", " + tempo(dur) : ""}">
-      <img src="${esc(item.capa)}" alt="" loading="lazy">
+      ${item.capa ? `<img src="${esc(item.capa)}" alt="" loading="lazy">` : ""}
       <span class="play-redondo" aria-hidden="true"></span>
       ${dur ? `<span class="duracao">▶ ${tempo(dur)}</span>` : ""}
       <span class="selo-assistido" aria-hidden="true">✓ assistido</span>
     </button>`;
 }
 
+/* vídeo que está fora do site (Instagram, TikTok, YouTube): abre numa aba nova */
+function cardLinkHTML(item) {
+  const rede = /instagram/i.test(item.link) ? "no Instagram" : /tiktok/i.test(item.link) ? "no TikTok" : /youtu/i.test(item.link) ? "no YouTube" : "";
+  return `<a class="video-card link-externo" href="${esc(linkSeguro(item.link))}" target="_blank" rel="noopener" aria-label="Assistir ${rede}: ${esc(item.titulo)} (abre em outra aba)"><span class="externo-rotulo">assistir ${rede} ↗</span></a>`;
+}
+
 /* Destaques: só tocam quando a marca clica (abre o modo cinema) */
 $("#lista-destaques").innerHTML = destaques.map((d) => `
   <article class="card-video revelar">
     <div class="tela">
-      ${cardVideoHTML({ video: d.video, capa: d.capa, titulo: d.titulo, grupo: "Destaques", desc: d.contexto }, "destaques")}
+      ${d.link ? cardLinkHTML({ link: d.link, titulo: d.titulo }) : cardVideoHTML({ video: d.video, capa: d.capa, titulo: d.titulo, grupo: "Destaques", desc: d.contexto }, "destaques")}
       <div class="sobreposto">
         <span class="num">${esc(d.numero)}</span>
         <span class="rot">${esc(d.rotuloNumero)}</span>
@@ -1571,11 +1655,11 @@ $("#lista-destaques").innerHTML = destaques.map((d) => `
 const idNicho = (n) => "nicho-" + n.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-");
 $("#nichos-nav").setAttribute("role", "tablist");
 $("#nichos-nav").innerHTML = nichosTrabalhos.map((n, i) => {
-  const qtd = n.subs.reduce((t, s) => t + (s.videos || 0) + (s.fotos || []).length + (s.laminas ? 1 : 0), 0);
+  const qtd = n.subs.reduce((t, s) => t + (s.itens ? s.itens.length : (s.videos || 0)) + (s.fotos || []).length + (s.laminas ? 1 : 0), 0);
   return `<li role="presentation"><button type="button" role="tab" id="aba-${idNicho(n.nome)}" aria-controls="${idNicho(n.nome)}" aria-selected="${i === 0}" class="${i === 0 ? "ativo" : ""}" data-nicho="${i}"><small>${i + 1}</small> ${esc(n.nome)} <em>${qtd}</em></button></li>`;
 }).join("");
 function itensDoSub(s) {
-  const lista = [];
+  const lista = s.itens ? s.itens.slice() : [];
   for (let k = 1; k <= (s.videos || 0); k++) {
     const base = `videos/${s.pasta}-${String(k).padStart(2, "0")}`;
     lista.push({ tipo: "video", video: base + ".mp4", capa: base + ".webp", titulo: (s.titulos && s.titulos[k - 1]) || s.nome });
@@ -1586,6 +1670,7 @@ function itensDoSub(s) {
 function cardTrabalho(t, chave) {
   const midia = t.tipo === "video"
     ? cardVideoHTML(t, chave)
+    : t.tipo === "link" ? cardLinkHTML(t)
     : `<div class="midia"><img src="${esc(t.capa)}" alt="${esc(t.titulo)}" loading="lazy"></div>`;
   return `<li class="trabalho ${t.tipo}">${midia}<div class="corpo"><h3>${esc(t.titulo)}</h3></div></li>`;
 }
@@ -2025,10 +2110,54 @@ function validar(form) {
   });
   return ok;
 }
-$("#form-contato").addEventListener("submit", (e) => {
+/* FORMULÁRIOS: cada mensagem entra na sua base de marcas (aba Marcas do painel) como "Lead" */
+async function enviarParaMarcas(dados) {
+  const sb = window.banco ? window.banco() : null;
+  if (!sb) return false;
+  const agora = new Date();
+  const hojeISO = `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, "0")}-${String(agora.getDate()).padStart(2, "0")}`;
+  try {
+    const { error } = await sb.from("marcas").insert({
+      nome: String(dados.nome || "").trim().slice(0, 120),
+      email: String(dados.email || "").trim().slice(0, 160),
+      telefone: String(dados.telefone || "").trim().slice(0, 40),
+      obs: String(dados.obs || "").trim().slice(0, 2000),
+      situacao: "lead",
+      ultimo_contato: hojeISO
+    });
+    return !error;
+  } catch (e) { return false; }
+}
+function avisoEnvio(form, mostrar) {
+  let aviso = form.querySelector(".erro-envio");
+  if (!aviso) {
+    aviso = document.createElement("p");
+    aviso.className = "erro-envio";
+    aviso.setAttribute("role", "alert");
+    aviso.innerHTML = 'Não consegui enviar agora. Tenta de novo ou me chama no <a href="https://wa.me/5535984346588" target="_blank" rel="noopener">WhatsApp</a>.';
+    form.querySelector("button[type=submit]").before(aviso);
+  }
+  aviso.classList.toggle("ativo", mostrar);
+}
+async function enviarFormulario(form, dados) {
+  const botao = form.querySelector("button[type=submit]");
+  const texto = botao.textContent;
+  botao.disabled = true; botao.textContent = "Enviando...";
+  avisoEnvio(form, false);
+  const deu = await enviarParaMarcas(dados);
+  botao.disabled = false; botao.textContent = texto;
+  if (!deu) avisoEnvio(form, true);
+  return deu;
+}
+
+$("#form-contato").addEventListener("submit", async (e) => {
   e.preventDefault();
-  if (!validar(e.currentTarget)) return;
-  e.currentTarget.style.display = "none";
+  const form = e.currentTarget;
+  if (!validar(form)) return;
+  const f = form.elements;
+  const deu = await enviarFormulario(form, { nome: f.nome.value, email: f.email.value, telefone: f.telefone.value, obs: "Mensagem pelo site: " + f.mensagem.value });
+  if (!deu) return;
+  form.style.display = "none";
   const c = $("#confirmacao");
   c.classList.add("ativo");
   c.focus();
@@ -2072,15 +2201,59 @@ document.addEventListener("keydown", (e) => {
     else if (!e.shiftKey && document.activeElement === ultimo) { e.preventDefault(); primeiro.focus(); }
   }
 });
-$("#form-kit").addEventListener("submit", (e) => {
+$("#form-kit").addEventListener("submit", async (e) => {
   e.preventDefault();
-  if (!validar(e.currentTarget)) return;
-  e.currentTarget.style.display = "none";
+  const form = e.currentTarget;
+  if (!validar(form)) return;
+  const f = form.elements;
+  const deu = await enviarFormulario(form, { nome: f.nome.value, email: f.email.value, obs: "Pediu o mídia kit pelo site." });
+  if (!deu) return;
+  form.style.display = "none";
   const c = $("#confirmacao-kit");
   c.classList.add("ativo");
   c.focus();
   setTimeout(fecharModal, 2600);
 });
+
+/* REGISTRO DE VISITA: uma linha na tabela "visitas" a cada visita (uma vez por aba aberta).
+   Não usa serviço de fora e não pede nada pra quem visita.
+   As suas próprias visitas, com o painel aberto neste navegador, não contam. */
+function registrarVisita() {
+  try {
+    if (sessionStorage.getItem("visitaContada") === "sim") return;
+    if (Object.keys(localStorage).some((k) => /^sb-.*-auth-token$/.test(k))) return;
+    sessionStorage.setItem("visitaContada", "sim");
+  } catch (e) { /* segue */ }
+  const sb = window.banco ? window.banco() : null;
+  if (!sb) return;
+  const nomeOrigem = (t) => {
+    const x = String(t || "").toLowerCase();
+    if (/instagram|^ig$/.test(x)) return "Instagram";
+    if (/tiktok/.test(x)) return "TikTok";
+    if (/whatsapp|wa\.me|l\.wl\.co|^wa$|^zap$/.test(x)) return "WhatsApp";
+    if (/facebook|fb\.|^fb$/.test(x)) return "Facebook";
+    if (/google/.test(x)) return "Google";
+    if (/linkedin|lnkd/.test(x)) return "LinkedIn";
+    if (/youtube|youtu\.be/.test(x)) return "YouTube";
+    if (/bing/.test(x)) return "Bing";
+    if (/^t\.co$|twitter|^x\.com$/.test(x)) return "X (Twitter)";
+    if (/linktr\.ee|linktree/.test(x)) return "Linktree";
+    if (/^e-?mail$/.test(x)) return "E-mail";
+    return t ? String(t).slice(0, 60) : "Direto";
+  };
+  const params = new URLSearchParams(location.search);
+  let origem = params.get("origem") || params.get("utm_source") || "";
+  if (!origem && document.referrer) {
+    try {
+      const host = new URL(document.referrer).hostname.replace(/^www\./, "");
+      if (host !== location.hostname) origem = host;
+    } catch (e) { /* segue */ }
+  }
+  sb.from("visitas").insert({ pagina: (location.pathname || "/").slice(0, 200), origem: nomeOrigem(origem) }).then(() => {}, () => {});
+}
+registrarVisita();
+
+})();
 </script>
 </body>
 </html>
