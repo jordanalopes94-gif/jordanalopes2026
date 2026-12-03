@@ -48,6 +48,30 @@
   const reais = (v) => num(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
   const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
   const compara = (a, b) => String(a || "").localeCompare(String(b || ""), "pt-BR", { sensitivity: "base", numeric: true });
+  /* texto sem acento e em minúsculas, pra comparar e buscar */
+  const norm = (t) => String(t == null ? "" : t).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+  /* só deixa passar endereço de site de verdade (http ou https) */
+  const linkSeguro = (u) => { try { const x = new URL(String(u || "").trim()); return /^https?:$/.test(x.protocol) ? x.href : ""; } catch (e) { return ""; } };
+  async function copiar(texto, aviso) {
+    const t = String(texto || "");
+    if (!t.trim()) { recado("Não tem nada pra copiar ainda.", true); return false; }
+    try { await navigator.clipboard.writeText(t); }
+    catch (e) {
+      const a = document.createElement("textarea"); a.value = t; a.style.position = "fixed"; a.style.opacity = "0";
+      (janela.open ? janela : document.body).appendChild(a); a.select();
+      try { document.execCommand("copy"); } catch (x) { /* sem jeito */ }
+      a.remove();
+    }
+    recado(aviso || "Copiado");
+    return true;
+  }
+  /* duração do roteiro: 2,56 palavras por segundo */
+  const palavras = (t) => (String(t || "").match(/[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*/gu) || []).length;
+  const duracao = (t) => {
+    const s = Math.round(palavras(t) / 2.56);
+    if (!s) return "";
+    return s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${pad(s % 60)} s`;
+  };
 
   const IC = {
     editar: '<svg class="ic" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg>',
@@ -107,12 +131,23 @@
   /* ---------- 2. LER E GRAVAR NO BANCO ---------- */
   const CAMPOS = {
     videos: ["titulo", "link", "nicho", "formato", "marca", "destaque", "ordem", "visivel", "exemplo"],
-    marcas: ["nome", "instagram", "email", "telefone", "situacao", "obs", "ultimo_contato", "exemplo"],
+    marcas: ["nome", "instagram", "email", "telefone", "situacao", "obs", "ultimo_contato", "exemplo",
+      "logo", "tipo_marca", "link_login", "link_vendas", "cupom", "comissao_pct", "canal", "canal_nome"],
     calendario: ["titulo", "marca", "tipo", "data", "status", "exemplo"],
-    campanhas: ["campanha", "cliente", "tipo", "status", "qtd", "valor", "prazo", "pagamento", "ativa", "favorita", "exemplo"],
+    campanhas: ["campanha", "cliente", "tipo", "status", "qtd", "valor", "prazo", "pagamento", "ativa", "favorita", "exemplo",
+      "marca_id", "roteiro", "contrato", "contrato_data", "fechamento", "permuta", "forma_pagamento", "data_pagamento", "inicio", "fim"],
     marcados: ["chave", "marcado"],
     visitas: ["data", "pagina", "origem"],
-    conteudo: ["chave", "valor"]
+    conteudo: ["chave", "valor"],
+    pastas: ["nome", "pai", "ordem"],
+    referencias: ["link", "plataforma", "titulo", "autor", "pasta_id", "assunto", "transcricao", "gancho", "desenvolvimento", "cta",
+      "expressoes", "observacoes", "o_que_prende", "por_que_viralizou", "por_que_funciona", "diferencial",
+      "views", "curtidas", "comentarios", "compartilhamentos", "salvamentos", "minha_versao"],
+    ganchos: ["tipo", "texto", "nicho", "origem"],
+    entregas: ["titulo", "formato", "data", "hora", "marca_id", "campanha_id", "situacao", "obs"],
+    vendas: ["marca_id", "mes", "qtd_vendas", "valor_vendido", "comissao", "obs"],
+    anexos: ["marca_id", "campanha_id", "tipo", "nome", "caminho", "link", "tamanho"],
+    ajustes: ["chave", "valor"]
   };
   const tabelaOk = {};
 
@@ -174,7 +209,11 @@
   /* ---------- ESTADO ---------- */
   const E = {
     videos: [], marcas: [], calendario: [], campanhas: [], visitas: [], marcados: new Set(), conteudo: [], textosEdit: {},
-    marcasUI: { busca: "", situacao: "todas" },
+    pastas: [], referencias: [], ganchos: [], entregas: [], vendas: [], anexos: [], ajustes: [],
+    marcasUI: { busca: "", situacao: "todas", mes: "", data: "", status: "", estado: "todas", valorMin: "", ordem: "recentes" },
+    refUI: { busca: "", nicho: "", formato: "", assunto: "", abertos: new Set() },
+    ganUI: { busca: "", tipo: "todos", nicho: "" },
+    entUI: { inicio: null, formato: "todos" },
     calUI: { ano: new Date().getFullYear(), mes: new Date().getMonth(), filtro: "todos" },
     campUI: { filtro: "todas", busca: "", col: "prazo", dir: 1 },
     chkUI: { sub: "checklist", abertas: new Set(), estilo: "todos", revisados: new Set() }
@@ -183,11 +222,13 @@
 
   async function carregarTudo() {
     const desde = somaDias(hoje(), -13);
-    const [v, m, c, p, mk, vi, ct] = await Promise.all([
+    const [v, m, c, p, mk, vi, ct, pa, rf, ga, en, ve, an, aj] = await Promise.all([
       ler("videos"), ler("marcas"), ler("calendario"), ler("campanhas"), ler("marcados"),
-      ler("visitas", (q) => q.gte("data", desde)), ler("conteudo")
+      ler("visitas", (q) => q.gte("data", desde)), ler("conteudo"),
+      ler("pastas"), ler("referencias"), ler("ganchos"), ler("entregas"), ler("vendas"), ler("anexos"), ler("ajustes")
     ]);
     E.conteudo = ct;
+    E.pastas = pa; E.referencias = rf; E.ganchos = ga; E.entregas = en; E.vendas = ve; E.anexos = an; E.ajustes = aj;
     E.videos = v; E.marcas = m; E.calendario = c; E.campanhas = p; E.visitas = vi;
     E.marcados = new Set(mk.filter((x) => x.marcado !== false).map((x) => x.chave));
     ordenarVideos();
@@ -197,8 +238,12 @@
   /* ---------- JANELA (formulário de adicionar e editar) ---------- */
   const janela = $("#janela");
   janela.addEventListener("click", (e) => { if (e.target === janela) janela.close(); });
+  /* cada janela nova desliga os "ouvidos" da anterior */
+  let ctrlJanela = new AbortController();
+  const sinalJanela = () => ctrlJanela.signal;
   function abrirJanela(htmlCab, htmlMeio, htmlPe, larga) {
-    janela.className = "janela" + (larga ? " larga" : "");
+    ctrlJanela.abort(); ctrlJanela = new AbortController();
+    janela.className = "janela" + (larga === "xl" ? " xl" : larga ? " larga" : "");
     janela.innerHTML = `<div class="cab"><h2>${htmlCab}</h2><button type="button" class="icone-btn" data-fechar aria-label="Fechar">${IC.fechar}</button></div>
       <div class="meio">${htmlMeio}</div>${htmlPe ? `<div class="pe">${htmlPe}</div>` : ""}`;
     $("[data-fechar]", janela).addEventListener("click", () => janela.close());
@@ -213,9 +258,9 @@
       const classe = "campo" + (c.inteiro || c.tipo === "textarea" ? " inteiro" : "");
       if (c.tipo === "checkbox") return `<div class="${classe}"><label class="check"><input type="checkbox" id="${id}" name="${c.nome}" ${val ? "checked" : ""}> ${esc(c.rotulo)}</label>${c.ajuda ? `<span class="ajuda">${esc(c.ajuda)}</span>` : ""}</div>`;
       let campo;
-      if (c.tipo === "select") campo = `<select id="${id}" name="${c.nome}">${c.opcoes.map(([ov, ot]) => `<option value="${esc(ov)}" ${String(val) === String(ov) ? "selected" : ""}>${esc(ot)}</option>`).join("")}</select>`;
+      if (c.tipo === "select") campo = `<select id="${id}" name="${c.nome}">${c.opcoes.map(([ov, ot]) => `<option value="${esc(ov)}" ${(val == null ? "" : String(val)) === String(ov) ? "selected" : ""}>${esc(ot)}</option>`).join("")}</select>`;
       else if (c.tipo === "textarea") campo = `<textarea id="${id}" name="${c.nome}" placeholder="${esc(c.placeholder || "")}">${esc(val)}</textarea>`;
-      else campo = `<input id="${id}" name="${c.nome}" type="${c.tipo || "text"}" value="${esc(c.tipo === "date" ? (dataValida(val) ? String(val).slice(0, 10) : "") : (val == null ? "" : val))}"
+      else campo = `<input id="${id}" name="${c.nome}" type="${c.tipo || "text"}" value="${esc(c.tipo === "date" ? (dataValida(val) ? String(val).slice(0, 10) : "") : c.tipo === "time" ? String(val || "").slice(0, 5) : (val == null ? "" : val))}"
         ${c.tipo === "number" ? `step="${c.passo || "1"}" min="0" inputmode="decimal"` : ""} ${c.sugestoes ? `list="lista-${c.nome}"` : ""} placeholder="${esc(c.placeholder || "")}" ${c.obrigatorio ? "required" : ""}>
         ${c.sugestoes ? `<datalist id="lista-${c.nome}">${[...new Set(c.sugestoes.filter(Boolean))].map((s) => `<option value="${esc(s)}">`).join("")}</datalist>` : ""}`;
       return `<div class="${classe}"><label for="${id}">${esc(c.rotulo)}</label>${campo}${c.ajuda ? `<span class="ajuda">${esc(c.ajuda)}</span>` : ""}</div>`;
@@ -233,8 +278,9 @@
         const el = form.elements[c.nome];
         if (c.tipo === "checkbox") obj[c.nome] = el.checked;
         else if (c.tipo === "number") obj[c.nome] = num(String(el.value).replace(",", "."));
-        else if (c.tipo === "date") obj[c.nome] = el.value || null;
+        else if (c.tipo === "date" || c.tipo === "time") obj[c.nome] = el.value || null;
         else obj[c.nome] = el.value.trim();
+        if (c.nulo && obj[c.nome] === "") obj[c.nome] = null;
         if (c.obrigatorio && (obj[c.nome] === "" || obj[c.nome] == null)) { el.focus(); el.style.borderColor = "var(--vermelho)"; recado(`Preencha: ${c.rotulo}`, true); return; }
       }
       const b = $("#j-salvar", janela); b.disabled = true; b.textContent = "Salvando...";
@@ -449,92 +495,442 @@
   }
 
   /* =====================================================================
-     ABA 2. MARCAS
+     ABA 2. MARCAS (lista com filtros e a ficha completa de cada marca)
      ===================================================================== */
   const SITUACOES = [["lead", "Lead", "azul"], ["conversando", "Conversando", "amarelo"], ["cliente", "Cliente", "verde"], ["parada", "Parada", "cinza"]];
   const situacao = (s) => SITUACOES.find((x) => x[0] === s) || [s, s || "Sem situação", "cinza"];
   const linkWhats = (tel) => { let d = String(tel || "").replace(/\D/g, ""); if (d.length === 10 || d.length === 11) d = "55" + d; return d.length >= 12 ? `https://wa.me/${d}` : ""; };
   const arroba = (ig) => String(ig || "").trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/^@/, "").replace(/[/?#].*$/, "");
+  const CANAIS = [["direto", "Direto"], ["agencia", "Agência"], ["plataforma", "Plataforma"]];
+  const canalTexto = (m) => { const c = (CANAIS.find((x) => x[0] === m.canal) || CANAIS[0])[1]; return m.canal && m.canal !== "direto" && m.canal_nome ? `${c}: ${m.canal_nome}` : c; };
+  const ROTEIRO = [["a fazer", "A fazer"], ["escrevendo", "Escrevendo"], ["enviado", "Enviado pra marca"], ["ajustes", "Pediram ajustes"], ["aprovado", "Aprovado"]];
+  const CONTRATO = [["sem contrato", "Sem contrato"], ["enviado", "Enviado"], ["assinado", "Assinado"]];
+  const TIPOS_ANEXO = [["briefing", "Briefing"], ["roteiro", "Roteiro"], ["contrato", "Contrato"], ["video", "Vídeo"], ["outro", "Outro"]];
+
+  /* as campanhas de uma marca: ligadas pela ficha, ou (as antigas) pelo nome do cliente */
+  const campanhasDaMarca = (m) => E.campanhas.filter((p) => p.marca_id ? p.marca_id === m.id : (norm(m.nome) && norm(p.cliente) === norm(m.nome)));
+  const marcaDaCampanha = (p) => p.marca_id ? E.marcas.find((m) => m.id === p.marca_id) : E.marcas.find((m) => norm(m.nome) && norm(m.nome) === norm(p.cliente));
+  const nomeMarca = (id) => { const m = E.marcas.find((x) => x.id === id); return m ? m.nome : ""; };
+  const pendente = (p) => p.pagamento !== "pago" && !p.permuta && num(p.valor) > 0;
+  const datasDaCampanha = (p) => [p.inicio, p.fim, p.prazo, p.fechamento, p.data_pagamento, p.contrato_data].filter(dataValida).map((d) => d.slice(0, 10));
+  function campanhaNoMes(p, mes) {
+    if (datasDaCampanha(p).some((d) => d.slice(0, 7) === mes)) return true;
+    if (dataValida(p.inicio) && dataValida(p.fim)) return p.inicio.slice(0, 7) <= mes && p.fim.slice(0, 7) >= mes;
+    return false;
+  }
+  function campanhaNaData(p, d) {
+    if (datasDaCampanha(p).includes(d)) return true;
+    return dataValida(p.inicio) && dataValida(p.fim) && p.inicio.slice(0, 10) <= d && p.fim.slice(0, 10) >= d;
+  }
+  function campanhaPassa(p) {
+    const u = E.marcasUI;
+    if (u.mes && !campanhaNoMes(p, u.mes)) return false;
+    if (u.data && !campanhaNaData(p, u.data)) return false;
+    if (u.status && p.status !== u.status) return false;
+    if (u.estado === "ativa" && p.ativa === false) return false;
+    if (u.estado === "finalizada" && p.ativa !== false) return false;
+    if (u.estado === "paga" && p.pagamento !== "pago") return false;
+    if (u.estado === "pendente" && p.pagamento === "pago") return false;
+    if (u.valorMin !== "" && num(String(u.valorMin).replace(",", ".")) > num(p.valor)) return false;
+    return true;
+  }
+  const filtroDeCampanhaLigado = () => { const u = E.marcasUI; return !!(u.mes || u.data || u.status || u.estado !== "todas" || u.valorMin !== ""); };
+
+  /* logos e anexos ficam na gaveta trancada "anexos": pra mostrar, pede um endereço que vale 1 hora */
+  const urlsAssinadas = new Map();
+  async function urlsDe(caminhos) {
+    const faltam = [...new Set(caminhos.filter((c) => c && !urlsAssinadas.has(c)))];
+    if (faltam.length) {
+      try {
+        const { data } = await sb.storage.from("anexos").createSignedUrls(faltam, 3600);
+        (data || []).forEach((d) => { if (d && d.signedUrl) urlsAssinadas.set(d.path, d.signedUrl); });
+      } catch (e) { /* fica a inicial */ }
+    }
+  }
+  async function pintarLogos(raiz) {
+    const els = $$("[data-logo]", raiz);
+    await urlsDe(els.map((e) => e.dataset.logo));
+    els.forEach((e) => { const u = urlsAssinadas.get(e.dataset.logo); if (u) { e.style.backgroundImage = `url("${u}")`; e.textContent = ""; e.classList.add("com-imagem"); } });
+  }
+  const logoHTML = (m, grande) => `<span class="logo-marca ${grande ? "grande" : ""}" ${m.logo ? `data-logo="${esc(m.logo)}"` : ""}>${esc(String(m.nome || "?").trim().charAt(0).toUpperCase())}</span>`;
+  const nomeArquivo = (n) => String(n || "arquivo").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^\w.-]+/g, "-").replace(/-+/g, "-").slice(-80);
+  const tamanhoTexto = (b) => { b = num(b); return b >= 1048576 ? (b / 1048576).toFixed(1).replace(".", ",") + " MB" : b >= 1024 ? Math.round(b / 1024) + " KB" : b ? b + " B" : ""; };
+  async function abrirArquivo(caminho) {
+    const aba = window.open("", "_blank");
+    try {
+      const { data, error } = await sb.storage.from("anexos").createSignedUrl(caminho, 600);
+      if (error || !data) throw error || new Error("sem endereço");
+      if (aba) aba.location = data.signedUrl; else location.href = data.signedUrl;
+    } catch (e) { if (aba) aba.close(); recado("Não consegui abrir o arquivo agora. Tente de novo.", true); }
+  }
+  async function guardarArquivo(arquivo, pasta) {
+    if (arquivo.size > 50 * 1048576) { recado(`"${arquivo.name}" passa de 50 MB. Guarde o link do Drive no lugar.`, true); return null; }
+    const caminho = `${pasta}/${Date.now()}-${nomeArquivo(arquivo.name)}`;
+    const { error } = await sb.storage.from("anexos").upload(caminho, arquivo, { upsert: false, contentType: arquivo.type || undefined });
+    if (error) {
+      const m = String(error.message || "").toLowerCase();
+      recado(m.includes("bucket") ? "A gaveta de arquivos ainda não existe. Rode o banco.sql de novo no Supabase." : m.includes("size") || m.includes("large") ? "Arquivo grande demais (máximo 50 MB)." : "Não consegui guardar o arquivo. Tente de novo.", true);
+      return null;
+    }
+    return caminho;
+  }
 
   function telaMarcas(el) {
-    const base = real(E.marcas);
+    const base = real(E.marcas), u = E.marcasUI;
     const conta = (s) => base.filter((m) => m.situacao === s).length;
+    const meses = [...new Set(E.campanhas.flatMap((p) => datasDaCampanha(p).map((d) => d.slice(0, 7))))].sort().reverse();
     el.innerHTML = `
       <div class="ferramentas">
-        <label class="busca">${IC.busca}<input type="search" id="busca-marcas" placeholder="Buscar por nome, @ ou e-mail" value="${esc(E.marcasUI.busca)}" aria-label="Buscar marca"></label>
+        <label class="busca">${IC.busca}<input type="search" id="busca-marcas" placeholder="Buscar por nome, @, cupom ou e-mail" value="${esc(u.busca)}" aria-label="Buscar marca"></label>
         <div class="chips" id="chips-situacao">
-          <button type="button" class="chip ${E.marcasUI.situacao === "todas" ? "ativo" : ""}" data-sit="todas">Todas<small>${base.length}</small></button>
-          ${SITUACOES.map(([v, t]) => `<button type="button" class="chip ${E.marcasUI.situacao === v ? "ativo" : ""}" data-sit="${v}">${t}<small>${conta(v)}</small></button>`).join("")}
+          <button type="button" class="chip ${u.situacao === "todas" ? "ativo" : ""}" data-sit="todas">Todas<small>${base.length}</small></button>
+          ${SITUACOES.map(([v, t]) => `<button type="button" class="chip ${u.situacao === v ? "ativo" : ""}" data-sit="${v}">${t}<small>${conta(v)}</small></button>`).join("")}
         </div>
         <span class="espaco"></span>
         <button type="button" class="botao" id="baixar-marcas">${IC.baixar} Baixar CSV</button>
         <button type="button" class="botao principal" id="add-marca">${IC.mais} Adicionar marca</button>
       </div>
+      <div class="ferramentas filtros-camp" id="filtros-camp">
+        <span class="rot-filtro">Pelas campanhas:</span>
+        <select id="f-mes" aria-label="Mês"><option value="">Qualquer mês</option>${meses.map((m) => `<option value="${m}" ${u.mes === m ? "selected" : ""}>${esc(nomeDoMes(m))}</option>`).join("")}</select>
+        <input type="date" id="f-data" value="${esc(u.data)}" aria-label="Data" title="Campanhas com alguma data neste dia">
+        <select id="f-status" aria-label="Status"><option value="">Qualquer status</option>${STATUS.map((s) => `<option ${u.status === s ? "selected" : ""}>${esc(s)}</option>`).join("")}</select>
+        <div class="chips" id="f-estado">${[["todas", "Todas"], ["ativa", "Ativas"], ["finalizada", "Finalizadas"], ["paga", "Pagas"], ["pendente", "Pendentes"]].map(([v, t]) => `<button type="button" class="chip ${u.estado === v ? "ativo" : ""}" data-estado="${v}">${t}</button>`).join("")}</div>
+        <input type="text" id="f-valor" inputmode="decimal" placeholder="Valor mínimo" value="${esc(u.valorMin)}" aria-label="Valor mínimo" style="width:120px">
+        <select id="f-ordem" aria-label="Ordenar">${[["recentes", "Mais recentes"], ["nome", "Nome"], ["maior", "Maior valor"], ["menor", "Menor valor"]].map(([v, t]) => `<option value="${v}" ${u.ordem === v ? "selected" : ""}>${t}</option>`).join("")}</select>
+        <button type="button" class="link-texto" id="f-limpar">Limpar filtros</button>
+      </div>
       <div class="tabela-wrap"><table class="tabela">
-        <thead><tr><th>Marca</th><th>Instagram</th><th>E-mail</th><th>Telefone</th><th>Situação</th><th>Observação</th><th>Último contato</th></tr></thead>
+        <thead><tr><th>Marca</th><th>Tipo</th><th>Fechada</th><th class="num">Campanhas</th><th class="num">Valor</th><th class="num">A receber</th><th>Situação</th><th>Contato</th></tr></thead>
         <tbody id="corpo-marcas"></tbody>
       </table></div>`;
     desenharMarcas();
-    $("#busca-marcas", el).addEventListener("input", (e) => { E.marcasUI.busca = e.target.value; desenharMarcas(); });
+    $("#busca-marcas", el).addEventListener("input", (e) => { u.busca = e.target.value; desenharMarcas(); });
     $("#chips-situacao", el).addEventListener("click", (e) => {
       const b = e.target.closest("[data-sit]"); if (!b) return;
-      E.marcasUI.situacao = b.dataset.sit;
+      u.situacao = b.dataset.sit;
       $$(".chip", e.currentTarget).forEach((c) => c.classList.toggle("ativo", c === b));
       desenharMarcas();
     });
+    const f = $("#filtros-camp", el);
+    f.addEventListener("change", (e) => {
+      if (e.target.id === "f-mes") u.mes = e.target.value;
+      if (e.target.id === "f-data") u.data = e.target.value;
+      if (e.target.id === "f-status") u.status = e.target.value;
+      if (e.target.id === "f-ordem") u.ordem = e.target.value;
+      desenharMarcas();
+    });
+    $("#f-valor", el).addEventListener("input", (e) => { u.valorMin = e.target.value.trim(); desenharMarcas(); });
+    $("#f-estado", el).addEventListener("click", (e) => {
+      const b = e.target.closest("[data-estado]"); if (!b) return;
+      u.estado = b.dataset.estado; $$(".chip", e.currentTarget).forEach((c) => c.classList.toggle("ativo", c === b)); desenharMarcas();
+    });
+    $("#f-limpar", el).addEventListener("click", () => { Object.assign(u, { mes: "", data: "", status: "", estado: "todas", valorMin: "", ordem: "recentes" }); desenhar(); });
     $("#add-marca", el).addEventListener("click", () => formMarca());
     $("#baixar-marcas", el).addEventListener("click", () => {
-      baixarCSV("marcas", ["Marca", "Instagram", "E-mail", "Telefone", "Situação", "Observação", "Último contato"],
-        real(E.marcas).map((m) => [m.nome, m.instagram, m.email, m.telefone, situacao(m.situacao)[1], m.obs, dataBR(m.ultimo_contato)]));
+      baixarCSV("marcas", ["Marca", "Tipo", "Fechada", "Instagram", "E-mail", "Telefone", "Situação", "Cupom", "Comissão %", "Link de vendas", "Campanhas", "Valor", "A receber", "Observação", "Último contato"],
+        listaMarcas().filter((x) => !x.m.exemplo).map(({ m, camps }) => [m.nome, m.tipo_marca, canalTexto(m), m.instagram, m.email, m.telefone, situacao(m.situacao)[1], m.cupom, num(m.comissao_pct),
+          m.link_vendas, camps.length, num(camps.reduce((t, p) => t + num(p.valor), 0)).toFixed(2).replace(".", ","),
+          num(camps.filter(pendente).reduce((t, p) => t + num(p.valor), 0)).toFixed(2).replace(".", ","), m.obs, dataBR(m.ultimo_contato)]));
     });
     $("#corpo-marcas", el).addEventListener("click", (e) => {
       if (e.target.closest("a")) return;
       const tr = e.target.closest("tr[data-id]"); if (!tr) return;
-      const m = E.marcas.find((x) => x.id === tr.dataset.id); if (m) formMarca(m);
+      const m = E.marcas.find((x) => x.id === tr.dataset.id); if (m) fichaMarca(m);
     });
+  }
+  function nomeDoMes(m) { const [a, n] = m.split("-").map(Number); return new Date(a, n - 1, 1).toLocaleDateString("pt-BR", { month: "long", year: "numeric" }).replace(/^./, (c) => c.toUpperCase()); }
+  function listaMarcas() {
+    const u = E.marcasUI, termo = norm(u.busca), comCamp = filtroDeCampanhaLigado();
+    const lista = E.marcas
+      .filter((m) => u.situacao === "todas" || m.situacao === u.situacao)
+      .filter((m) => !termo || [m.nome, m.instagram, m.email, m.cupom, m.tipo_marca, m.canal_nome].some((t) => norm(t).includes(termo)))
+      .map((m) => ({ m, camps: campanhasDaMarca(m).filter(campanhaPassa) }))
+      .filter((x) => !comCamp || x.camps.length);
+    const valor = (x) => x.camps.reduce((t, p) => t + num(p.valor), 0);
+    if (u.ordem === "nome") lista.sort((a, b) => compara(a.m.nome, b.m.nome));
+    else if (u.ordem === "maior") lista.sort((a, b) => valor(b) - valor(a));
+    else if (u.ordem === "menor") lista.sort((a, b) => valor(a) - valor(b));
+    else lista.sort((a, b) => compara(b.m.criado_em, a.m.criado_em));
+    return lista;
   }
   function desenharMarcas() {
     const corpo = $("#corpo-marcas"); if (!corpo) return;
-    if (tabelaOk.marcas === false) { corpo.innerHTML = `<tr><td colspan="7" class="vazio">A tabela de marcas não abriu. Veja o aviso lá em cima.</td></tr>`; return; }
-    const termo = E.marcasUI.busca.trim().toLowerCase();
-    const lista = E.marcas
-      .filter((m) => E.marcasUI.situacao === "todas" || m.situacao === E.marcasUI.situacao)
-      .filter((m) => !termo || [m.nome, m.instagram, m.email].some((t) => String(t || "").toLowerCase().includes(termo)))
-      .sort((a, b) => compara(b.criado_em, a.criado_em));
-    if (!lista.length) { corpo.innerHTML = `<tr><td colspan="7" class="vazio">${E.marcas.length ? "Nenhuma marca com esse filtro." : "Nenhuma marca ainda. Clique em \"Adicionar marca\"."}</td></tr>`; return; }
-    corpo.innerHTML = lista.map((m) => {
+    if (tabelaOk.marcas === false) { corpo.innerHTML = `<tr><td colspan="8" class="vazio">A tabela de marcas não abriu. Veja o aviso lá em cima.</td></tr>`; return; }
+    const lista = listaMarcas();
+    if (!lista.length) { corpo.innerHTML = `<tr><td colspan="8" class="vazio">${E.marcas.length ? "Nenhuma marca com esse filtro." : "Nenhuma marca ainda. Clique em \"Adicionar marca\"."}</td></tr>`; return; }
+    corpo.innerHTML = lista.map(({ m, camps }) => {
       const [, sitTexto, sitCor] = situacao(m.situacao);
       const ig = arroba(m.instagram), wa = linkWhats(m.telefone);
+      const ativas = camps.filter((p) => p.ativa !== false).length;
+      const aReceber = camps.filter(pendente).reduce((t, p) => t + num(p.valor), 0);
       return `<tr data-id="${esc(m.id)}" class="clicavel">
-        <td><b>${esc(m.nome || "Sem nome")}</b> ${m.exemplo ? '<span class="pilula exemplo">exemplo</span>' : ""}</td>
-        <td>${ig ? `<a class="link-ig" href="https://www.instagram.com/${encodeURIComponent(ig)}/" target="_blank" rel="noopener">@${esc(ig)}</a>` : ""}</td>
-        <td class="corta">${m.email ? `<a class="link-ig" href="mailto:${esc(m.email)}">${esc(m.email)}</a>` : ""}</td>
-        <td style="white-space:nowrap">${esc(m.telefone)}${wa ? `<a class="mini-acao" href="${wa}" target="_blank" rel="noopener" title="Abrir no WhatsApp">${IC.whats} WhatsApp</a>` : ""}</td>
+        <td><span class="marca-cel">${logoHTML(m)}<span><b>${esc(m.nome || "Sem nome")}</b> ${m.exemplo ? '<span class="pilula exemplo">exemplo</span>' : ""}${m.cupom ? `<br><small class="apagada">cupom ${esc(m.cupom)}</small>` : ""}</span></span></td>
+        <td>${esc(m.tipo_marca)}</td>
+        <td>${esc(canalTexto(m))}</td>
+        <td class="num">${camps.length ? `${camps.length}${ativas ? ` <small class="apagada">(${ativas} ativa${ativas > 1 ? "s" : ""})</small>` : ""}` : "0"}</td>
+        <td class="num">${reais(camps.reduce((t, p) => t + num(p.valor), 0))}</td>
+        <td class="num">${aReceber ? `<span class="pilula amarelo">${reais(aReceber)}</span>` : `<span class="apagada">${reais(0)}</span>`}</td>
         <td><span class="pilula ${sitCor}"><i class="bolinha"></i>${esc(sitTexto)}</span></td>
-        <td class="corta" title="${esc(m.obs)}">${esc(m.obs)}</td>
-        <td style="white-space:nowrap">${dataBR(m.ultimo_contato)}</td></tr>`;
+        <td style="white-space:nowrap">${ig ? `<a class="link-ig" href="https://www.instagram.com/${encodeURIComponent(ig)}/" target="_blank" rel="noopener">@${esc(ig)}</a>` : ""}${wa ? `<a class="mini-acao" href="${wa}" target="_blank" rel="noopener" title="Abrir no WhatsApp">${IC.whats} WhatsApp</a>` : ""}</td></tr>`;
     }).join("");
+    pintarLogos(corpo);
   }
-  function formMarca(m) {
+
+  function formMarca(m, depois) {
     abrirFormulario({
-      titulo: m ? "Editar marca" : "Adicionar marca",
-      valores: m || { situacao: "lead", ultimo_contato: hoje() },
+      titulo: m ? "Editar dados da marca" : "Adicionar marca",
+      valores: m || { situacao: "lead", ultimo_contato: hoje(), canal: "direto", comissao_pct: 0 },
       campos: [
-        { nome: "nome", rotulo: "Marca", obrigatorio: true, inteiro: true },
+        { nome: "nome", rotulo: "Marca (cliente)", obrigatorio: true, inteiro: true },
+        { nome: "tipo_marca", rotulo: "Tipo de marca", sugestoes: ["Beleza", "Maquiagem", "Skincare", "Moda", "Calçados", "Fitness", "Suplementos", "Country", "Alimentação", "App", "Loja", "Serviço"].concat(E.marcas.map((x) => x.tipo_marca)) },
+        { nome: "situacao", rotulo: "Situação", tipo: "select", opcoes: SITUACOES.map(([v, t]) => [v, t]) },
+        { nome: "canal", rotulo: "Fechada", tipo: "select", opcoes: [["direto", "Direto com a marca"], ["agencia", "Por agência"], ["plataforma", "Por plataforma"]] },
+        { nome: "canal_nome", rotulo: "Nome da agência ou plataforma", sugestoes: E.marcas.map((x) => x.canal_nome) },
         { nome: "instagram", rotulo: "Instagram", placeholder: "@perfil" },
         { nome: "email", rotulo: "E-mail", tipo: "email" },
         { nome: "telefone", rotulo: "Telefone", tipo: "tel", placeholder: "(35) 90000-0000" },
-        { nome: "situacao", rotulo: "Situação", tipo: "select", opcoes: SITUACOES.map(([v, t]) => [v, t]) },
         { nome: "ultimo_contato", rotulo: "Último contato", tipo: "date" },
+        { nome: "link_login", rotulo: "Link de login", tipo: "url", inteiro: true, placeholder: "https://", ajuda: "Só o endereço da página. Senha nunca fica guardada aqui." },
+        { nome: "link_vendas", rotulo: "Link de vendas", tipo: "url", inteiro: true, placeholder: "https://" },
+        { nome: "cupom", rotulo: "Cupom" },
+        { nome: "comissao_pct", rotulo: "Comissão (%)", tipo: "number", passo: "0.01" },
         { nome: "obs", rotulo: "Observação", tipo: "textarea" }
       ],
       aoSalvar: async (obj) => {
+        if (obj.canal === "direto") obj.canal_nome = "";
+        for (const k of ["link_login", "link_vendas"]) if (obj[k] && !/^https?:\/\//i.test(obj[k])) obj[k] = "https://" + obj[k];
         const salvo = await gravar("marcas", obj, m && m.id);
         if (!salvo) return false;
         if (m) Object.assign(m, salvo); else E.marcas.push(salvo);
-        desenhar(); return true;
+        desenhar();
+        if (depois) setTimeout(() => depois(m || salvo), 0);
+        return true;
       },
       aoApagar: m ? async () => { const ok = await apagar("marcas", m.id); if (ok) { E.marcas = E.marcas.filter((x) => x !== m); desenhar(); } return ok; } : null
+    });
+  }
+
+  /* ---------- a ficha completa da marca ---------- */
+  function fichaMarca(m) {
+    const camps = campanhasDaMarca(m).sort((a, b) => compara(b.inicio || b.prazo || b.criado_em, a.inicio || a.prazo || a.criado_em));
+    const vendas = E.vendas.filter((v) => v.marca_id === m.id).sort((a, b) => compara(b.mes, a.mes));
+    const anexos = E.anexos.filter((a) => a.marca_id === m.id).sort((a, b) => compara(b.criado_em, a.criado_em));
+    const [, sitTexto, sitCor] = situacao(m.situacao);
+    const ig = arroba(m.instagram), wa = linkWhats(m.telefone);
+    const login = linkSeguro(m.link_login), vendasLink = linkSeguro(m.link_vendas);
+    const totalCom = vendas.reduce((t, v) => t + num(v.comissao), 0);
+    const nomeCamp = (id) => { const p = E.campanhas.find((x) => x.id === id); return p ? p.campanha : ""; };
+    const info = (rot, val) => val ? `<div><span>${rot}</span><b>${val}</b></div>` : "";
+    abrirJanela(`<span class="marca-cel">${logoHTML(m, true)}<span>${esc(m.nome || "Sem nome")} <span class="pilula ${sitCor}" style="vertical-align:middle">${esc(sitTexto)}</span></span></span>`, `
+      <div class="ficha-botoes">
+        <button type="button" class="botao" data-acao="editar">${IC.editar} Editar dados</button>
+        <label class="botao">${IC.mais} ${m.logo ? "Trocar logo" : "Pôr logo"}<input type="file" accept="image/*" data-acao="logo" hidden></label>
+        ${login ? `<a class="botao" href="${esc(login)}" target="_blank" rel="noopener">Abrir login</a>` : ""}
+        ${vendasLink ? `<a class="botao" href="${esc(vendasLink)}" target="_blank" rel="noopener">Abrir vendas</a>` : ""}
+        ${m.cupom ? `<button type="button" class="botao" data-copiar="${esc(m.cupom)}">Copiar cupom ${esc(m.cupom)}</button>` : ""}
+      </div>
+      <div class="grade-info">
+        ${info("Tipo", esc(m.tipo_marca))}${info("Fechada", esc(canalTexto(m)))}
+        ${info("Instagram", ig ? `<a class="link-ig" href="https://www.instagram.com/${encodeURIComponent(ig)}/" target="_blank" rel="noopener">@${esc(ig)}</a>` : "")}
+        ${info("E-mail", m.email ? `<a class="link-ig" href="mailto:${esc(m.email)}">${esc(m.email)}</a>` : "")}
+        ${info("Telefone", m.telefone ? `${esc(m.telefone)}${wa ? ` <a class="mini-acao" href="${wa}" target="_blank" rel="noopener">${IC.whats} WhatsApp</a>` : ""}` : "")}
+        ${info("Cupom", esc(m.cupom))}${info("Comissão", num(m.comissao_pct) ? String(num(m.comissao_pct)).replace(".", ",") + "%" : "")}
+        ${info("Último contato", dataBR(m.ultimo_contato))}
+      </div>
+      ${m.obs ? `<p class="porque">${esc(m.obs)}</p>` : ""}
+
+      <div class="ficha-secao"><h3>Campanhas</h3><button type="button" class="botao mini" data-acao="nova-camp">${IC.mais} Nova campanha</button></div>
+      ${camps.length ? `<div class="tabela-wrap"><table class="tabela"><thead><tr><th>Campanha</th><th>Status</th><th>Roteiro</th><th>Contrato</th><th class="num">Valor</th><th>Pagamento</th><th>Datas</th></tr></thead><tbody>
+        ${camps.map((p) => `<tr class="clicavel ${p.ativa === false ? "escondido" : ""}" data-camp="${esc(p.id)}">
+          <td><b>${esc(p.campanha || "Sem nome")}</b>${p.tipo === "Publicidade" ? ' <span class="pilula rosa">publi</span>' : ""}${p.ativa === false ? ' <span class="pilula cinza">finalizada</span>' : ""}</td>
+          <td><span class="pilula ${COR_STATUS[p.status] || "cinza"}">${esc(p.status || "")}</span></td>
+          <td>${esc((ROTEIRO.find((r) => r[0] === p.roteiro) || [, p.roteiro || ""])[1])}</td>
+          <td>${esc((CONTRATO.find((r) => r[0] === p.contrato) || [, p.contrato || ""])[1])}${dataValida(p.contrato_data) ? `<br><small class="apagada">${dataBR(p.contrato_data)}</small>` : ""}</td>
+          <td class="num">${p.permuta ? '<span class="pilula caramelo">permuta</span>' : reais(p.valor)}</td>
+          <td>${p.permuta ? "" : `<span class="pilula ${p.pagamento === "pago" ? "verde" : "amarelo"}">${p.pagamento === "pago" ? "Pago" : "Pendente"}</span>`}${p.forma_pagamento ? ` <small>${esc(p.forma_pagamento)}</small>` : ""}${dataValida(p.data_pagamento) ? `<br><small class="apagada">${dataBR(p.data_pagamento)}</small>` : ""}</td>
+          <td style="white-space:nowrap"><small>${[dataValida(p.inicio) ? "de " + dataBR(p.inicio) : "", dataValida(p.fim) ? "até " + dataBR(p.fim) : "", dataValida(p.prazo) ? "prazo " + dataBR(p.prazo) : ""].filter(Boolean).join("<br>")}</small></td>
+        </tr>`).join("")}</tbody></table></div>` : `<p class="vazio">Nenhuma campanha desta marca ainda.</p>`}
+
+      <div class="ficha-secao"><h3>Vendas e comissão</h3>
+        <span><button type="button" class="botao mini" data-acao="importar">${IC.baixar} Importar planilha</button>
+        <button type="button" class="botao mini" data-acao="nova-venda">${IC.mais} Lançar mês</button></span></div>
+      <p class="ajuda-p">As plataformas não deixam o painel puxar as vendas sozinho sem uma chave secreta. Lance o mês aqui ou importe a planilha de relatório que a plataforma deixa baixar.</p>
+      ${vendas.length ? `<div class="tabela-wrap"><table class="tabela"><thead><tr><th>Mês</th><th class="num">Vendas</th><th class="num">Valor vendido</th><th class="num">Comissão</th><th>Obs</th></tr></thead><tbody>
+        ${vendas.map((v) => `<tr class="clicavel" data-venda="${esc(v.id)}"><td>${dataValida(v.mes) ? esc(nomeDoMes(v.mes.slice(0, 7))) : ""}</td><td class="num">${num(v.qtd_vendas)}</td><td class="num">${reais(v.valor_vendido)}</td><td class="num"><b>${reais(v.comissao)}</b></td><td class="corta">${esc(v.obs)}</td></tr>`).join("")}
+        <tr><td><b>Total</b></td><td class="num">${vendas.reduce((t, v) => t + num(v.qtd_vendas), 0)}</td><td class="num">${reais(vendas.reduce((t, v) => t + num(v.valor_vendido), 0))}</td><td class="num"><b>${reais(totalCom)}</b></td><td></td></tr>
+      </tbody></table></div>` : ""}
+
+      <div class="ficha-secao"><h3>Anexos</h3></div>
+      <div class="anexar">
+        <select data-anexo-tipo aria-label="Tipo de arquivo">${TIPOS_ANEXO.map(([v, t]) => `<option value="${v}">${t}</option>`).join("")}</select>
+        <select data-anexo-camp aria-label="Campanha"><option value="">Sem campanha</option>${camps.map((p) => `<option value="${esc(p.id)}">${esc(p.campanha)}</option>`).join("")}</select>
+        <label class="botao principal">${IC.mais} Escolher arquivo<input type="file" multiple data-acao="anexar" hidden></label>
+        <button type="button" class="botao" data-acao="anexar-link">Guardar link</button>
+      </div>
+      ${anexos.length ? `<ul class="limpa lista-anexos">${anexos.map((a) => `<li>
+          <span class="pilula ${a.tipo === "contrato" ? "verde" : a.tipo === "briefing" ? "azul" : a.tipo === "roteiro" ? "caramelo" : a.tipo === "video" ? "rosa" : "cinza"}">${esc((TIPOS_ANEXO.find((t) => t[0] === a.tipo) || [, "Outro"])[1])}</span>
+          <span class="titulo"><b>${esc(a.nome || "arquivo")}</b>${a.campanha_id ? ` <small class="apagada">· ${esc(nomeCamp(a.campanha_id))}</small>` : ""}${a.tamanho ? ` <small class="apagada">· ${tamanhoTexto(a.tamanho)}</small>` : ""}</span>
+          <button type="button" class="botao mini" data-abrir-anexo="${esc(a.id)}">Abrir</button>
+          <button type="button" class="icone-btn" data-apagar-anexo="${esc(a.id)}" aria-label="Apagar anexo" title="Apagar">${IC.apagar}</button></li>`).join("")}</ul>`
+        : `<p class="vazio">Nenhum arquivo ainda. Briefing, roteiro, contrato e vídeo (até 50 MB cada).</p>`}`,
+      `<button type="button" class="botao" data-fechar2>Fechar</button>`, "xl");
+    const meio = $(".meio", janela);
+    $("[data-fechar2]", janela).addEventListener("click", () => janela.close());
+    pintarLogos(janela);
+    meio.addEventListener("click", async (e) => {
+      const b = e.target.closest("[data-acao],[data-camp],[data-venda],[data-copiar],[data-abrir-anexo],[data-apagar-anexo]"); if (!b) return;
+      if (b.dataset.copiar) { copiar(b.dataset.copiar); return; }
+      if (b.dataset.camp) { const p = E.campanhas.find((x) => x.id === b.dataset.camp); if (p) formCampanha(p, null, () => fichaMarca(m)); return; }
+      if (b.dataset.venda) { const v = E.vendas.find((x) => x.id === b.dataset.venda); if (v) formVenda(m, v); return; }
+      if (b.dataset.abrirAnexo) {
+        const a = E.anexos.find((x) => x.id === b.dataset.abrirAnexo); if (!a) return;
+        if (a.caminho) abrirArquivo(a.caminho); else if (linkSeguro(a.link)) window.open(linkSeguro(a.link), "_blank", "noopener");
+        return;
+      }
+      if (b.dataset.apagarAnexo) {
+        const a = E.anexos.find((x) => x.id === b.dataset.apagarAnexo); if (!a) return;
+        if (!confirm(`Apagar "${a.nome}"? Isso não dá pra desfazer.`)) return;
+        if (a.caminho) { const { error } = await sb.storage.from("anexos").remove([a.caminho]); if (error) { recado("Não consegui apagar o arquivo. Tente de novo.", true); return; } }
+        if (await apagar("anexos", a.id)) { E.anexos = E.anexos.filter((x) => x !== a); recado("Apagado"); fichaMarca(m); }
+        return;
+      }
+      const acao = b.dataset.acao;
+      if (acao === "editar") formMarca(m, (mm) => fichaMarca(mm));
+      else if (acao === "nova-camp") formCampanha(null, m, () => fichaMarca(m));
+      else if (acao === "nova-venda") formVenda(m);
+      else if (acao === "importar") importarVendas(m);
+      else if (acao === "anexar-link") {
+        const link = prompt("Cole o link do arquivo (Google Drive, WeTransfer, Dropbox...):"); if (!link) return;
+        const seguro = linkSeguro(/^https?:\/\//i.test(link.trim()) ? link.trim() : "https://" + link.trim());
+        if (!seguro) { recado("Esse link não parece um endereço de site.", true); return; }
+        const nome = prompt("Que nome dar pra esse arquivo?", "Vídeo") || "Link";
+        const salvo = await gravar("anexos", { marca_id: m.id, campanha_id: $("[data-anexo-camp]", meio).value || null, tipo: $("[data-anexo-tipo]", meio).value, nome, link: seguro });
+        if (salvo) { E.anexos.push(salvo); recado("Link guardado"); fichaMarca(m); }
+      }
+    });
+    meio.addEventListener("change", async (e) => {
+      const inp = e.target.closest("input[type=file]"); if (!inp || !inp.files.length) return;
+      if (inp.dataset.acao === "logo") {
+        const arq = inp.files[0];
+        if (!/^image\//.test(arq.type)) { recado("Escolha uma imagem (PNG, JPG ou WEBP).", true); return; }
+        recado("Guardando o logo...");
+        const caminho = await guardarArquivo(arq, "logos"); if (!caminho) return;
+        const antigo = m.logo;
+        const salvo = await gravar("marcas", { logo: caminho }, m.id);
+        if (salvo) { Object.assign(m, salvo); if (antigo) sb.storage.from("anexos").remove([antigo]).catch(() => {}); recado("Logo salvo"); fichaMarca(m); desenhar(); }
+        return;
+      }
+      if (inp.dataset.acao === "anexar") {
+        const tipo = $("[data-anexo-tipo]", meio).value, camp = $("[data-anexo-camp]", meio).value || null;
+        const arquivos = [...inp.files];
+        let ok = 0;
+        for (const arq of arquivos) {
+          recado(`Guardando "${arq.name}"...`);
+          const caminho = await guardarArquivo(arq, m.id); if (!caminho) continue;
+          const salvo = await gravar("anexos", { marca_id: m.id, campanha_id: camp, tipo, nome: arq.name, caminho, tamanho: arq.size });
+          if (salvo) { E.anexos.push(salvo); ok++; }
+        }
+        if (ok) { recado(ok === 1 ? "Arquivo guardado" : `${ok} arquivos guardados`); fichaMarca(m); }
+      }
+    });
+  }
+
+  function formVenda(m, v) {
+    abrirFormulario({
+      titulo: v ? "Editar vendas do mês" : `Lançar vendas de ${m.nome}`,
+      valores: v ? Object.assign({}, v, { mes: String(v.mes || "").slice(0, 7) }) : { mes: hoje().slice(0, 7), qtd_vendas: 0, valor_vendido: 0, comissao: 0 },
+      campos: [
+        { nome: "mes", rotulo: "Mês", tipo: "month", obrigatorio: true },
+        { nome: "qtd_vendas", rotulo: "Quantidade de vendas", tipo: "number" },
+        { nome: "valor_vendido", rotulo: "Valor vendido (R$)", tipo: "number", passo: "0.01" },
+        { nome: "comissao", rotulo: "Comissão (R$)", tipo: "number", passo: "0.01", ajuda: num(m.comissao_pct) ? `Deixe 0 pra calcular ${String(num(m.comissao_pct)).replace(".", ",")}% do valor vendido.` : "" },
+        { nome: "obs", rotulo: "Observação", tipo: "textarea" }
+      ],
+      aoSalvar: async (obj) => {
+        obj.mes = /^\d{4}-\d{2}$/.test(obj.mes) ? obj.mes + "-01" : hoje().slice(0, 7) + "-01";
+        obj.qtd_vendas = Math.round(num(obj.qtd_vendas));
+        if (!num(obj.comissao) && num(m.comissao_pct)) obj.comissao = Math.round(num(obj.valor_vendido) * num(m.comissao_pct)) / 100;
+        obj.marca_id = m.id;
+        const salvo = await gravar("vendas", obj, v && v.id);
+        if (!salvo) return false;
+        if (v) Object.assign(v, salvo); else E.vendas.push(salvo);
+        setTimeout(() => fichaMarca(m), 0);
+        return true;
+      },
+      aoApagar: v ? async () => { const ok = await apagar("vendas", v.id); if (ok) { E.vendas = E.vendas.filter((x) => x !== v); setTimeout(() => fichaMarca(m), 0); } return ok; } : null
+    });
+  }
+
+  /* importa a planilha (CSV) que a plataforma deixa baixar: soma por mês */
+  function lerCSV(texto) {
+    texto = texto.replace(/^﻿/, "");
+    const primeira = texto.split(/\r?\n/)[0] || "";
+    const sep = (primeira.match(/;/g) || []).length > (primeira.match(/,/g) || []).length ? ";" : (primeira.includes("\t") ? "\t" : ",");
+    const linhas = []; let campo = "", linha = [], aspas = false;
+    for (let i = 0; i < texto.length; i++) {
+      const c = texto[i];
+      if (aspas) { if (c === '"') { if (texto[i + 1] === '"') { campo += '"'; i++; } else aspas = false; } else campo += c; continue; }
+      if (c === '"') aspas = true;
+      else if (c === sep) { linha.push(campo); campo = ""; }
+      else if (c === "\n" || c === "\r") { if (c === "\r" && texto[i + 1] === "\n") i++; linha.push(campo); campo = ""; if (linha.some((x) => x.trim())) linhas.push(linha); linha = []; }
+      else campo += c;
+    }
+    linha.push(campo); if (linha.some((x) => x.trim())) linhas.push(linha);
+    return linhas;
+  }
+  function numeroBR(t) {
+    let s = String(t || "").replace(/[^\d,.-]/g, "");
+    if (s.includes(",") && s.includes(".")) s = s.lastIndexOf(",") > s.lastIndexOf(".") ? s.replace(/\./g, "").replace(",", ".") : s.replace(/,/g, "");
+    else if (s.includes(",")) s = s.replace(/\./g, "").replace(",", ".");
+    return num(parseFloat(s));
+  }
+  function mesDe(t) {
+    const s = String(t || "").trim();
+    let m = s.match(/^(\d{4})-(\d{2})/); if (m) return `${m[1]}-${m[2]}`;
+    m = s.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})/); if (m) { const a = m[3].length === 2 ? "20" + m[3] : m[3]; return `${a}-${pad(m[2])}`; }
+    return "";
+  }
+  function importarVendas(m) {
+    abrirJanela(`Importar planilha de ${esc(m.nome)}`, `
+      <p class="ajuda-p" style="margin-top:0">Baixe o relatório de vendas na plataforma (Hotmart, Shopee, Amazon, TikTok Shop, Awin...) em CSV e escolha aqui. O painel soma as vendas por mês.</p>
+      <input type="file" accept=".csv,text/csv,.txt" id="csv-arquivo">
+      <div id="csv-mapa"></div>`,
+      `<button type="button" class="botao" data-fechar2>Cancelar</button><button type="button" class="botao principal" id="csv-ok" disabled>Importar</button>`);
+    $("[data-fechar2]", janela).addEventListener("click", () => fichaMarca(m));
+    let linhas = [];
+    $("#csv-arquivo", janela).addEventListener("change", async (e) => {
+      const arq = e.target.files[0]; if (!arq) return;
+      linhas = lerCSV(await arq.text());
+      if (linhas.length < 2) { $("#csv-mapa", janela).innerHTML = `<p class="faixa-aviso info">Não achei linhas nessa planilha.</p>`; return; }
+      const cab = linhas[0];
+      const acha = (...ps) => { const i = cab.findIndex((c) => ps.some((p) => norm(c).includes(p))); return i; };
+      const sel = (id, rot, idx, opcional) => `<div class="campo"><label for="${id}">${rot}</label><select id="${id}">${opcional ? `<option value="-1">Contar cada linha como 1 venda</option>` : ""}${cab.map((c, i) => `<option value="${i}" ${i === idx ? "selected" : ""}>${esc(c || "coluna " + (i + 1))}</option>`).join("")}</select></div>`;
+      $("#csv-mapa", janela).innerHTML = `<p class="ajuda-p">Achei ${linhas.length - 1} linhas. Confira qual coluna é cada coisa:</p>
+        <div class="grade-form">${sel("csv-data", "Data", acha("data", "date"))}${sel("csv-valor", "Valor vendido", acha("valor", "total", "preco", "price", "amount"))}
+        ${sel("csv-com", "Comissão", acha("comiss", "commission", "ganho", "earning"))}${sel("csv-qtd", "Quantidade", acha("quant", "qtd", "qty", "itens"), true)}</div>`;
+      if (acha("quant", "qtd", "qty", "itens") < 0) $("#csv-qtd", janela).value = "-1";
+      $("#csv-ok", janela).disabled = false;
+    });
+    $("#csv-ok", janela).addEventListener("click", async () => {
+      const iD = Number($("#csv-data", janela).value), iV = Number($("#csv-valor", janela).value), iC = Number($("#csv-com", janela).value), iQ = Number($("#csv-qtd", janela).value);
+      const porMes = {};
+      linhas.slice(1).forEach((l) => {
+        const mes = mesDe(l[iD]); if (!mes) return;
+        const t = porMes[mes] = porMes[mes] || { qtd: 0, valor: 0, com: 0 };
+        t.qtd += iQ >= 0 ? Math.round(numeroBR(l[iQ])) : 1; t.valor += numeroBR(l[iV]); t.com += numeroBR(l[iC]);
+      });
+      const meses = Object.keys(porMes).sort();
+      if (!meses.length) { recado("Não reconheci as datas dessa coluna.", true); return; }
+      const b = $("#csv-ok", janela); b.disabled = true; b.textContent = "Importando...";
+      for (const mes of meses) {
+        const t = porMes[mes], ja = E.vendas.find((v) => v.marca_id === m.id && String(v.mes).slice(0, 7) === mes);
+        const obj = { marca_id: m.id, mes: mes + "-01", qtd_vendas: t.qtd, valor_vendido: Math.round(t.valor * 100) / 100, comissao: Math.round(t.com * 100) / 100, obs: "importado da planilha" };
+        const salvo = await gravar("vendas", obj, ja && ja.id);
+        if (salvo) { if (ja) Object.assign(ja, salvo); else E.vendas.push(salvo); }
+      }
+      recado(`${plural(meses.length, "mês importado", "meses importados")}`);
+      fichaMarca(m);
     });
   }
 
@@ -548,7 +944,7 @@
   function itensDoCalendario() {
     const f = E.calUI.filtro;
     const itens = [];
-    if (f !== "prazo") E.calendario.forEach((c) => {
+    if (f === "todos" || TIPOS_CAL.some((t) => t[0] === f)) E.calendario.forEach((c) => {
       if (!dataValida(c.data)) return;
       if (f !== "todos" && c.tipo !== f) return;
       itens.push({ origem: "cal", ref: c, data: c.data.slice(0, 10), tipo: c.tipo || "gravar", titulo: c.titulo, marca: c.marca, feito: c.status === "feito" });
@@ -556,6 +952,18 @@
     if (f === "todos" || f === "prazo") E.campanhas.forEach((p) => {
       if (!dataValida(p.prazo)) return;
       itens.push({ origem: "camp", ref: p, data: p.prazo.slice(0, 10), tipo: "prazo", titulo: "Prazo: " + (p.campanha || "campanha"), marca: p.cliente, feito: p.status === "Entregue" });
+    });
+    if (f === "todos" || f === "campanha") E.campanhas.forEach((p) => {
+      if (dataValida(p.inicio)) itens.push({ origem: "camp", ref: p, data: p.inicio.slice(0, 10), tipo: "campanha", titulo: "Começa: " + (p.campanha || "campanha"), marca: p.cliente, feito: p.ativa === false });
+      if (dataValida(p.fim) && (!dataValida(p.inicio) || p.fim.slice(0, 10) !== p.inicio.slice(0, 10))) itens.push({ origem: "camp", ref: p, data: p.fim.slice(0, 10), tipo: "campanha", titulo: "Termina: " + (p.campanha || "campanha"), marca: p.cliente, feito: p.ativa === false });
+    });
+    if (f === "todos" || f === "pagamento") E.campanhas.forEach((p) => {
+      if (!dataValida(p.data_pagamento) || p.permuta) return;
+      itens.push({ origem: "camp", ref: p, data: p.data_pagamento.slice(0, 10), tipo: "pagamento", titulo: `Pagamento: ${reais(p.valor)}`, marca: p.cliente || p.campanha, feito: p.pagamento === "pago" });
+    });
+    if (f === "todos" || f === "entrega") E.entregas.forEach((e) => {
+      if (!dataValida(e.data)) return;
+      itens.push({ origem: "ent", ref: e, data: e.data.slice(0, 10), tipo: "entrega", titulo: `${e.hora ? String(e.hora).slice(0, 5) + " " : ""}${formatoEnt(e.formato)}: ${e.titulo || ""}`, marca: e.marca_id ? nomeMarca(e.marca_id) : "", feito: e.situacao === "postado" });
     });
     return itens;
   }
@@ -594,9 +1002,13 @@
       ...E.calendario.filter((c) => dataValida(c.data) && c.data.slice(0, 10) < h && c.status !== "feito")
         .map((c) => ({ origem: "cal", ref: c, data: c.data.slice(0, 10), tipo: c.tipo, titulo: c.titulo, marca: c.marca })),
       ...E.campanhas.filter((p) => dataValida(p.prazo) && p.prazo.slice(0, 10) < h && p.status !== "Entregue" && p.ativa !== false)
-        .map((p) => ({ origem: "camp", ref: p, data: p.prazo.slice(0, 10), tipo: "prazo", titulo: "Prazo: " + (p.campanha || "campanha"), marca: p.cliente }))
+        .map((p) => ({ origem: "camp", ref: p, data: p.prazo.slice(0, 10), tipo: "prazo", titulo: "Prazo: " + (p.campanha || "campanha"), marca: p.cliente })),
+      ...E.campanhas.filter((p) => pendente(p) && dataValida(p.data_pagamento) && p.data_pagamento.slice(0, 10) < h)
+        .map((p) => ({ origem: "camp", ref: p, data: p.data_pagamento.slice(0, 10), tipo: "pagamento", titulo: `Pagamento: ${reais(p.valor)}`, marca: p.cliente || p.campanha })),
+      ...E.entregas.filter((e) => dataValida(e.data) && e.data.slice(0, 10) < h && e.situacao !== "postado")
+        .map((e) => ({ origem: "ent", ref: e, data: e.data.slice(0, 10), tipo: "entrega", titulo: `${formatoEnt(e.formato)}: ${e.titulo || ""}`, marca: e.marca_id ? nomeMarca(e.marca_id) : "" }))
     ].sort((a, b) => compara(a.data, b.data));
-    const rotTipo = { gravar: ["Gravar", "rosa"], editar: ["Editar", "azul"], postar: ["Postar", "verde"], prazo: ["Prazo", "caramelo"] };
+    const rotTipo = { gravar: ["Gravar", "rosa"], editar: ["Editar", "azul"], postar: ["Postar", "verde"], prazo: ["Prazo", "caramelo"], pagamento: ["Pagamento", "verde"], entrega: ["Entrega", "azul"], campanha: ["Campanha", "cinza"] };
 
     el.innerHTML = `
       <div class="cal-barra">
@@ -606,7 +1018,7 @@
         <button type="button" class="botao mini" id="este-mes">Este mês</button>
         <span class="espaco" style="flex:1"></span>
         <div class="chips" id="filtro-cal">
-          ${[["todos", "Todos"], ...TIPOS_CAL, ["prazo", "Prazos"]].map(([v, t]) => `<button type="button" class="chip ${filtro === v ? "ativo" : ""}" data-filtro="${v}">${t}</button>`).join("")}
+          ${[["todos", "Todos"], ...TIPOS_CAL, ["entrega", "Entregas"], ["prazo", "Prazos"], ["campanha", "Campanhas"], ["pagamento", "Pagamentos"]].map(([v, t]) => `<button type="button" class="chip ${filtro === v ? "ativo" : ""}" data-filtro="${v}">${t}</button>`).join("")}
         </div>
         <button type="button" class="botao principal" id="add-cal">${IC.mais} Adicionar</button>
       </div>
@@ -614,7 +1026,9 @@
       <div class="cal-grade" id="grade-cal">${grade}</div>
       <div class="legenda-cal">
         <span><i style="background:var(--rosa)"></i>Gravar</span><span><i style="background:var(--azul)"></i>Editar</span>
-        <span><i style="background:var(--verde)"></i>Postar</span><span><i style="background:var(--caramelo);border-radius:2px"></i>Prazo de campanha (vem da aba Campanhas)</span>
+        <span><i style="background:var(--verde)"></i>Postar</span><span><i style="background:var(--caramelo);border-radius:2px"></i>Prazo de campanha</span>
+        <span><i style="background:#6b5bd2"></i>Entrega (Stories, Reels, TikTok)</span><span><i style="background:#1f8a7a;border-radius:2px"></i>Pagamento</span>
+        <span><i style="background:var(--cinza)"></i>Começo e fim de campanha</span>
       </div>
       <section class="cartao" style="margin-top:16px">
         <h2>Ficou pra trás</h2>
@@ -651,7 +1065,8 @@
   }
   function abrirItem(it) {
     if (!it) return;
-    if (it.origem === "camp") formCampanha(it.ref);
+    if (it.origem === "camp") { const m = marcaDaCampanha(it.ref); if (m) fichaMarca(m); else formCampanha(it.ref); }
+    else if (it.origem === "ent") formEntrega(it.ref);
     else formCal(it.ref);
   }
   async function marcarFeito(c, feito) {
@@ -819,30 +1234,47 @@
       <td><span class="pilula ${p.pagamento === "pago" ? "verde" : "amarelo"}">${p.pagamento === "pago" ? "Pago" : "Pendente"}</span></td>
     </tr>`).join("");
   }
-  function formCampanha(p) {
+  function formCampanha(p, marcaFixa, depois) {
+    const marcasOrdem = real(E.marcas).concat(E.marcas.filter((x) => x.exemplo)).sort((a, b) => compara(a.nome, b.nome));
+    const marcaAtual = p ? marcaDaCampanha(p) : marcaFixa;
+    const valores = p ? Object.assign({}, p, { marca_id: marcaAtual ? marcaAtual.id : "" })
+      : { tipo: "Conteúdo", status: "Briefing", roteiro: "a fazer", contrato: "sem contrato", qtd: 1, valor: 0, pagamento: "pendente", ativa: true, favorita: false, permuta: false, marca_id: marcaFixa ? marcaFixa.id : "", fechamento: hoje() };
     abrirFormulario({
       titulo: p ? "Editar campanha" : "Adicionar campanha",
-      valores: p || { tipo: "Conteúdo", status: "Briefing", qtd: 1, valor: 0, pagamento: "pendente", ativa: true, favorita: false },
+      valores,
       campos: [
         { nome: "campanha", rotulo: "Campanha", obrigatorio: true, inteiro: true },
-        { nome: "cliente", rotulo: "Cliente", sugestoes: E.marcas.map((x) => x.nome) },
-        { nome: "tipo", rotulo: "Tipo", tipo: "select", opcoes: [["Conteúdo", "Conteúdo"], ["Publicidade", "Publicidade"]] },
+        { nome: "marca_id", rotulo: "Marca", tipo: "select", nulo: true, opcoes: [["", p && !marcaAtual && p.cliente ? `${p.cliente} (sem ficha)` : "Sem marca"]].concat(marcasOrdem.map((x) => [x.id, x.nome])) },
+        { nome: "tipo", rotulo: "É publicidade?", tipo: "select", opcoes: [["Conteúdo", "Não, só conteúdo (UGC)"], ["Publicidade", "Sim, publicidade no meu perfil"]] },
         { nome: "status", rotulo: "Status", tipo: "select", opcoes: STATUS.map((s) => [s, s]) },
-        { nome: "prazo", rotulo: "Prazo", tipo: "date", ajuda: "Aparece sozinho no calendário." },
+        { nome: "roteiro", rotulo: "Situação do roteiro", tipo: "select", opcoes: ROTEIRO },
+        { nome: "contrato", rotulo: "Contrato", tipo: "select", opcoes: CONTRATO },
+        { nome: "contrato_data", rotulo: "Assinatura do contrato", tipo: "date" },
+        { nome: "fechamento", rotulo: "Fechamento", tipo: "date" },
+        { nome: "inicio", rotulo: "Começo da campanha", tipo: "date", ajuda: "Aparece sozinho no calendário." },
+        { nome: "fim", rotulo: "Fim da campanha", tipo: "date" },
+        { nome: "prazo", rotulo: "Prazo de entrega", tipo: "date" },
         { nome: "qtd", rotulo: "Quantidade de vídeos", tipo: "number" },
         { nome: "valor", rotulo: "Valor (R$)", tipo: "number", passo: "0.01" },
-        { nome: "pagamento", rotulo: "Pagamento", tipo: "select", opcoes: [["pendente", "Pendente"], ["pago", "Pago"]] },
+        { nome: "permuta", rotulo: "É permuta (paga em produto)", tipo: "checkbox" },
+        { nome: "forma_pagamento", rotulo: "Forma de pagamento", sugestoes: ["Pix", "Transferência", "Boleto", "Pela plataforma", "Pela agência", "Nota fiscal"].concat(E.campanhas.map((x) => x.forma_pagamento)) },
+        { nome: "pagamento", rotulo: "Situação do pagamento", tipo: "select", opcoes: [["pendente", "Pendente"], ["pago", "Pago"]] },
+        { nome: "data_pagamento", rotulo: "Data do pagamento", tipo: "date", ajuda: "Aparece sozinho no calendário." },
         { nome: "ativa", rotulo: "Campanha ativa (desmarque quando finalizar)", tipo: "checkbox", inteiro: true },
         { nome: "favorita", rotulo: "Destacar com estrela", tipo: "checkbox", inteiro: true }
       ],
       aoSalvar: async (obj) => {
         obj.qtd = Math.round(num(obj.qtd));
+        const mk = obj.marca_id ? E.marcas.find((x) => x.id === obj.marca_id) : null;
+        obj.cliente = mk ? mk.nome : (p ? p.cliente || "" : "");
         const salvo = await gravar("campanhas", obj, p && p.id);
         if (!salvo) return false;
         if (p) Object.assign(p, salvo); else E.campanhas.push(salvo);
-        desenhar(); return true;
+        desenhar();
+        if (depois) setTimeout(depois, 0);
+        return true;
       },
-      aoApagar: p ? async () => { const ok = await apagar("campanhas", p.id); if (ok) { E.campanhas = E.campanhas.filter((x) => x !== p); desenhar(); } return ok; } : null
+      aoApagar: p ? async () => { const ok = await apagar("campanhas", p.id); if (ok) { E.campanhas = E.campanhas.filter((x) => x !== p); desenhar(); if (depois) setTimeout(depois, 0); } return ok; } : null
     });
   }
 
@@ -1176,19 +1608,778 @@
   }
 
   /* =====================================================================
+     INÍCIO: o resumo do dia
+     ===================================================================== */
+  const SIT_ENT = [["planejado", "Planejado", "cinza"], ["roteiro pronto", "Roteiro pronto", "azul"], ["gravado", "Gravado", "rosa"], ["editado", "Editado", "caramelo"], ["aprovado", "Aprovado", "amarelo"], ["postado", "Postado", "verde"]];
+  const FORMATOS_ENT = [["stories", "Stories"], ["reels", "Reels"], ["tiktok", "TikTok"]];
+  const sitEnt = (s) => SIT_ENT.find((x) => x[0] === s) || SIT_ENT[0];
+  const formatoEnt = (f) => (FORMATOS_ENT.find((x) => x[0] === f) || [f, f || ""])[1];
+  const horaAgora = () => { const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+  function entregaAtrasada(e) {
+    if (e.situacao === "postado" || !dataValida(e.data)) return false;
+    const d = e.data.slice(0, 10), h = hoje();
+    return d < h || (d === h && e.hora && String(e.hora).slice(0, 5) < horaAgora());
+  }
+  const ordemEntrega = (a, b) => compara(a.data, b.data) || compara(a.hora || "99", b.hora || "99");
+  const selectSituacao = (e) => `<select class="sit-select sit-${esc(sitEnt(e.situacao)[2])}" data-sit-ent="${esc(e.id)}" aria-label="Situação">${SIT_ENT.map(([v, t]) => `<option value="${v}" ${e.situacao === v ? "selected" : ""}>${t}</option>`).join("")}</select>`;
+  function linhaEntrega(e, comData) {
+    const marca = e.marca_id ? nomeMarca(e.marca_id) : "";
+    return `<li class="${entregaAtrasada(e) ? "atrasada" : ""}" data-ent="${esc(e.id)}">
+      <span class="pilula ${e.formato === "stories" ? "rosa" : e.formato === "tiktok" ? "azul" : "caramelo"}">${esc(formatoEnt(e.formato))}</span>
+      <span class="titulo"><b>${esc(e.titulo || "Sem título")}</b>${marca ? ` <span class="apagada">· ${esc(marca)}</span>` : ""}<br>
+        <small class="apagada">${comData ? dataBR(e.data) + " " : ""}${e.hora ? String(e.hora).slice(0, 5) : ""}</small></span>
+      ${selectSituacao(e)}</li>`;
+  }
+  async function mudarSituacao(sel) {
+    const e = E.entregas.find((x) => x.id === sel.dataset.sitEnt); if (!e) return;
+    const salvo = await gravar("entregas", { situacao: sel.value }, e.id);
+    if (salvo) { Object.assign(e, salvo); recado(salvo.situacao === "postado" ? "Postado! Uma a menos." : "Situação salva"); desenhar(); }
+    else sel.value = e.situacao;
+  }
+  function ligarListaEntregas(raiz) {
+    raiz.addEventListener("change", (ev) => { const s = ev.target.closest("[data-sit-ent]"); if (s) mudarSituacao(s); });
+    raiz.addEventListener("click", (ev) => {
+      if (ev.target.closest("select")) return;
+      const li = ev.target.closest("[data-ent]"); if (!li) return;
+      const e = E.entregas.find((x) => x.id === li.dataset.ent); if (e) formEntrega(e);
+    });
+  }
+
+  function telaInicio(el) {
+    const h = hoje(), mes = h.slice(0, 7);
+    const entHoje = E.entregas.filter((e) => String(e.data).slice(0, 10) === h).sort(ordemEntrega);
+    const entAtras = E.entregas.filter(entregaAtrasada).sort(ordemEntrega);
+    const prazosAtras = real(E.campanhas).filter((p) => dataValida(p.prazo) && p.prazo.slice(0, 10) < h && p.status !== "Entregue" && p.ativa !== false);
+    const pagAtras = real(E.campanhas).filter((p) => pendente(p) && dataValida(p.data_pagamento) && p.data_pagamento.slice(0, 10) < h);
+    const aReceber = real(E.campanhas).filter(pendente).sort((a, b) => compara(a.data_pagamento || "9999", b.data_pagamento || "9999"));
+    const totalReceber = aReceber.reduce((t, p) => t + num(p.valor), 0);
+    const recebidoMes = real(E.campanhas).filter((p) => p.pagamento === "pago" && !p.permuta && dataValida(p.data_pagamento) && p.data_pagamento.slice(0, 7) === mes).reduce((t, p) => t + num(p.valor), 0);
+    const vendasMes = E.vendas.filter((v) => String(v.mes || "").slice(0, 7) === mes);
+    const comMes = vendasMes.reduce((t, v) => t + num(v.comissao), 0);
+    const calHoje = E.calendario.filter((c) => !c.exemplo && String(c.data).slice(0, 10) === h && c.status !== "feito");
+    const proximas = E.entregas.filter((e) => { const d = String(e.data).slice(0, 10); return d > h && d <= somaDias(h, 7) && e.situacao !== "postado"; }).sort(ordemEntrega);
+    const totalAtrasos = entAtras.length + prazosAtras.length + pagAtras.length;
+    const saud = new Date().getHours() < 12 ? "Bom dia" : new Date().getHours() < 18 ? "Boa tarde" : "Boa noite";
+
+    el.innerHTML = `
+      <p class="saudacao">${saud}, Jordana! Hoje é ${esc(new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" }))}.</p>
+      <div class="faixa-numeros">
+        <div><span>Entregas de hoje</span><strong>${entHoje.length}</strong><small>${entHoje.filter((e) => e.situacao === "postado").length} já postada(s)</small></div>
+        <div><span>Atrasos</span><strong class="${totalAtrasos ? "texto-vermelho" : ""}">${totalAtrasos}</strong><small>${totalAtrasos ? "entregas, prazos e pagamentos" : "tudo em dia"}</small></div>
+        <div><span>A receber</span><strong>${reais(totalReceber)}</strong><small>${plural(aReceber.length, "campanha", "campanhas")}</small></div>
+        <div><span>Comissões do mês</span><strong>${reais(comMes)}</strong><small>${plural(vendasMes.length, "lançamento", "lançamentos")}</small></div>
+        <div><span>Recebido no mês</span><strong>${reais(recebidoMes)}</strong></div>
+      </div>
+      <div class="duas-colunas iguais">
+        <section class="cartao">
+          <div class="cartao-topo"><h2>Hoje</h2><button type="button" class="botao mini" id="ini-add">${IC.mais} Entrega</button></div>
+          ${entHoje.length || calHoje.length ? `<ul class="limpa lista-ent" id="ini-hoje">${entHoje.map((e) => linhaEntrega(e)).join("")}
+            ${calHoje.map((c) => `<li data-cal="${esc(c.id)}"><span class="pilula ${c.tipo === "gravar" ? "rosa" : c.tipo === "editar" ? "azul" : "verde"}">${esc((TIPOS_CAL.find((t) => t[0] === c.tipo) || [, c.tipo])[1])}</span><span class="titulo"><b>${esc(c.titulo)}</b>${c.marca ? ` <span class="apagada">· ${esc(c.marca)}</span>` : ""}</span></li>`).join("")}</ul>`
+            : `<p class="vazio">Nada marcado pra hoje.</p>`}
+        </section>
+        <section class="cartao">
+          <h2>Atrasados</h2>
+          ${totalAtrasos ? `<ul class="limpa lista-ent" id="ini-atras">${entAtras.map((e) => linhaEntrega(e, true)).join("")}
+            ${prazosAtras.map((p) => `<li data-abrir-camp="${esc(p.id)}"><span class="pilula caramelo">Prazo</span><span class="titulo"><b>${esc(p.campanha)}</b> <span class="apagada">· ${esc(p.cliente)}</span><br><small class="apagada">${dataBR(p.prazo)}</small></span><span class="pilula vermelho">há ${plural(diasEntre(p.prazo, h), "dia", "dias")}</span></li>`).join("")}
+            ${pagAtras.map((p) => `<li data-abrir-camp="${esc(p.id)}"><span class="pilula verde">Pagamento</span><span class="titulo"><b>${reais(p.valor)}</b> <span class="apagada">· ${esc(p.cliente || p.campanha)}</span><br><small class="apagada">era pra ${dataBR(p.data_pagamento)}</small></span><span class="pilula vermelho">há ${plural(diasEntre(p.data_pagamento, h), "dia", "dias")}</span></li>`).join("")}</ul>`
+            : `<p class="vazio">Nada atrasado. Tudo em dia!</p>`}
+        </section>
+        <section class="cartao">
+          <h2>Valores a receber</h2>
+          ${aReceber.length ? `<ul class="limpa lista-ent">${aReceber.slice(0, 8).map((p) => `<li data-abrir-camp="${esc(p.id)}"><span class="titulo"><b>${esc(p.cliente || "Sem marca")}</b> <span class="apagada">· ${esc(p.campanha)}</span><br>
+              <small class="apagada">${dataValida(p.data_pagamento) ? "pagamento " + dataBR(p.data_pagamento) : "sem data de pagamento"}${p.forma_pagamento ? " · " + esc(p.forma_pagamento) : ""}</small></span><b class="valor-lista">${reais(p.valor)}</b></li>`).join("")}</ul>
+              ${aReceber.length > 8 ? `<p class="ajuda-p"><a class="link-ig" href="#marcas">Ver todas na aba Marcas</a></p>` : ""}`
+            : `<p class="vazio">Nenhum valor pendente.</p>`}
+        </section>
+        <section class="cartao">
+          <h2>Comissões de ${esc(nomeDoMes(mes).split(" ")[0].toLowerCase())}</h2>
+          ${vendasMes.length ? `<ul class="limpa lista-ent">${vendasMes.map((v) => `<li data-abrir-marca="${esc(v.marca_id)}"><span class="titulo"><b>${esc(nomeMarca(v.marca_id) || "Marca")}</b><br><small class="apagada">${num(v.qtd_vendas)} venda(s) · ${reais(v.valor_vendido)} vendidos</small></span><b class="valor-lista">${reais(v.comissao)}</b></li>`).join("")}</ul>`
+            : `<p class="vazio">Nenhuma comissão lançada neste mês. Lance na ficha de cada marca.</p>`}
+        </section>
+      </div>
+      <section class="cartao">
+        <div class="cartao-topo"><h2>Próximos 7 dias</h2><a class="botao mini" href="#entregas">Ver a semana</a></div>
+        ${proximas.length ? `<ul class="limpa lista-ent" id="ini-prox">${proximas.map((e) => linhaEntrega(e, true)).join("")}</ul>` : `<p class="vazio">Nenhuma entrega nos próximos dias.</p>`}
+      </section>`;
+    ligarListaEntregas(el);
+    $("#ini-add", el).addEventListener("click", () => formEntrega(null, h));
+    el.addEventListener("click", (ev) => {
+      const c = ev.target.closest("[data-abrir-camp]");
+      if (c) { const p = E.campanhas.find((x) => x.id === c.dataset.abrirCamp); if (p) { const m = marcaDaCampanha(p); if (m) fichaMarca(m); else formCampanha(p); } return; }
+      const mk = ev.target.closest("[data-abrir-marca]");
+      if (mk) { const m = E.marcas.find((x) => x.id === mk.dataset.abrirMarca); if (m) fichaMarca(m); return; }
+      const cal = ev.target.closest("[data-cal]");
+      if (cal) { const c2 = E.calendario.find((x) => x.id === cal.dataset.cal); if (c2) formCal(c2); }
+    });
+  }
+
+  /* =====================================================================
+     ENTREGAS DA SEMANA
+     ===================================================================== */
+  const segundaDe = (iso) => somaDias(iso, -((paraData(iso).getDay() + 6) % 7));
+  function telaEntregas(el) {
+    const u = E.entUI;
+    if (!u.inicio) u.inicio = segundaDe(hoje());
+    const dias = Array.from({ length: 7 }, (_, i) => somaDias(u.inicio, i));
+    const passa = (e) => u.formato === "todos" || e.formato === u.formato;
+    const daSemana = E.entregas.filter((e) => dias.includes(String(e.data).slice(0, 10)) && passa(e));
+    const atrasadas = E.entregas.filter((e) => entregaAtrasada(e) && passa(e)).sort(ordemEntrega);
+    const fmt = (d) => paraData(d).toLocaleDateString("pt-BR", { day: "numeric", month: "short" }).replace(".", "");
+    el.innerHTML = `
+      <div class="cal-barra">
+        <button type="button" class="icone-btn" id="sem-ant" aria-label="Semana anterior">${IC.esq}</button>
+        <span class="mes">${esc(fmt(dias[0]))} a ${esc(fmt(dias[6]))}</span>
+        <button type="button" class="icone-btn" id="sem-prox" aria-label="Próxima semana">${IC.dir}</button>
+        <button type="button" class="botao mini" id="esta-sem">Esta semana</button>
+        <span style="flex:1"></span>
+        <div class="chips" id="filtro-ent">${[["todos", "Todos"], ...FORMATOS_ENT].map(([v, t]) => `<button type="button" class="chip ${u.formato === v ? "ativo" : ""}" data-f="${v}">${t}</button>`).join("")}</div>
+        <button type="button" class="botao principal" id="add-ent">${IC.mais} Adicionar entrega</button>
+      </div>
+      <div class="faixa-numeros">
+        <div><span>Nesta semana</span><strong>${daSemana.length}</strong></div>
+        <div><span>Postadas</span><strong>${daSemana.filter((e) => e.situacao === "postado").length}</strong></div>
+        ${FORMATOS_ENT.map(([v, t]) => `<div><span>${t}</span><strong>${daSemana.filter((e) => e.formato === v).length}</strong></div>`).join("")}
+        <div><span>Atrasadas</span><strong class="${atrasadas.length ? "texto-vermelho" : ""}">${atrasadas.length}</strong></div>
+      </div>
+      ${atrasadas.length ? `<section class="cartao destaque-atraso"><h2>Atrasadas</h2><ul class="limpa lista-ent">${atrasadas.map((e) => linhaEntrega(e, true)).join("")}</ul></section>` : ""}
+      <div class="semana-grade" id="semana-grade">${dias.map((d) => {
+        const doDia = daSemana.filter((e) => String(e.data).slice(0, 10) === d).sort(ordemEntrega);
+        const dt = paraData(d);
+        return `<div class="sem-dia ${d === hoje() ? "hoje" : ""}">
+          <div class="sem-cab"><span><b>${esc(dt.toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", ""))}</b> ${dt.getDate()}/${dt.getMonth() + 1}</span>
+            <button type="button" class="icone-btn" data-novo-ent="${d}" aria-label="Adicionar em ${dataBR(d)}">${IC.mais}</button></div>
+          ${doDia.map((e) => {
+            const marca = e.marca_id ? nomeMarca(e.marca_id) : "";
+            return `<div class="cartao-ent ${entregaAtrasada(e) ? "atrasada" : ""} ${e.situacao === "postado" ? "feito" : ""} f-${esc(e.formato)}" data-ent="${esc(e.id)}">
+              <div class="linha1"><span class="hora">${e.hora ? String(e.hora).slice(0, 5) : "sem hora"}</span><span class="fmt">${esc(formatoEnt(e.formato))}</span></div>
+              <b>${esc(e.titulo || "Sem título")}</b>${marca ? `<small>${esc(marca)}</small>` : ""}
+              ${selectSituacao(e)}</div>`;
+          }).join("") || `<p class="sem-vazio">Livre</p>`}
+        </div>`;
+      }).join("")}</div>`;
+    const mudar = (n) => { u.inicio = somaDias(u.inicio, n * 7); desenhar(); };
+    $("#sem-ant", el).addEventListener("click", () => mudar(-1));
+    $("#sem-prox", el).addEventListener("click", () => mudar(1));
+    $("#esta-sem", el).addEventListener("click", () => { u.inicio = segundaDe(hoje()); desenhar(); });
+    $("#filtro-ent", el).addEventListener("click", (e) => { const b = e.target.closest("[data-f]"); if (b) { u.formato = b.dataset.f; desenhar(); } });
+    $("#add-ent", el).addEventListener("click", () => formEntrega(null, dias.includes(hoje()) ? hoje() : dias[0]));
+    el.addEventListener("click", (e) => { const n = e.target.closest("[data-novo-ent]"); if (n) formEntrega(null, n.dataset.novoEnt); });
+    ligarListaEntregas(el);
+  }
+  function formEntrega(e, data) {
+    const marcasOrdem = real(E.marcas).sort((a, b) => compara(a.nome, b.nome));
+    abrirFormulario({
+      titulo: e ? "Editar entrega" : "Adicionar entrega",
+      valores: e || { formato: "reels", situacao: "planejado", data, marca_id: "", campanha_id: "" },
+      campos: [
+        { nome: "titulo", rotulo: "O que vai postar", obrigatorio: true, inteiro: true },
+        { nome: "formato", rotulo: "Formato", tipo: "select", opcoes: FORMATOS_ENT },
+        { nome: "situacao", rotulo: "Situação", tipo: "select", opcoes: SIT_ENT.map(([v, t]) => [v, t]) },
+        { nome: "data", rotulo: "Data", tipo: "date", obrigatorio: true },
+        { nome: "hora", rotulo: "Horário", tipo: "time" },
+        { nome: "marca_id", rotulo: "Marca", tipo: "select", nulo: true, opcoes: [["", "Sem marca (conteúdo meu)"]].concat(marcasOrdem.map((x) => [x.id, x.nome])) },
+        { nome: "campanha_id", rotulo: "Campanha", tipo: "select", nulo: true, opcoes: [["", "Nenhuma"]].concat(real(E.campanhas).filter((p) => p.ativa !== false || (e && e.campanha_id === p.id)).map((p) => [p.id, `${p.campanha}${p.cliente ? " · " + p.cliente : ""}`])) },
+        { nome: "obs", rotulo: "Observação", tipo: "textarea" }
+      ],
+      aoSalvar: async (obj) => {
+        if (obj.campanha_id && !obj.marca_id) { const p = E.campanhas.find((x) => x.id === obj.campanha_id); const m = p && marcaDaCampanha(p); if (m) obj.marca_id = m.id; }
+        const salvo = await gravar("entregas", obj, e && e.id);
+        if (!salvo) return false;
+        if (e) Object.assign(e, salvo); else E.entregas.push(salvo);
+        desenhar(); return true;
+      },
+      aoApagar: e ? async () => { const ok = await apagar("entregas", e.id); if (ok) { E.entregas = E.entregas.filter((x) => x !== e); desenhar(); } return ok; } : null
+    });
+  }
+
+  /* =====================================================================
+     REFERÊNCIAS
+     ===================================================================== */
+  const JEITO_PADRAO = "Perfil @jordanalopes2. Lifestyle e universo country (festas, rodeio, música sertaneja, moda country), com UGC de beleza, moda e academia. Tom leve, próximo e divertido, como quem conversa com uma amiga. Começo típico: \"E aí, meu povo?!\". Frases curtas, linguagem do dia a dia, nada de palavra difícil nem cara de anúncio. Não usar travessão.";
+  const meuJeito = () => { const a = E.ajustes.find((x) => x.chave === "meu_jeito"); return a && typeof a.valor === "string" && a.valor.trim() ? a.valor : JEITO_PADRAO; };
+  /* palavras que ajudam a sugerir a pasta (as pastas podem ser renomeadas; o nome da pasta também conta) */
+  const PALAVRAS_NICHO = {
+    academia: ["academia", "treino", "treinar", "gym", "musculacao", "fitness", "whey", "creatina", "pre-treino", "pretreino", "agachamento", "cardio", "personal"],
+    maquiagem: ["maquiagem", "make", "makeup", "base", "batom", "rimel", "mascara de cilios", "corretivo", "blush", "sombra", "delineado", "po compacto", "gloss"],
+    skincare: ["skincare", "skin care", "pele", "serum", "hidratante", "protetor solar", "acido", "espinha", "acne", "limpeza de pele", "vitamina c", "retinol", "olheira"],
+    moda: ["moda", "look", "outfit", "tendencia", "estilo", "combinacao", "lookinho", "provador"],
+    roupa: ["roupa", "vestido", "calca", "blusa", "jaqueta", "camisa", "saia", "jeans", "cropped", "short", "body", "macacao"],
+    sapato: ["sapato", "tenis", "sandalia", "salto", "chinelo", "rasteirinha", "scarpin", "calcado", "sapatilha"],
+    beleza: ["beleza", "cabelo", "unha", "perfume", "shampoo", "condicionador", "mascara capilar", "escova", "cacho", "manicure"],
+    country: ["country", "sertanejo", "rodeio", "cowboy", "cowgirl", "chapeu", "fivela", "bota texana", "berrante", "modao", "agro", "fazenda", "boiadeira"],
+    barretos: ["barretos", "festa do peao", "festa do peao de barretos"]
+  };
+  const PALAVRAS_FORMATO = {
+    humor: ["humor", "engracado", "pov", "comedia", "kkk", "meme", "zoeira", "piada", "esquete"],
+    "b-roll": ["b-roll", "broll", "b roll", "aesthetic", "sem fala", "cenas", "detalhes"],
+    vlog: ["vlog", "rotina", "dia comigo", "arrume-se", "arruma comigo", "grwm", "get ready", "um dia", "acompanha"],
+    review: ["review", "resenha", "testei", "vale a pena", "opiniao", "honesta", "avaliacao", "funciona mesmo", "teste"],
+    unboxing: ["unboxing", "recebidos", "abrindo", "chegou", "abri", "caixa", "recebi", "pacote"]
+  };
+  const nichos = () => E.pastas.filter((p) => !p.pai).sort((a, b) => num(a.ordem) - num(b.ordem) || compara(a.nome, b.nome));
+  const formatosDe = (id) => E.pastas.filter((p) => p.pai === id).sort((a, b) => num(a.ordem) - num(b.ordem) || compara(a.nome, b.nome));
+  const pasta = (id) => E.pastas.find((p) => p.id === id);
+  function caminho(r) {
+    const p = r.pasta_id && pasta(r.pasta_id);
+    if (!p) return { nicho: null, formato: null };
+    if (!p.pai) return { nicho: p, formato: null };
+    return { nicho: pasta(p.pai) || null, formato: p };
+  }
+  function pontuar(texto, nome, lista) {
+    const achadas = [];
+    const t = " " + texto + " ";
+    [norm(nome)].concat(lista || []).forEach((k) => { if (k && t.includes(norm(k)) && !achadas.includes(k)) achadas.push(k); });
+    return achadas;
+  }
+  function sugerirPasta(r) {
+    const texto = norm([r.titulo, r.assunto, r.transcricao, r.gancho, r.desenvolvimento, r.cta, r.observacoes, r.link.replace(/[/_.?=&-]+/g, " ")].join(" ")).replace(/[^\w\s-]+/g, " ");
+    let melhor = null;
+    nichos().forEach((n) => { const a = pontuar(texto, n.nome, PALAVRAS_NICHO[norm(n.nome)]); if (a.length && (!melhor || a.length > melhor.palavras.length)) melhor = { nicho: n, palavras: a }; });
+    if (!melhor) return null;
+    let fm = null;
+    formatosDe(melhor.nicho.id).forEach((f) => { const a = pontuar(texto, f.nome, PALAVRAS_FORMATO[norm(f.nome)]); if (a.length && (!fm || a.length > fm.palavras.length)) fm = { formato: f, palavras: a }; });
+    return { nicho: melhor.nicho, formato: fm ? fm.formato : null, palavras: melhor.palavras.concat(fm ? fm.palavras : []) };
+  }
+  function plataformaDe(link) {
+    const l = String(link || "").toLowerCase();
+    if (/youtube\.com|youtu\.be/.test(l)) return "youtube";
+    if (/instagram\.com/.test(l)) return "instagram";
+    if (/tiktok\.com/.test(l)) return "tiktok";
+    return "outro";
+  }
+  const NOME_PLAT = { youtube: "YouTube", instagram: "Instagram", tiktok: "TikTok", outro: "Link" };
+  function idYoutube(link) { const m = String(link).match(/(?:youtu\.be\/|v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/); return m ? m[1] : ""; }
+  function embedDe(link) {
+    const p = plataformaDe(link);
+    if (p === "youtube") { const id = idYoutube(link); return id ? `https://www.youtube.com/embed/${id}` : ""; }
+    if (p === "instagram") { const m = String(link).match(/instagram\.com\/(?:[\w.]+\/)?(?:p|reel|reels|tv)\/([\w-]+)/i); return m ? `https://www.instagram.com/p/${m[1]}/embed` : ""; }
+    if (p === "tiktok") { const m = String(link).match(/\/video\/(\d+)/); return m ? `https://www.tiktok.com/embed/v2/${m[1]}` : ""; }
+    return "";
+  }
+  function autorDe(link) { const m = String(link).match(/(?:tiktok\.com|youtube\.com)\/@([\w.-]+)/i) || String(link).match(/instagram\.com\/([\w.]+)\/(?:p|reel|reels)\//i); return m ? "@" + m[1] : ""; }
+  const capaDe = (link) => { const id = plataformaDe(link) === "youtube" && idYoutube(link); return id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : ""; };
+  const linkTranscricao = (link) => plataformaDe(link) === "instagram" ? "https://tokscript.com/instagram-transcript-generator" : "https://tokscript.com";
+  const separarLinks = (t) => [...new Set((String(t || "").match(/https?:\/\/[^\s<>"']+/gi) || []).map((l) => l.replace(/[),.;!?]+$/, "")).filter(linkSeguro))];
+  const textoRoteiro = (r) => [r.gancho, r.desenvolvimento, r.cta].filter((x) => String(x || "").trim()).join("\n\n");
+  const metrica = (v) => v == null || v === "" ? null : num(v);
+  const numCurto = (n) => n >= 1e6 ? (n / 1e6).toFixed(1).replace(".0", "").replace(".", ",") + " mi" : n >= 1e3 ? (n / 1e3).toFixed(1).replace(".0", "").replace(".", ",") + " mil" : String(n);
+
+  function refsFiltradas() {
+    const u = E.refUI, termo = norm(u.busca);
+    return E.referencias.filter((r) => {
+      const c = caminho(r);
+      if (u.nicho === "sem" && r.pasta_id && pasta(r.pasta_id)) return false;
+      if (u.nicho && u.nicho !== "sem" && (!c.nicho || c.nicho.id !== u.nicho)) return false;
+      if (u.formato && (!c.formato || norm(c.formato.nome) !== norm(u.formato))) return false;
+      if (u.assunto && norm(r.assunto) !== norm(u.assunto)) return false;
+      if (termo && ![r.titulo, r.autor, r.assunto, r.link, r.transcricao, r.gancho, r.desenvolvimento, r.cta, r.expressoes, r.observacoes, r.minha_versao, c.nicho && c.nicho.nome, c.formato && c.formato.nome].some((t) => norm(t).includes(termo))) return false;
+      return true;
+    }).sort((a, b) => compara(b.criado_em, a.criado_em));
+  }
+
+  function telaReferencias(el) {
+    const u = E.refUI;
+    const semPasta = E.referencias.filter((r) => !r.pasta_id || !pasta(r.pasta_id)).length;
+    const contaNicho = (n) => E.referencias.filter((r) => { const c = caminho(r); return c.nicho && c.nicho.id === n.id; }).length;
+    const contaPasta = (f) => E.referencias.filter((r) => r.pasta_id === f.id).length;
+    const nomesFormato = [...new Set(E.pastas.filter((p) => p.pai).map((p) => p.nome))].sort(compara);
+    const assuntos = [...new Set(E.referencias.map((r) => String(r.assunto || "").trim()).filter(Boolean))].sort(compara);
+    el.innerHTML = `
+      <section class="cartao colar-links">
+        <div class="cartao-topo"><h2>Colar links</h2><button type="button" class="botao mini" id="ref-jeito">Meu jeito de falar</button></div>
+        <textarea id="ref-links" rows="3" placeholder="Cole aqui um ou vários links do YouTube, Instagram ou TikTok (um por linha ou tudo junto)"></textarea>
+        <div class="rodape-texto"><button type="button" class="botao principal" id="ref-add">${IC.mais} Adicionar vídeos</button>
+          <span class="ajuda-p" style="margin:0">Cada link vira uma ficha. A pasta é sugerida pelas palavras do link e da transcrição, e você pode corrigir.</span></div>
+      </section>
+      <div class="ref-layout">
+        <aside class="cartao arvore" id="arvore">
+          <button type="button" class="no ${!u.nicho && !u.formato ? "ativo" : ""}" data-filtro-nicho=""><span>Todas</span><small>${E.referencias.length}</small></button>
+          <button type="button" class="no ${u.nicho === "sem" ? "ativo" : ""}" data-filtro-nicho="sem"><span>Sem pasta</span><small>${semPasta}</small></button>
+          ${tabelaOk.pastas === false ? `<p class="ajuda-p">As pastas não abriram. Veja o aviso lá em cima.</p>` : ""}
+          ${nichos().map((n) => {
+            const aberto = u.abertos.has(n.id) || u.nicho === n.id;
+            return `<div class="grupo-no">
+              <div class="no nicho ${u.nicho === n.id && !u.formato ? "ativo" : ""}">
+                <button type="button" class="seta-no ${aberto ? "aberto" : ""}" data-abrir-no="${esc(n.id)}" aria-label="${aberto ? "Fechar" : "Abrir"} ${esc(n.nome)}">${IC.dir}</button>
+                <button type="button" class="nome-no" data-filtro-nicho="${esc(n.id)}"><span>${esc(n.nome)}</span><small>${contaNicho(n)}</small></button>
+                <span class="acoes-no"><button type="button" data-nova-sub="${esc(n.id)}" title="Nova pasta dentro de ${esc(n.nome)}" aria-label="Nova pasta dentro">${IC.mais}</button><button type="button" data-renomear="${esc(n.id)}" title="Renomear" aria-label="Renomear">${IC.editar}</button><button type="button" data-apagar-pasta="${esc(n.id)}" title="Apagar pasta" aria-label="Apagar pasta">${IC.apagar}</button></span>
+              </div>
+              ${aberto ? formatosDe(n.id).map((f) => `<div class="no sub ${u.nicho === n.id && norm(u.formato) === norm(f.nome) ? "ativo" : ""}">
+                <button type="button" class="nome-no" data-filtro-nicho="${esc(n.id)}" data-filtro-formato="${esc(f.nome)}"><span>${esc(f.nome)}</span><small>${contaPasta(f)}</small></button>
+                <span class="acoes-no"><button type="button" data-renomear="${esc(f.id)}" title="Renomear" aria-label="Renomear">${IC.editar}</button><button type="button" data-apagar-pasta="${esc(f.id)}" title="Apagar pasta" aria-label="Apagar pasta">${IC.apagar}</button></span>
+              </div>`).join("") : ""}
+            </div>`;
+          }).join("")}
+          <button type="button" class="botao mini" id="novo-nicho" style="margin-top:10px;width:100%">${IC.mais} Novo nicho</button>
+        </aside>
+        <div>
+          <div class="ferramentas">
+            <label class="busca">${IC.busca}<input type="search" id="ref-busca" placeholder="Buscar no título, transcrição, roteiro..." value="${esc(u.busca)}" aria-label="Buscar referência"></label>
+            <select id="ref-f-nicho" aria-label="Nicho"><option value="">Todos os nichos</option><option value="sem" ${u.nicho === "sem" ? "selected" : ""}>Sem pasta</option>${nichos().map((n) => `<option value="${esc(n.id)}" ${u.nicho === n.id ? "selected" : ""}>${esc(n.nome)}</option>`).join("")}</select>
+            <select id="ref-f-formato" aria-label="Formato"><option value="">Todos os formatos</option>${nomesFormato.map((f) => `<option ${norm(u.formato) === norm(f) ? "selected" : ""}>${esc(f)}</option>`).join("")}</select>
+            <select id="ref-f-assunto" aria-label="Assunto"><option value="">Todos os assuntos</option>${assuntos.map((a) => `<option ${u.assunto === a ? "selected" : ""}>${esc(a)}</option>`).join("")}</select>
+          </div>
+          <div class="grade-ref" id="grade-refs"></div>
+        </div>
+      </div>`;
+    desenharRefs();
+    $("#ref-busca", el).addEventListener("input", (e) => { u.busca = e.target.value; desenharRefs(); });
+    $("#ref-f-nicho", el).addEventListener("change", (e) => { u.nicho = e.target.value; desenhar(); });
+    $("#ref-f-formato", el).addEventListener("change", (e) => { u.formato = e.target.value; desenhar(); });
+    $("#ref-f-assunto", el).addEventListener("change", (e) => { u.assunto = e.target.value; desenharRefs(); });
+    $("#ref-jeito", el).addEventListener("click", formJeito);
+    $("#ref-add", el).addEventListener("click", () => adicionarLinks($("#ref-links", el)));
+    $("#novo-nicho", el).addEventListener("click", () => novaPasta(null));
+    $("#arvore", el).addEventListener("click", async (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.abrirNo) { const id = b.dataset.abrirNo; if (u.abertos.has(id)) u.abertos.delete(id); else u.abertos.add(id); desenhar(); return; }
+      if (b.dataset.novaSub) { novaPasta(b.dataset.novaSub); return; }
+      if (b.dataset.renomear) { renomearPasta(b.dataset.renomear); return; }
+      if (b.dataset.apagarPasta) { apagarPasta(b.dataset.apagarPasta); return; }
+      if ("filtroNicho" in b.dataset) { u.nicho = b.dataset.filtroNicho; u.formato = b.dataset.filtroFormato || ""; if (u.nicho && u.nicho !== "sem") u.abertos.add(u.nicho); desenhar(); }
+    });
+    $("#grade-refs", el).addEventListener("click", (e) => {
+      const c = e.target.closest("[data-ref]"); if (!c) return;
+      const r = E.referencias.find((x) => x.id === c.dataset.ref); if (r) fichaRef(r);
+    });
+  }
+  function desenharRefs() {
+    const g = $("#grade-refs"); if (!g) return;
+    if (tabelaOk.referencias === false) { g.innerHTML = `<p class="vazio">A tabela de referências não abriu. Veja o aviso lá em cima.</p>`; return; }
+    const lista = refsFiltradas();
+    if (!lista.length) { g.innerHTML = `<p class="vazio" style="grid-column:1/-1">${E.referencias.length ? "Nenhum vídeo com esse filtro." : "Nenhuma referência ainda. Cole links ali em cima pra começar."}</p>`; return; }
+    g.innerHTML = lista.map((r) => {
+      const c = caminho(r), plat = r.plataforma || plataformaDe(r.link), capa = capaDe(r.link), dur = duracao(textoRoteiro(r) || r.transcricao);
+      const v = metrica(r.views);
+      return `<button type="button" class="cartao-ref" data-ref="${esc(r.id)}">
+        <span class="capa capa-${esc(plat)}" ${capa ? `style="background-image:url('${esc(capa)}')"` : ""}>${capa ? "" : `<span class="plat">${esc(NOME_PLAT[plat] || "Link")}</span>`}
+          ${dur ? `<span class="dur">${dur}</span>` : ""}${v != null ? `<span class="est">${numCurto(v)} views</span>` : ""}</span>
+        <span class="info"><b>${esc(r.titulo || NOME_PLAT[plat] || "Vídeo")}</b>
+          <small>${c.nicho ? esc(c.nicho.nome) + (c.formato ? " › " + esc(c.formato.nome) : "") : "Sem pasta"}${r.autor ? " · " + esc(r.autor) : ""}</small>
+          ${r.assunto ? `<span class="pilula caramelo">${esc(r.assunto)}</span>` : ""}
+          <span class="marcadores">${r.transcricao ? '<span title="Tem transcrição">transcrição</span>' : ""}${r.gancho ? '<span title="Roteiro separado">roteiro</span>' : ""}${r.o_que_prende || r.por_que_funciona ? '<span title="Tem análise">análise</span>' : ""}${r.minha_versao ? '<span title="Tem a sua versão">minha versão</span>' : ""}</span></span>
+      </button>`;
+    }).join("");
+  }
+  async function adicionarLinks(caixa) {
+    const links = separarLinks(caixa.value);
+    if (!links.length) { recado("Não achei nenhum link. Cole o endereço completo, começando com https://", true); return; }
+    const novos = links.filter((l) => !E.referencias.some((r) => r.link === l));
+    const repetidos = links.length - novos.length;
+    if (!novos.length) { recado("Esses vídeos já estão nas suas referências.", true); return; }
+    const linhas = novos.map((l) => {
+      const plat = plataformaDe(l), autor = autorDe(l);
+      const r = { link: l, plataforma: plat, autor, titulo: `${NOME_PLAT[plat]}${autor ? " " + autor : ""}`, transcricao: "", assunto: "", gancho: "", desenvolvimento: "", cta: "", observacoes: "" };
+      const s = sugerirPasta(r);
+      r.pasta_id = s ? (s.formato || s.nicho).id : null;
+      return r;
+    });
+    try {
+      const { data, error } = await sb.from("referencias").insert(linhas).select();
+      if (error) throw error;
+      E.referencias.push(...(data || []));
+      caixa.value = "";
+      recado(`${plural(data.length, "vídeo adicionado", "vídeos adicionados")}${repetidos ? `, ${repetidos} já estava(m) aqui` : ""}.`);
+      desenhar();
+      if (data.length === 1) fichaRef(E.referencias.find((x) => x.id === data[0].id));
+    } catch (e) { recado(explicarErro(e, "referencias").texto, true); }
+  }
+
+  /* ---------- pastas: criar, renomear, apagar ---------- */
+  async function novaPasta(pai) {
+    const nome = (prompt(pai ? `Nome da nova pasta dentro de ${pasta(pai) ? pasta(pai).nome : "este nicho"}:` : "Nome do novo nicho:") || "").trim();
+    if (!nome) return;
+    const irmas = E.pastas.filter((p) => (p.pai || null) === (pai || null));
+    if (irmas.some((p) => norm(p.nome) === norm(nome))) { recado("Já existe uma pasta com esse nome aqui.", true); return; }
+    const salvo = await gravar("pastas", { nome, pai: pai || null, ordem: irmas.reduce((m, p) => Math.max(m, num(p.ordem)), 0) + 10 });
+    if (salvo) { E.pastas.push(salvo); if (pai) E.refUI.abertos.add(pai); recado("Pasta criada"); desenhar(); }
+  }
+  async function renomearPasta(id) {
+    const p = pasta(id); if (!p) return;
+    const nome = (prompt("Novo nome da pasta:", p.nome) || "").trim();
+    if (!nome || nome === p.nome) return;
+    const velho = p.nome;
+    const salvo = await gravar("pastas", { nome }, id);
+    if (salvo) { Object.assign(p, salvo); if (norm(E.refUI.formato) === norm(velho)) E.refUI.formato = nome; recado("Pasta renomeada"); desenhar(); }
+  }
+  async function apagarPasta(id) {
+    const p = pasta(id); if (!p) return;
+    const filhas = E.pastas.filter((x) => x.pai === id);
+    const ids = [id, ...filhas.map((f) => f.id)];
+    const dentro = E.referencias.filter((r) => ids.includes(r.pasta_id));
+    if (!confirm(`Apagar a pasta "${p.nome}"${filhas.length ? ` e as ${filhas.length} pastas de dentro` : ""}?${dentro.length ? ` Os ${dentro.length} vídeos dela NÃO são apagados: vão pra "Sem pasta".` : ""}`)) return;
+    if (dentro.length) {
+      const { error } = await sb.from("referencias").update({ pasta_id: null }).in("pasta_id", ids);
+      if (error) { recado(explicarErro(error, "referencias").texto, true); return; }
+      dentro.forEach((r) => { r.pasta_id = null; });
+    }
+    const { error } = await sb.from("pastas").delete().in("id", ids);
+    if (error) { recado(explicarErro(error, "pastas").texto, true); return; }
+    E.pastas = E.pastas.filter((x) => !ids.includes(x.id));
+    if (ids.includes(E.refUI.nicho)) { E.refUI.nicho = ""; E.refUI.formato = ""; }
+    recado("Pasta apagada"); desenhar();
+  }
+
+  function formJeito() {
+    abrirJanela("Meu jeito de falar", `
+      <p class="ajuda-p" style="margin-top:0">Esse texto vai junto em todo pedido pro Claude, pra ele escrever como você. Conte como você fala, palavras que usa, como começa e termina os vídeos.</p>
+      <textarea id="jeito-texto" rows="9">${esc(meuJeito())}</textarea>`,
+      `<button type="button" class="botao esq" id="jeito-padrao">Voltar ao texto inicial</button><button type="button" class="botao" data-fechar2>Cancelar</button><button type="button" class="botao principal" id="jeito-salvar">Salvar</button>`);
+    $("[data-fechar2]", janela).addEventListener("click", () => janela.close());
+    $("#jeito-padrao", janela).addEventListener("click", () => { $("#jeito-texto", janela).value = JEITO_PADRAO; });
+    $("#jeito-salvar", janela).addEventListener("click", async () => {
+      const valor = $("#jeito-texto", janela).value.trim(); if (!valor) { recado("Escreva alguma coisa.", true); return; }
+      try {
+        const { data, error } = await sb.from("ajustes").upsert({ chave: "meu_jeito", valor, atualizado_em: new Date().toISOString() }).select();
+        if (error) throw error;
+        E.ajustes = E.ajustes.filter((a) => a.chave !== "meu_jeito").concat(data || []);
+        janela.close(); recado("Salvo");
+      } catch (e) { recado(explicarErro(e, "ajustes").texto, true); }
+    });
+  }
+
+  /* ---------- pedidos pro Claude (copiar e colar, de graça) ---------- */
+  function abrirClaude(pedido) {
+    copiar(pedido, "Pedido copiado. No Claude, é só colar (Ctrl+V) e enviar.");
+    const url = "https://claude.ai/new?q=" + encodeURIComponent(pedido);
+    window.open(url.length < 7000 ? url : "https://claude.ai/new", "_blank", "noopener");
+  }
+  function metricasTexto(r) {
+    const nomes = [["views", "views"], ["curtidas", "curtidas"], ["comentarios", "comentários"], ["compartilhamentos", "compartilhamentos"], ["salvamentos", "salvamentos"]];
+    return nomes.map(([k, t]) => `${t}: ${metrica(r[k]) == null ? "não informado" : num(r[k]).toLocaleString("pt-BR")}`).join("; ");
+  }
+  function pedidoAnalise(r) {
+    const nomesN = nichos().map((n) => n.nome).join(", ");
+    const nomesF = [...new Set(E.pastas.filter((p) => p.pai).map((p) => p.nome))].join(", ");
+    return `Sou criadora de conteúdo UGC. Analise este vídeo de referência pra eu aprender com ele.
+
+Regras:
+- Use só o que está na transcrição e nas métricas abaixo. Não invente números nem métricas: o que não foi informado fica "não informado".
+- Quando for hipótese, diga "provavelmente".
+- Escreva em português simples, sem travessão.
+- Responda EXATAMENTE com estes títulos, cada um sozinho na linha, seguido do texto:
+
+GANCHO:
+DESENVOLVIMENTO:
+CTA:
+EXPRESSÕES USADAS:
+O QUE PRENDE:
+POR QUE PROVAVELMENTE VIRALIZOU:
+POR QUE FUNCIONA:
+DIFERENCIAL:
+ASSUNTO: (duas ou três palavras)
+NICHO: (escolha um destes: ${nomesN})
+FORMATO: (escolha um destes: ${nomesF})
+
+Em GANCHO, DESENVOLVIMENTO e CTA, copie o trecho da fala original que corresponde a cada parte.
+
+Link: ${r.link}
+Métricas informadas: ${metricasTexto(r)}
+${r.observacoes ? "Minhas observações: " + r.observacoes + "\n" : ""}
+Transcrição:
+${r.transcricao || "(sem transcrição: analise só pelo que dá pra saber do link e avise que falta a transcrição)"}`;
+  }
+  function pedidoMinhaVersao(r) {
+    const base = textoRoteiro(r) || r.transcricao;
+    const alvo = Math.round(palavras(base) / 2.56);
+    return `Crie a MINHA versão deste vídeo de referência, pro meu perfil.
+
+Meu jeito de falar:
+${meuJeito()}
+
+O que fez o original funcionar:
+${[r.o_que_prende && "O que prende: " + r.o_que_prende, r.por_que_funciona && "Por que funciona: " + r.por_que_funciona, r.diferencial && "Diferencial: " + r.diferencial].filter(Boolean).join("\n") || "(ainda sem análise: descubra pela estrutura do roteiro)"}
+
+Roteiro original:
+${base || "(sem transcrição)"}
+
+Regras:
+- Roteiro NOVO: use a estrutura, o ritmo e o tipo de gancho do original, mas sem copiar frases.
+- Fale do jeito que eu falo, como se fosse eu gravando.
+- ${alvo ? `Mesma duração do original: cerca de ${alvo} segundos (2,56 palavras por segundo, umas ${Math.round(alvo * 2.56)} palavras).` : "Entre 20 e 40 segundos (2,56 palavras por segundo)."}
+- Não invente dado, número ou resultado de produto.
+- Sem travessão.
+- Responda EXATAMENTE neste formato:
+
+GANCHO:
+DESENVOLVIMENTO:
+CTA:
+DURAÇÃO ESTIMADA:`;
+  }
+  /* lê a resposta colada do Claude e separa pelos títulos */
+  const ROTULOS = [["gancho", "gancho"], ["desenvolvimento", "desenvolvimento"], ["cta", "cta"], ["expressoes usadas", "expressoes"], ["expressoes", "expressoes"],
+    ["o que prende", "o_que_prende"], ["por que provavelmente viralizou", "por_que_viralizou"], ["por que viralizou", "por_que_viralizou"], ["por que funciona", "por_que_funciona"],
+    ["diferencial", "diferencial"], ["assunto", "assunto"], ["nicho", "nicho"], ["formato", "formato"], ["duracao estimada", "duracao"]];
+  function lerResposta(texto) {
+    const out = {}; let atual = null;
+    String(texto || "").split(/\r?\n/).forEach((linha) => {
+      const limpa = norm(linha.replace(/[*#_>]/g, "")).replace(/\s+/g, " ");
+      const r = ROTULOS.find(([k]) => limpa.startsWith(k + ":") || limpa === k);
+      if (r) {
+        atual = r[1];
+        const depois = linha.replace(/[*#_>]/g, "").split(":").slice(1).join(":").trim();
+        out[atual] = depois ? [depois] : [];
+      } else if (atual) out[atual].push(linha);
+    });
+    Object.keys(out).forEach((k) => { out[k] = out[k].join("\n").replace(/\*\*/g, "").trim(); });
+    return out;
+  }
+  /* separa a transcrição em gancho, desenvolvimento e CTA sem precisar do Claude */
+  function separarSozinho(t) {
+    const frases = (String(t || "").replace(/\s+/g, " ").match(/[^.!?…]+[.!?…]*/g) || []).map((x) => x.trim()).filter(Boolean);
+    if (!frases.length) return null;
+    let g = 1; if (frases.length > 3 && palavras(frases[0]) < 6) g = 2;
+    const ehCta = (f) => /\b(segue|siga|salva|salve|comenta|comente|compartilha|manda pra|marca (uma|a|o)|link|cupom|bio|clica|clique|corre|garante|garanta|aproveita|compra|chama no|me conta)\b/i.test(f);
+    let c = frases.length;
+    while (c - 1 > g && ehCta(frases[c - 1])) c--;
+    if (c === frases.length && frases.length > g + 1) c = frases.length - 1;
+    return { gancho: frases.slice(0, g).join(" "), desenvolvimento: frases.slice(g, c).join(" "), cta: frases.slice(c).join(" ") };
+  }
+
+  function fichaRef(r) {
+    const c = caminho(r), plat = r.plataforma || plataformaDe(r.link), emb = embedDe(r.link), link = linkSeguro(r.link);
+    const area = (campo, rot, linhas, extra) => `<div class="campo bloco-texto"><div class="rot-linha"><label for="rf-${campo}">${rot}</label><span class="dur-campo" data-dur="${campo}"></span><button type="button" class="link-texto" data-copiar-campo="${campo}">copiar</button></div>
+      <textarea id="rf-${campo}" data-campo="${campo}" rows="${linhas || 3}">${esc(r[campo])}</textarea>${extra || ""}</div>`;
+    const met = (campo, rot) => `<label class="campo"><span>${rot}</span><input type="text" inputmode="numeric" data-campo="${campo}" value="${metrica(r[campo]) == null ? "" : num(r[campo])}" placeholder="não informado"></label>`;
+    abrirJanela(`<input type="text" class="titulo-ficha" data-campo="titulo" value="${esc(r.titulo)}" aria-label="Título">`, `
+      <div class="ficha-botoes">
+        ${emb ? `<button type="button" class="botao principal" data-acao="assistir">${IC.assistir} Assistir aqui</button>` : ""}
+        ${link ? `<a class="botao" href="${esc(link)}" target="_blank" rel="noopener">Abrir no ${esc(NOME_PLAT[plat] || "site")}</a>` : ""}
+        <button type="button" class="botao" data-copiar-link>Copiar link</button>
+        <span class="apagada corta-link" title="${esc(r.link)}">${esc(r.link)}</span>
+      </div>
+      <div class="video-embutido" id="rf-video" hidden></div>
+
+      <div class="grade-form tres">
+        <div class="campo"><label for="rf-nicho">Nicho</label><select id="rf-nicho"><option value="">Sem pasta</option>${nichos().map((n) => `<option value="${esc(n.id)}" ${c.nicho && c.nicho.id === n.id ? "selected" : ""}>${esc(n.nome)}</option>`).join("")}</select></div>
+        <div class="campo"><label for="rf-formato">Formato</label><select id="rf-formato"></select></div>
+        <div class="campo"><label for="rf-assunto">Assunto</label><input type="text" id="rf-assunto" data-campo="assunto" value="${esc(r.assunto)}" list="rf-assuntos" placeholder="ex: bota texana">
+          <datalist id="rf-assuntos">${[...new Set(E.referencias.map((x) => x.assunto).filter(Boolean))].map((a) => `<option value="${esc(a)}">`).join("")}</datalist></div>
+      </div>
+      <p class="sugestao" id="rf-sugestao"></p>
+
+      <div class="ficha-secao"><h3>Transcrição</h3><span>
+        <button type="button" class="botao mini" data-acao="transcrever">Transcrever no TokScript</button></span></div>
+      ${area("transcricao", "Fala do vídeo", 6, `<span class="ajuda">O botão copia o link e abre o TokScript. Cole o link lá, copie a transcrição e cole aqui.</span>`)}
+
+      <div class="ficha-secao"><h3>Roteiro do original</h3><span>
+        <button type="button" class="botao mini" data-acao="separar">Separar da transcrição</button>
+        <button type="button" class="botao mini" data-acao="guardar-ganchos">Guardar gancho e CTA no banco</button></span></div>
+      ${area("gancho", "Gancho", 2)}${area("desenvolvimento", "Desenvolvimento", 4)}${area("cta", "CTA", 2)}
+      <p class="duracao-total" id="rf-duracao"></p>
+      <div class="grade-form">${area("expressoes", "Expressões usadas", 2)}${area("observacoes", "Observações", 2)}</div>
+
+      <div class="ficha-secao"><h3>Métricas</h3></div>
+      <p class="ajuda-p">Preencha só com o número que aparece no vídeo. Vazio fica como "não informado". Salvamentos só a dona do vídeo vê.</p>
+      <div class="grade-metricas">${met("views", "Views")}${met("curtidas", "Curtidas")}${met("comentarios", "Comentários")}${met("compartilhamentos", "Compartilhamentos")}${met("salvamentos", "Salvamentos")}</div>
+
+      <div class="ficha-secao"><h3>Análise</h3><span><button type="button" class="botao mini principal" data-acao="analisar">Pedir análise ao Claude</button></span></div>
+      <details class="colar-resposta"><summary>Colar a resposta do Claude</summary>
+        <textarea id="rf-resposta" rows="5" placeholder="Cole aqui a resposta inteira do Claude"></textarea>
+        <button type="button" class="botao mini" data-acao="preencher">Preencher a ficha com a resposta</button></details>
+      ${area("o_que_prende", "O que prende", 2)}${area("por_que_viralizou", "Por que provavelmente viralizou", 2)}${area("por_que_funciona", "Por que funciona", 2)}${area("diferencial", "Diferencial", 2)}
+
+      <div class="ficha-secao"><h3>Minha versão</h3><span><button type="button" class="botao mini principal" data-acao="minha-versao">Criar minha versão</button></span></div>
+      <p class="ajuda-p">Monta o pedido com o seu jeito de falar e o que fez o original funcionar, copia e abre o Claude. Cole a resposta aqui embaixo.</p>
+      ${area("minha_versao", "Roteiro novo, do meu jeito", 7)}`,
+      `<button type="button" class="botao perigo esq" data-acao="apagar">${IC.apagar} Apagar</button>
+       <button type="button" class="botao" data-acao="copiar-tudo">Copiar ficha</button>
+       <button type="button" class="botao principal" data-acao="salvar">Salvar</button>`, "xl");
+
+    let sujo = false;
+    const campo = (k) => $(`[data-campo="${k}"]`, janela);
+    const selN = $("#rf-nicho", janela), selF = $("#rf-formato", janela);
+    const encherFormatos = (formatoId) => {
+      const fs = selN.value ? formatosDe(selN.value) : [];
+      selF.innerHTML = `<option value="">${selN.value ? "Só o nicho" : "Escolha o nicho"}</option>` + fs.map((f) => `<option value="${esc(f.id)}" ${f.id === formatoId ? "selected" : ""}>${esc(f.nome)}</option>`).join("");
+      selF.disabled = !selN.value;
+    };
+    encherFormatos(c.formato && c.formato.id);
+    const lerTela = () => {
+      const o = {};
+      $$("[data-campo]", janela).forEach((el) => { o[el.dataset.campo] = el.value; });
+      ["views", "curtidas", "comentarios", "compartilhamentos", "salvamentos"].forEach((k) => { const s = String(o[k] || "").replace(/\D/g, ""); o[k] = s === "" ? null : Number(s); });
+      o.pasta_id = selF.value || selN.value || null;
+      Object.keys(o).forEach((k) => { if (typeof o[k] === "string") o[k] = o[k].trim(); });
+      return o;
+    };
+    const atualizarDuracoes = () => {
+      $$("[data-dur]", janela).forEach((s) => { const k = s.dataset.dur; const d = ["transcricao", "gancho", "desenvolvimento", "cta", "minha_versao"].includes(k) ? duracao(campo(k).value) : ""; s.textContent = d ? `${palavras(campo(k).value)} palavras · ${d}` : ""; });
+      const tot = duracao([campo("gancho").value, campo("desenvolvimento").value, campo("cta").value].join(" "));
+      $("#rf-duracao", janela).textContent = tot ? `Roteiro completo: ${tot} (2,56 palavras por segundo)` : "";
+    };
+    const mostrarSugestao = () => {
+      const s = sugerirPasta(Object.assign({}, r, lerTela()));
+      const el = $("#rf-sugestao", janela);
+      if (!s) { el.innerHTML = selN.value ? "" : `Sem sugestão ainda. Cole a transcrição que eu sugiro uma pasta.`; return; }
+      const igual = selN.value === s.nicho.id && (selF.value || "") === (s.formato ? s.formato.id : "");
+      el.innerHTML = igual ? `Pasta confere com as palavras: <i>${esc(s.palavras.slice(0, 5).join(", "))}</i>.`
+        : `Sugestão: <b>${esc(s.nicho.nome)}${s.formato ? " › " + esc(s.formato.nome) : ""}</b> (palavras: <i>${esc(s.palavras.slice(0, 5).join(", "))}</i>) <button type="button" class="link-texto" data-acao="usar-sugestao">usar</button>`;
+      el.dataset.n = s.nicho.id; el.dataset.f = s.formato ? s.formato.id : "";
+    };
+    atualizarDuracoes(); mostrarSugestao();
+    const salvar = async (fechar) => {
+      const obj = lerTela();
+      const salvo = await gravar("referencias", obj, r.id);
+      if (!salvo) return false;
+      Object.assign(r, salvo); sujo = false;
+      recado("Salvo"); desenhar();
+      if (fechar) janela.close();
+      return true;
+    };
+    const aoFechar = () => { if (sujo) salvar(false); };
+    const sinal = { signal: sinalJanela() };
+    janela.addEventListener("close", aoFechar, { once: true, signal: sinalJanela() });
+    janela.addEventListener("input", (e) => { if (e.target.closest("[data-campo]")) { sujo = true; atualizarDuracoes(); } }, sinal);
+    janela.addEventListener("change", (e) => {
+      if (e.target === selN) { encherFormatos(""); sujo = true; mostrarSugestao(); }
+      else if (e.target === selF) { sujo = true; mostrarSugestao(); }
+      else if (e.target.id === "rf-transcricao") mostrarSugestao();
+    }, sinal);
+    janela.addEventListener("focusout", (e) => { if (e.target.id === "rf-transcricao" || e.target.id === "rf-assunto") mostrarSugestao(); }, sinal);
+    janela.addEventListener("click", async (e) => {
+      if (e.target.closest("[data-copiar-link]")) { copiar(r.link, "Link copiado"); return; }
+      const cc = e.target.closest("[data-copiar-campo]"); if (cc) { copiar(campo(cc.dataset.copiarCampo).value); return; }
+      const b = e.target.closest("[data-acao]"); if (!b) return;
+      const acao = b.dataset.acao, o = lerTela();
+      if (acao === "assistir") {
+        const box = $("#rf-video", janela);
+        if (box.hidden) { box.innerHTML = `<iframe src="${esc(emb)}" title="Vídeo" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe><p class="ajuda-p">Se não aparecer, o vídeo é privado ou foi apagado. Use "Abrir".</p>`; box.hidden = false; b.innerHTML = `${IC.fechar} Fechar vídeo`; }
+        else { box.innerHTML = ""; box.hidden = true; b.innerHTML = `${IC.assistir} Assistir aqui`; }
+      } else if (acao === "transcrever") {
+        await copiar(r.link, "Link copiado. Cole no TokScript e traga a transcrição pra cá.");
+        window.open(linkTranscricao(r.link), "_blank", "noopener");
+      } else if (acao === "separar") {
+        if (!o.transcricao) { recado("Cole a transcrição primeiro.", true); return; }
+        if ((o.gancho || o.desenvolvimento || o.cta) && !confirm("Trocar o gancho, desenvolvimento e CTA que já estão preenchidos?")) return;
+        const s = separarSozinho(o.transcricao); if (!s) return;
+        campo("gancho").value = s.gancho; campo("desenvolvimento").value = s.desenvolvimento; campo("cta").value = s.cta;
+        sujo = true; atualizarDuracoes(); recado("Separei. Confira se o corte ficou certo.");
+      } else if (acao === "guardar-ganchos") {
+        const nichoNome = selN.value && pasta(selN.value) ? pasta(selN.value).nome : "";
+        const novos = [["gancho", o.gancho], ["cta", o.cta]].filter(([, t]) => t && !E.ganchos.some((g) => norm(g.texto) === norm(t)))
+          .map(([tipo, texto]) => ({ tipo, texto, nicho: nichoNome, origem: o.titulo || NOME_PLAT[plat] }));
+        if (!novos.length) { recado(o.gancho || o.cta ? "Esse gancho e CTA já estão no banco." : "Preencha o gancho ou o CTA primeiro.", true); return; }
+        const { data, error } = await sb.from("ganchos").insert(novos).select();
+        if (error) { recado(explicarErro(error, "ganchos").texto, true); return; }
+        E.ganchos.push(...(data || [])); recado(`Guardado no banco de ganchos e CTAs`);
+      } else if (acao === "usar-sugestao") {
+        const el = $("#rf-sugestao", janela); selN.value = el.dataset.n; encherFormatos(el.dataset.f); sujo = true; mostrarSugestao();
+      } else if (acao === "analisar") {
+        if (sujo) await salvar(false);
+        abrirClaude(pedidoAnalise(Object.assign({}, r, o)));
+        const d = $(".colar-resposta", janela); d.open = true;
+      } else if (acao === "preencher") {
+        const resp = lerResposta($("#rf-resposta", janela).value);
+        const ks = ["gancho", "desenvolvimento", "cta", "expressoes", "o_que_prende", "por_que_viralizou", "por_que_funciona", "diferencial", "assunto"].filter((k) => resp[k]);
+        if (!ks.length && !resp.nicho) { recado("Não reconheci os títulos na resposta. Cole a resposta inteira do Claude.", true); return; }
+        ks.forEach((k) => { campo(k).value = resp[k]; });
+        if (resp.nicho) {
+          const n = nichos().find((x) => norm(resp.nicho).includes(norm(x.nome)));
+          if (n) { selN.value = n.id; const f = resp.formato && formatosDe(n.id).find((x) => norm(resp.formato).includes(norm(x.nome))); encherFormatos(f ? f.id : ""); }
+        }
+        $("#rf-resposta", janela).value = ""; $(".colar-resposta", janela).open = false;
+        sujo = true; atualizarDuracoes(); mostrarSugestao(); recado("Ficha preenchida. Confira e salve.");
+      } else if (acao === "minha-versao") {
+        if (!o.transcricao && !o.gancho) { recado("Cole a transcrição primeiro, pra o Claude saber do que o vídeo fala.", true); return; }
+        if (sujo) await salvar(false);
+        abrirClaude(pedidoMinhaVersao(Object.assign({}, r, o)));
+        setTimeout(() => campo("minha_versao").focus(), 300);
+      } else if (acao === "copiar-tudo") {
+        const cam = caminho(Object.assign({}, r, { pasta_id: o.pasta_id }));
+        copiar([`${o.titulo}\n${r.link}`, cam.nicho ? `Pasta: ${cam.nicho.nome}${cam.formato ? " › " + cam.formato.nome : ""}` : "", o.assunto && "Assunto: " + o.assunto,
+          o.gancho && "GANCHO\n" + o.gancho, o.desenvolvimento && "DESENVOLVIMENTO\n" + o.desenvolvimento, o.cta && "CTA\n" + o.cta,
+          o.expressoes && "EXPRESSÕES\n" + o.expressoes, "MÉTRICAS\n" + metricasTexto(o), o.o_que_prende && "O QUE PRENDE\n" + o.o_que_prende,
+          o.por_que_viralizou && "POR QUE PROVAVELMENTE VIRALIZOU\n" + o.por_que_viralizou, o.por_que_funciona && "POR QUE FUNCIONA\n" + o.por_que_funciona,
+          o.diferencial && "DIFERENCIAL\n" + o.diferencial, o.minha_versao && "MINHA VERSÃO\n" + o.minha_versao, o.observacoes && "OBSERVAÇÕES\n" + o.observacoes].filter(Boolean).join("\n\n"), "Ficha copiada");
+      } else if (acao === "salvar") salvar(true);
+      else if (acao === "apagar") {
+        if (!confirm("Apagar esta referência? Isso não dá pra desfazer.")) return;
+        sujo = false;
+        if (await apagar("referencias", r.id)) { E.referencias = E.referencias.filter((x) => x !== r); janela.close(); recado("Apagado"); desenhar(); }
+      }
+    }, sinal);
+  }
+
+  /* =====================================================================
+     BANCO DE GANCHOS E CTAs
+     ===================================================================== */
+  function telaGanchos(el) {
+    const u = E.ganUI, termo = norm(u.busca);
+    const nichosUsados = [...new Set(E.ganchos.map((g) => g.nicho).filter(Boolean).concat(nichos().map((n) => n.nome)))].sort(compara);
+    const lista = E.ganchos.filter((g) => (!u.nicho || norm(g.nicho) === norm(u.nicho)) && (!termo || norm(g.texto + " " + g.origem).includes(termo))).sort((a, b) => compara(b.criado_em, a.criado_em));
+    const coluna = (tipo, titulo) => {
+      const itens = lista.filter((g) => g.tipo === tipo);
+      return `<section class="cartao"><div class="cartao-topo"><h2>${titulo} <span class="pilula cinza">${itens.length}</span></h2><button type="button" class="botao mini" data-novo-gancho="${tipo}">${IC.mais} Adicionar</button></div>
+        ${itens.length ? `<ul class="limpa lista-ganchos">${itens.map((g) => `<li data-gancho="${esc(g.id)}">
+          <p>${esc(g.texto)}</p>
+          <div class="meta">${g.nicho ? `<span class="pilula caramelo">${esc(g.nicho)}</span>` : ""}${g.origem ? `<small class="apagada">${esc(g.origem)}</small>` : ""}<small class="apagada">${duracao(g.texto) || ""}</small>
+            <span class="espaco" style="flex:1"></span>
+            <button type="button" class="botao mini" data-copiar-gancho>Copiar</button>
+            <button type="button" class="icone-btn" data-editar-gancho aria-label="Editar" title="Editar">${IC.editar}</button></div></li>`).join("")}</ul>`
+          : `<p class="vazio">${E.ganchos.length ? "Nada com esse filtro." : "Vazio ainda."}</p>`}</section>`;
+    };
+    el.innerHTML = `
+      <div class="ferramentas">
+        <label class="busca">${IC.busca}<input type="search" id="gan-busca" placeholder="Buscar gancho ou CTA" value="${esc(u.busca)}" aria-label="Buscar"></label>
+        <select id="gan-nicho" aria-label="Nicho"><option value="">Todos os nichos</option>${nichosUsados.map((n) => `<option ${u.nicho === n ? "selected" : ""}>${esc(n)}</option>`).join("")}</select>
+        <span class="espaco"></span>
+        <span class="ajuda-p" style="margin:0">Dica: na ficha de cada referência, o botão "Guardar gancho e CTA no banco" traz eles pra cá.</span>
+      </div>
+      <div class="duas-colunas iguais">${coluna("gancho", "Ganchos")}${coluna("cta", "CTAs")}</div>`;
+    $("#gan-busca", el).addEventListener("input", (e) => { u.busca = e.target.value; const pos = e.target.selectionStart; desenhar(); const i = $("#gan-busca"); if (i) { i.focus(); i.setSelectionRange(pos, pos); } });
+    $("#gan-nicho", el).addEventListener("change", (e) => { u.nicho = e.target.value; desenhar(); });
+    el.addEventListener("click", (e) => {
+      const n = e.target.closest("[data-novo-gancho]"); if (n) { formGancho(null, n.dataset.novoGancho); return; }
+      const li = e.target.closest("[data-gancho]"); if (!li) return;
+      const g = E.ganchos.find((x) => x.id === li.dataset.gancho); if (!g) return;
+      if (e.target.closest("[data-copiar-gancho]")) copiar(g.texto);
+      else if (e.target.closest("[data-editar-gancho]")) formGancho(g);
+    });
+  }
+  function formGancho(g, tipo) {
+    abrirFormulario({
+      titulo: g ? "Editar" : tipo === "cta" ? "Novo CTA" : "Novo gancho",
+      valores: g || { tipo: tipo || "gancho", nicho: E.ganUI.nicho || "" },
+      campos: [
+        { nome: "texto", rotulo: "Texto", tipo: "textarea", obrigatorio: true },
+        { nome: "tipo", rotulo: "É um", tipo: "select", opcoes: [["gancho", "Gancho"], ["cta", "CTA"]] },
+        { nome: "nicho", rotulo: "Nicho", sugestoes: nichos().map((n) => n.nome) },
+        { nome: "origem", rotulo: "De onde veio", inteiro: true, placeholder: "ex: vídeo da @fulana" }
+      ],
+      aoSalvar: async (obj) => {
+        const salvo = await gravar("ganchos", obj, g && g.id);
+        if (!salvo) return false;
+        if (g) Object.assign(g, salvo); else E.ganchos.push(salvo);
+        desenhar(); return true;
+      },
+      aoApagar: g ? async () => { const ok = await apagar("ganchos", g.id); if (ok) { E.ganchos = E.ganchos.filter((x) => x !== g); desenhar(); } return ok; } : null
+    });
+  }
+
+  /* =====================================================================
      3. MENU, ABAS E SAIR
      ===================================================================== */
   const ABAS = {
+    inicio: ["Início", telaInicio],
     portfolio: ["Portfólio", telaPortfolio],
-    marcas: ["Marcas", telaMarcas],
     textos: ["Textos do site", telaTextos],
-    calendario: ["Calendário", telaCalendario],
+    marcas: ["Marcas", telaMarcas],
     campanhas: ["Campanhas", telaCampanhas],
+    entregas: ["Entregas da semana", telaEntregas],
+    calendario: ["Calendário", telaCalendario],
+    referencias: ["Referências", telaReferencias],
+    ganchos: ["Ganchos e CTAs", telaGanchos],
     checklist: ["Checklist do portfólio", telaChecklist]
   };
   function desenhar() {
+    /* cada desenho começa numa caixa nova, pra não acumular cliques repetidos */
     const tela = $("#tela");
-    try { ABAS[E.aba][1](tela); }
+    const rolagem = window.scrollY;
+    tela.innerHTML = "";
+    const caixa = document.createElement("div");
+    tela.appendChild(caixa);
+    try { ABAS[E.aba][1](caixa); if (window.scrollY !== rolagem) window.scrollTo(0, rolagem); }
     catch (e) {
       console.error(e);
       tela.innerHTML = `<div class="faixa-aviso erro">Esta aba teve um problema pra abrir. As outras abas continuam funcionando.</div>`;
@@ -1196,7 +2387,7 @@
   }
   function irPara() {
     const pedida = location.hash.replace("#", "");
-    E.aba = ABAS[pedida] ? pedida : "portfolio";
+    E.aba = ABAS[pedida] ? pedida : "inicio";
     $$(".menu-lateral nav a").forEach((a) => { const on = a.dataset.aba === E.aba; a.classList.toggle("ativo", on); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
     $("#titulo-aba").textContent = ABAS[E.aba][0];
     document.title = `${ABAS[E.aba][0]} | Painel`;

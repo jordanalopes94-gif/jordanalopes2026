@@ -332,3 +332,145 @@ dialog.janela::backdrop{background:rgba(33,27,23,.35)}
 details.sanfona.sem-emoji > summary{grid-template-columns:1fr auto}
 details.sanfona.sem-emoji > summary p{grid-column:1}
 @media (max-width: 760px){ .linha-texto{grid-template-columns:1fr !important} .acoes-linha{padding-top:0} }
+
+/* ===================== ABAS NOVAS ===================== */
+input[type=time],input[type=month]{width:100%;background:var(--papel);border:1px solid var(--linha);border-radius:var(--raio-p);padding:9px 12px;font-size:14px;outline:none}
+.ferramentas select,.ferramentas input[type=date],.ferramentas input[type=text]{width:auto;padding:6px 10px;font-size:13px}
+.ajuda-p{font-size:12px;color:var(--apagado);margin:6px 0 10px}
+.texto-vermelho{color:var(--vermelho)}
+.saudacao{font-size:13.5px;color:var(--tinta-suave);margin:-6px 0 14px}
+.duas-colunas.iguais{grid-template-columns:1fr 1fr;margin-bottom:16px}
+.valor-lista{white-space:nowrap;font-variant-numeric:tabular-nums}
+
+/* listas de entregas (início e semana) */
+.lista-ent li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--fundo-2);font-size:13px;cursor:pointer}
+.lista-ent li:last-child{border-bottom:0}
+.lista-ent li:hover .titulo b{color:var(--caramelo)}
+.lista-ent .titulo{flex:1;min-width:0;line-height:1.35}
+.lista-ent li.atrasada{box-shadow:inset 3px 0 0 var(--vermelho);padding-left:8px}
+.sit-select{width:auto !important;padding:3px 8px !important;font-size:11.5px !important;font-weight:700;border-radius:999px !important;cursor:pointer;background:var(--cinza-f) !important;color:var(--cinza);border-color:transparent !important}
+.sit-select.sit-azul{background:var(--azul-f) !important;color:var(--azul)}
+.sit-select.sit-rosa{background:var(--rosa-f) !important;color:var(--rosa)}
+.sit-select.sit-caramelo{background:var(--caramelo-suave) !important;color:var(--caramelo)}
+.sit-select.sit-amarelo{background:var(--amarelo-f) !important;color:var(--amarelo)}
+.sit-select.sit-verde{background:var(--verde-f) !important;color:var(--verde)}
+
+/* semana */
+.destaque-atraso{border-color:#eec3ba;background:#fffaf8}
+.destaque-atraso h2{color:var(--vermelho)}
+.semana-grade{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.sem-dia{background:var(--papel);border:1px solid var(--linha);border-radius:var(--raio-p);padding:8px;min-height:180px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.sem-dia.hoje{border-color:var(--caramelo);box-shadow:0 0 0 2px var(--caramelo-suave)}
+.sem-cab{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--tinta-suave);text-transform:capitalize}
+.sem-cab .icone-btn{width:24px;height:24px}
+.sem-vazio{font-size:11.5px;color:var(--apagado);text-align:center;padding:14px 0}
+.cartao-ent{border-radius:10px;padding:7px 8px;background:var(--fundo);border-left:3px solid var(--caramelo);cursor:pointer;display:flex;flex-direction:column;gap:3px;font-size:12px;min-width:0}
+.cartao-ent.f-stories{border-left-color:var(--rosa)}
+.cartao-ent.f-tiktok{border-left-color:var(--azul)}
+.cartao-ent:hover{background:var(--fundo-2)}
+.cartao-ent b{font-size:12.5px;line-height:1.3;overflow-wrap:anywhere}
+.cartao-ent small{color:var(--tinta-suave)}
+.cartao-ent .linha1{display:flex;justify-content:space-between;gap:4px;font-size:11px;font-weight:700;color:var(--tinta-suave)}
+.cartao-ent.atrasada{background:var(--vermelho-f);border-left-color:var(--vermelho)}
+.cartao-ent.feito{opacity:.6}
+.cartao-ent .sit-select{align-self:flex-start;max-width:100%}
+
+/* calendário: tipos novos */
+.item.entrega{background:#ece9fb} .item.entrega .bolinha{background:#6b5bd2}
+.item.pagamento{background:#dff3ef} .item.pagamento .bolinha{background:#1f8a7a;border-radius:2px}
+.item.campanha{background:var(--cinza-f)} .item.campanha .bolinha{background:var(--cinza)}
+
+/* marcas */
+.filtros-camp{background:var(--papel);border:1px solid var(--linha);border-radius:var(--raio-p);padding:8px 10px}
+.rot-filtro{font-size:12px;font-weight:700;color:var(--tinta-suave)}
+.marca-cel{display:inline-flex;align-items:center;gap:9px;min-width:0}
+.logo-marca{width:30px;height:30px;border-radius:9px;background:var(--caramelo-suave) center/contain no-repeat;color:var(--caramelo);display:inline-grid;place-items:center;font-weight:800;font-size:13px;flex:0 0 auto;border:1px solid var(--linha)}
+.logo-marca.com-imagem{background-color:#fff}
+.logo-marca.grande{width:40px;height:40px;font-size:16px;border-radius:11px}
+dialog.janela.xl{width:min(940px,calc(100vw - 24px))}
+.ficha-botoes{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.ficha-botoes .corta-link{font-size:12px;min-width:0;flex:1 1 160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.grade-info{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px 16px;margin-bottom:12px}
+.grade-info div{min-width:0}
+.grade-info span{display:block;font-size:11.5px;color:var(--apagado);font-weight:700}
+.grade-info b{font-size:13px;font-weight:600;overflow-wrap:anywhere}
+.ficha-secao{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:20px 0 8px;padding-top:14px;border-top:1px solid var(--linha)}
+.ficha-secao h3{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--apagado)}
+.ficha-secao > span{display:flex;gap:6px;flex-wrap:wrap}
+.anexar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.anexar select{width:auto}
+.lista-anexos li{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--fundo-2);font-size:13px}
+.lista-anexos li:last-child{border-bottom:0}
+.lista-anexos .titulo{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+label.botao{cursor:pointer}
+
+/* referências */
+.colar-links textarea{min-height:70px}
+.ref-layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:16px;align-items:start}
+.arvore{position:sticky;top:12px;padding:10px;max-height:calc(100vh - 24px);overflow:auto}
+.arvore .no{display:flex;align-items:center;gap:2px;width:100%;border:0;background:none;border-radius:9px;padding:0;font-size:13px;color:var(--tinta-suave);text-align:left}
+.arvore > button.no{padding:7px 9px;cursor:pointer;justify-content:space-between;font-weight:700}
+.arvore .no:hover{background:var(--fundo)}
+.arvore .no.ativo{background:var(--caramelo-suave);color:var(--caramelo)}
+.arvore .no small{font-size:11px;color:var(--apagado);font-weight:700}
+.arvore .nome-no{flex:1;display:flex;justify-content:space-between;gap:6px;border:0;background:none;padding:7px 6px 7px 2px;cursor:pointer;font:inherit;color:inherit;font-weight:700;text-align:left;min-width:0}
+.arvore .nome-no span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.arvore .no.sub .nome-no{padding-left:30px;font-weight:600}
+.arvore .seta-no{border:0;background:none;width:24px;height:24px;display:grid;place-items:center;cursor:pointer;color:var(--apagado);flex:0 0 auto}
+.arvore .seta-no svg{width:13px;height:13px;transition:transform .15s}
+.arvore .seta-no.aberto svg{transform:rotate(90deg)}
+.arvore .acoes-no{display:none;gap:0}
+.arvore .no:hover .acoes-no,.arvore .no:focus-within .acoes-no{display:flex}
+.arvore .acoes-no button{border:0;background:none;width:24px;height:24px;display:grid;place-items:center;cursor:pointer;color:var(--apagado);border-radius:6px}
+.arvore .acoes-no button:hover{background:var(--fundo-2);color:var(--tinta)}
+.arvore .acoes-no svg{width:13px;height:13px}
+.cartao-ref .capa{background:var(--fundo-2) center/cover no-repeat;max-height:220px}
+.cartao-ref .capa .plat{font-size:13px;font-weight:800;color:#fff;letter-spacing:.04em}
+.capa-instagram{background-image:linear-gradient(160deg,#f6c9b8,#d9879d 55%,#8f5bb5)}
+.capa-tiktok{background-image:linear-gradient(160deg,#3a2e27,#211b17)}
+.capa-youtube{background-image:linear-gradient(160deg,#f3b4a8,#c0432f)}
+.capa-outro{background-image:linear-gradient(160deg,#eee5da,#cdb59a)}
+.cartao-ref .info{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.cartao-ref .marcadores{display:flex;gap:4px;flex-wrap:wrap}
+.cartao-ref .marcadores span{font-size:10.5px;font-weight:700;color:var(--verde);background:var(--verde-f);border-radius:999px;padding:1px 7px}
+.titulo-ficha{font-weight:800;font-size:15px !important;border-color:transparent !important;background:transparent !important;padding:4px 6px !important;margin-left:-6px}
+.titulo-ficha:hover,.titulo-ficha:focus{border-color:var(--linha) !important;background:var(--papel) !important}
+.janela .cab h2{flex:1;min-width:0}
+.video-embutido{margin-bottom:14px;text-align:center}
+.video-embutido iframe{width:min(340px,100%);aspect-ratio:9/16;max-height:600px;border:0;border-radius:var(--raio-p);background:#000}
+.grade-form.tres{grid-template-columns:1fr 1fr 1fr}
+.sugestao{font-size:12.5px;color:var(--tinta-suave);margin:-4px 0 4px;min-height:18px}
+.sugestao b{color:var(--caramelo)}
+.bloco-texto .rot-linha{display:flex;align-items:baseline;gap:10px}
+.bloco-texto .rot-linha label{flex:1}
+.dur-campo{font-size:11px;color:var(--apagado);font-weight:600}
+.bloco-texto textarea{min-height:0}
+.duracao-total{font-size:12.5px;font-weight:800;color:var(--caramelo);margin:-4px 0 10px}
+.grade-metricas{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.grade-metricas .campo span{font-size:12px;font-weight:700;color:var(--tinta-suave)}
+.colar-resposta{background:var(--fundo);border-radius:var(--raio-p);padding:8px 12px;margin-bottom:12px}
+.colar-resposta summary{cursor:pointer;font-size:12.5px;font-weight:700;color:var(--caramelo)}
+.colar-resposta textarea{margin:8px 0}
+
+/* ganchos */
+.lista-ganchos li{padding:10px 0;border-bottom:1px solid var(--fundo-2)}
+.lista-ganchos li:last-child{border-bottom:0}
+.lista-ganchos p{font-size:13.5px;font-weight:600}
+.lista-ganchos .meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:5px}
+
+@media (max-width: 1100px){
+  .semana-grade{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media (max-width: 900px){
+  .ref-layout{grid-template-columns:1fr}
+  .arvore{position:static;max-height:none}
+  .duas-colunas.iguais{grid-template-columns:1fr}
+  .grade-metricas{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width: 760px){
+  .semana-grade{grid-template-columns:1fr}
+  .sem-dia{min-height:0}
+  .grade-form.tres{grid-template-columns:1fr}
+  .grade-metricas{grid-template-columns:1fr 1fr}
+  .arvore .acoes-no{display:flex}
+}
