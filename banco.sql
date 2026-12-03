@@ -148,47 +148,48 @@ alter table public.visitas    enable row level security;
 revoke all on public.videos, public.marcas, public.calendario,
               public.campanhas, public.marcados, public.visitas from anon;
 grant insert on public.marcas, public.visitas to anon;
-grant select, insert, update, delete on public.videos, public.marcas,
-      public.calendario, public.campanhas, public.marcados, public.visitas
-      to authenticated;
+grant all on public.videos, public.marcas, public.calendario,
+              public.campanhas, public.marcados, public.visitas
+              to authenticated;
 
--- Apaga as regras antigas (se existirem) pra poder rodar de novo sem erro.
-drop policy if exists "so eu" on public.videos;
-drop policy if exists "so eu" on public.marcas;
-drop policy if exists "so eu" on public.calendario;
-drop policy if exists "so eu" on public.campanhas;
-drop policy if exists "so eu" on public.marcados;
-drop policy if exists "so eu" on public.visitas;
-drop policy if exists "formulario do site" on public.marcas;
-drop policy if exists "registro de visita" on public.visitas;
+-- As regras só são criadas se ainda não existirem. Assim dá pra rodar o
+-- arquivo de novo sem erro e sem apagar nada.
+do $$
+declare
+  t text;
+begin
+  -- Regra principal: só você, logada, lê, cria, edita e apaga.
+  -- Mesmo que outra pessoa consiga criar uma conta, ela não vê nada,
+  -- porque a regra confere o seu e-mail.
+  foreach t in array array['videos', 'marcas', 'calendario', 'campanhas', 'marcados', 'visitas'] loop
+    if not exists (select 1 from pg_policies where schemaname = 'public' and tablename = t and policyname = 'so eu') then
+      execute format('create policy "so eu" on public.%I for all to authenticated using (public.sou_eu()) with check (public.sou_eu())', t);
+    end if;
+  end loop;
 
--- Regra principal: só você, logada, lê, cria, edita e apaga.
--- Mesmo que outra pessoa consiga criar uma conta, ela não vê nada,
--- porque a regra confere o seu e-mail.
-create policy "so eu" on public.videos     for all to authenticated using (public.sou_eu()) with check (public.sou_eu());
-create policy "so eu" on public.marcas     for all to authenticated using (public.sou_eu()) with check (public.sou_eu());
-create policy "so eu" on public.calendario for all to authenticated using (public.sou_eu()) with check (public.sou_eu());
-create policy "so eu" on public.campanhas  for all to authenticated using (public.sou_eu()) with check (public.sou_eu());
-create policy "so eu" on public.marcados   for all to authenticated using (public.sou_eu()) with check (public.sou_eu());
-create policy "so eu" on public.visitas    for all to authenticated using (public.sou_eu()) with check (public.sou_eu());
+  -- Exceção 1: o formulário do site pode CRIAR uma marca, sempre como
+  -- "lead". Não pode ler, editar nem apagar nada. Os limites de tamanho
+  -- evitam que alguém mande um texto gigante.
+  if not exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'marcas' and policyname = 'formulario do site') then
+    create policy "formulario do site" on public.marcas
+      for insert to anon
+      with check (
+        situacao = 'lead' and exemplo = false
+        and length(nome) <= 120 and length(email) <= 160
+        and length(telefone) <= 40 and length(instagram) <= 80
+        and length(obs) <= 2000
+      );
+  end if;
 
--- Exceção 1: o formulário do site pode CRIAR uma marca, sempre como
--- "lead". Não pode ler, editar nem apagar nada. Os limites de tamanho
--- evitam que alguém mande um texto gigante.
-create policy "formulario do site" on public.marcas
-  for insert to anon
-  with check (
-    situacao = 'lead' and exemplo = false
-    and length(nome) <= 120 and length(email) <= 160
-    and length(telefone) <= 40 and length(instagram) <= 80
-    and length(obs) <= 2000
-  );
-
--- Exceção 2: qualquer visitante pode CRIAR um registro de visita.
--- Também não pode ler nada.
-create policy "registro de visita" on public.visitas
-  for insert to anon
-  with check (length(pagina) <= 200 and length(origem) <= 60);
+  -- Exceção 2: qualquer visitante pode CRIAR um registro de visita.
+  -- Também não pode ler nada.
+  if not exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'visitas' and policyname = 'registro de visita') then
+    create policy "registro de visita" on public.visitas
+      for insert to anon
+      with check (length(pagina) <= 200 and length(origem) <= 60);
+  end if;
+end
+$$;
 
 
 -- ---------------------------------------------------------------------
