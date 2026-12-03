@@ -961,9 +961,16 @@
       if (!dataValida(p.data_pagamento) || p.permuta) return;
       itens.push({ origem: "camp", ref: p, data: p.data_pagamento.slice(0, 10), tipo: "pagamento", titulo: `Pagamento: ${reais(p.valor)}`, marca: p.cliente || p.campanha, feito: p.pagamento === "pago" });
     });
+    /* stories do plano automático viram um item só por dia, pra não esconder o resto */
+    const storiesDia = {};
     if (f === "todos" || f === "entrega") E.entregas.forEach((e) => {
       if (!dataValida(e.data)) return;
-      itens.push({ origem: "ent", ref: e, data: e.data.slice(0, 10), tipo: "entrega", titulo: `${e.hora ? String(e.hora).slice(0, 5) + " " : ""}${formatoEnt(e.formato)}: ${e.titulo || ""}`, marca: e.marca_id ? nomeMarca(e.marca_id) : "", feito: e.situacao === "postado" });
+      if (e.origem === "plano" && e.formato === "stories") { const d = e.data.slice(0, 10); (storiesDia[d] = storiesDia[d] || []).push(e); return; }
+      itens.push({ origem: "ent", ref: e, data: e.data.slice(0, 10), tipo: "entrega", titulo: `${e.hora ? String(e.hora).slice(0, 5) + " " : ""}${e.origem === "plano" ? "" : formatoEnt(e.formato) + ": "}${e.titulo || ""}`, marca: e.marca_id ? nomeMarca(e.marca_id) : "", feito: e.situacao === "postado" });
+    });
+    Object.entries(storiesDia).forEach(([d, l]) => {
+      const feitos = l.filter((e) => e.situacao === "postado").length;
+      itens.push({ origem: "stories", ref: null, data: d, tipo: "entrega", titulo: `Stories de ${plural(l.length, "marca", "marcas")}${feitos ? ` (${feitos} feitos)` : ""}`, marca: l.map((e) => nomeMarca(e.marca_id)).filter(Boolean).join(", "), feito: feitos === l.length });
     });
     return itens;
   }
@@ -1067,6 +1074,7 @@
     if (!it) return;
     if (it.origem === "camp") { const m = marcaDaCampanha(it.ref); if (m) fichaMarca(m); else formCampanha(it.ref); }
     else if (it.origem === "ent") formEntrega(it.ref);
+    else if (it.origem === "stories") { if (janela.open) janela.close(); E.entUI.inicio = segundaDe(it.data); E.entUI.sub = "semana"; location.hash = "entregas"; }
     else formCal(it.ref);
   }
   async function marcarFeito(c, feito) {
