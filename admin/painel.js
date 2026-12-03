@@ -148,7 +148,8 @@
     roteiros: ["titulo", "marca_id", "campanha_id", "formato", "gancho", "desenvolvimento", "cta", "texto", "narracao", "legenda", "obs", "situacao", "origem"],
     vendas: ["marca_id", "mes", "qtd_vendas", "valor_vendido", "comissao", "obs"],
     anexos: ["marca_id", "campanha_id", "entrega_id", "tipo", "nome", "caminho", "link", "tamanho"],
-    ajustes: ["chave", "valor"]
+    ajustes: ["chave", "valor"],
+    lancamentos: ["data", "tipo", "categoria", "descricao", "marca_id", "valor", "situacao", "recorrente", "ate", "obs"]
   };
   const tabelaOk = {};
 
@@ -210,7 +211,7 @@
   /* ---------- ESTADO ---------- */
   const E = {
     videos: [], marcas: [], calendario: [], campanhas: [], visitas: [], marcados: new Set(), conteudo: [], textosEdit: {},
-    pastas: [], referencias: [], ganchos: [], entregas: [], vendas: [], anexos: [], ajustes: [], roteiros: [],
+    pastas: [], referencias: [], ganchos: [], entregas: [], vendas: [], anexos: [], ajustes: [], roteiros: [], lancamentos: [],
     marcasUI: { busca: "", situacao: "todas", mes: "", data: "", status: "", estado: "todas", valorMin: "", ordem: "recentes" },
     refUI: { busca: "", nicho: "", cat: "", formato: "", assunto: "", abertos: new Set(), sub: "videos" },
     ganUI: { busca: "", tipo: "todos", nicho: "" },
@@ -223,12 +224,12 @@
 
   async function carregarTudo() {
     const desde = somaDias(hoje(), -13);
-    const [v, m, c, p, mk, vi, ct, pa, rf, ga, en, ve, an, aj, ro] = await Promise.all([
+    const [v, m, c, p, mk, vi, ct, pa, rf, ga, en, ve, an, aj, ro, la] = await Promise.all([
       ler("videos"), ler("marcas"), ler("calendario"), ler("campanhas"), ler("marcados"),
       ler("visitas", (q) => q.gte("data", desde)), ler("conteudo"),
-      ler("pastas"), ler("referencias"), ler("ganchos"), ler("entregas"), ler("vendas"), ler("anexos"), ler("ajustes"), ler("roteiros")
+      ler("pastas"), ler("referencias"), ler("ganchos"), ler("entregas"), ler("vendas"), ler("anexos"), ler("ajustes"), ler("roteiros"), ler("lancamentos")
     ]);
-    E.roteiros = ro;
+    E.roteiros = ro; E.lancamentos = la;
     E.conteudo = ct;
     E.pastas = pa; E.referencias = rf; E.ganchos = ga; E.entregas = en; E.vendas = ve; E.anexos = an; E.ajustes = aj;
     E.videos = v; E.marcas = m; E.calendario = c; E.campanhas = p; E.visitas = vi;
@@ -693,7 +694,7 @@
         { nome: "email", rotulo: "E-mail", tipo: "email" },
         { nome: "telefone", rotulo: "Telefone", tipo: "tel", placeholder: "(35) 90000-0000" },
         { nome: "ultimo_contato", rotulo: "Último contato", tipo: "date" },
-        { nome: "link_login", rotulo: "Link de login", tipo: "url", inteiro: true, placeholder: "https://", ajuda: "Só o endereço da página. Senha nunca fica guardada aqui." },
+        { nome: "link_login", rotulo: "Link pra conferir as comissões", tipo: "url", inteiro: true, placeholder: "https://", ajuda: "O endereço da página onde você entra pra ver as comissões. Senha nunca fica guardada aqui." },
         { nome: "link_vendas", rotulo: "Link de vendas", tipo: "url", inteiro: true, placeholder: "https://" },
         { nome: "cupom", rotulo: "Cupom" },
         { nome: "comissao_pct", rotulo: "Comissão (%)", tipo: "number", passo: "0.01" },
@@ -728,7 +729,7 @@
       <div class="ficha-botoes">
         <button type="button" class="botao" data-acao="editar">${IC.editar} Editar dados</button>
         <label class="botao">${IC.mais} ${m.logo ? "Trocar logo" : "Pôr logo"}<input type="file" accept="image/*" data-acao="logo" hidden></label>
-        ${login ? `<a class="botao" href="${esc(login)}" target="_blank" rel="noopener">Abrir login</a>` : ""}
+        ${login ? `<a class="botao" href="${esc(login)}" target="_blank" rel="noopener">Conferir comissões</a>` : ""}
         ${vendasLink ? `<a class="botao" href="${esc(vendasLink)}" target="_blank" rel="noopener">Abrir vendas</a>` : ""}
         ${m.cupom ? `<button type="button" class="botao" data-copiar="${esc(m.cupom)}">Copiar cupom ${esc(m.cupom)}</button>` : ""}
       </div>
@@ -1686,7 +1687,8 @@
     const pagAtras = real(E.campanhas).filter((p) => pendente(p) && dataValida(p.data_pagamento) && p.data_pagamento.slice(0, 10) < h);
     const aReceber = real(E.campanhas).filter(pendente).sort((a, b) => compara(a.data_pagamento || "9999", b.data_pagamento || "9999"));
     const totalReceber = aReceber.reduce((t, p) => t + num(p.valor), 0);
-    const recebidoMes = real(E.campanhas).filter((p) => p.pagamento === "pago" && !p.permuta && dataValida(p.data_pagamento) && p.data_pagamento.slice(0, 7) === mes).reduce((t, p) => t + num(p.valor), 0);
+    const recebidoMes = real(E.campanhas).filter((p) => p.pagamento === "pago" && !p.permuta && dataValida(p.data_pagamento) && p.data_pagamento.slice(0, 7) === mes).reduce((t, p) => t + num(p.valor), 0)
+      + E.lancamentos.filter((l) => l.tipo === "entrada" && l.situacao === "recebido" && lancNoMes(l, mes)).reduce((t, l) => t + num(l.valor), 0);
     const vendasMes = E.vendas.filter((v) => String(v.mes || "").slice(0, 7) === mes);
     const comMes = vendasMes.reduce((t, v) => t + num(v.comissao), 0);
     const metaAj = E.ajustes.find((a) => a.chave === "meta_mes");
@@ -2206,6 +2208,339 @@
         desenhar(); return true;
       },
       aoApagar: r ? async () => { const ok = await apagar("roteiros", r.id); if (ok) { E.roteiros = E.roteiros.filter((x) => x !== r); desenhar(); } return ok; } : null
+    });
+  }
+
+  /* =====================================================================
+     ENTREGAS DO MÊS: todas as marcas, o que entregar na semana e no mês,
+     cupom, links e comissão. Distribui tudo no calendário.
+     ===================================================================== */
+  const mesAtual = () => hoje().slice(0, 7);
+  const diasDoMes = (mes) => { const [a, m] = mes.split("-").map(Number); const n = new Date(a, m, 0).getDate(); return Array.from({ length: n }, (_, i) => `${mes}-${pad(i + 1)}`); };
+  const somaMes = (mes, n) => { const [a, m] = mes.split("-").map(Number); const d = new Date(a, m - 1 + n, 1); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; };
+  function planoBase() { const p = E.ajustes.find((x) => x.chave === "plano_padrao"); return p && p.valor && p.valor.marcas ? copia(p.valor) : { marcas: {} }; }
+  const comissaoDoMes = (marcaId, mes) => E.vendas.filter((v) => v.marca_id === marcaId && String(v.mes || "").slice(0, 7) === mes).reduce((t, v) => t + num(v.comissao), 0);
+
+  function telaMes(el) {
+    const u = E.mesUI = E.mesUI || { mes: mesAtual(), busca: "", filtro: "todas" };
+    if (!E.planoMes) E.planoMes = { plano: planoBase(), sujo: false };
+    const ed = E.planoMes, pl = ed.plano;
+    const termo = norm(u.busca);
+    const it = (m) => pl.marcas[m.id] || {};
+    const temEntrega = (m) => !!(it(m).on || it(m).mes_on);
+    const todas = real(E.marcas);
+    const lista = todas
+      .filter((m) => !termo || [m.nome, m.cupom, m.tipo_marca].some((t) => norm(t).includes(termo)))
+      .filter((m) => u.filtro === "todas" || (u.filtro === "com" ? temEntrega(m) : u.filtro === "sem" ? !temEntrega(m) : !!m.cupom))
+      .sort((a, b) => Number(temEntrega(b)) - Number(temEntrega(a)) || Number(b.situacao === "cliente") - Number(a.situacao === "cliente") || compara(a.nome, b.nome));
+    const ligSem = todas.filter((m) => it(m).on), ligMes = todas.filter((m) => it(m).mes_on);
+    const soma = (ms, k) => ms.reduce((t, m) => t + num(it(m)[k]), 0);
+    const comMes = todas.reduce((t, m) => t + comissaoDoMes(m.id, u.mes), 0);
+    const aReceber = real(E.campanhas).filter(pendente).reduce((t, p) => t + num(p.valor), 0) + E.lancamentos.filter((l) => l.tipo === "entrada" && l.situacao === "a receber").reduce((t, l) => t + num(l.valor), 0);
+    const jaNoMes = E.entregas.filter((e) => e.origem === "plano" && String(e.data).slice(0, 7) === u.mes).length;
+    const num0 = (v) => num(v) || "";
+    const qtd = (m, k, rot) => `<input type="number" min="0" max="31" inputmode="numeric" class="qtd-plano" data-k="${k}" value="${num0(it(m)[k])}" placeholder="0" aria-label="${rot} de ${esc(m.nome)}">`;
+    el.innerHTML = `
+      <div class="cal-barra">
+        <button type="button" class="icone-btn" id="mes-ant2" aria-label="Mês anterior">${IC.esq}</button>
+        <span class="mes">${esc(nomeDoMes(u.mes))}</span>
+        <button type="button" class="icone-btn" id="mes-prox2" aria-label="Próximo mês">${IC.dir}</button>
+        <button type="button" class="botao mini" id="mes-este">Este mês</button>
+        <span style="flex:1"></span>
+        ${ed.sujo ? '<span class="pilula amarelo">não salvo</span>' : ""}
+        <button type="button" class="botao" id="mes-csv">${IC.baixar} CSV</button>
+        <button type="button" class="botao" id="mes-salvar">Salvar</button>
+        <button type="button" class="botao principal" id="mes-distribuir">Distribuir no mês</button>
+      </div>
+      <div class="faixa-numeros">
+        <div><span>Marcas com entrega</span><strong>${todas.filter(temEntrega).length}</strong><small>de ${todas.length}</small></div>
+        <div><span>Por semana</span><strong>${soma(ligSem, "stories")} stories</strong><small>${soma(ligSem, "reels")} reels · ${soma(ligSem, "feed")} feed · ${soma(ligSem, "tiktok")} TikTok</small></div>
+        <div><span>Além disso, no mês</span><strong>${soma(ligMes, "m_reels") + soma(ligMes, "m_feed")} reels/feed</strong><small>${soma(ligMes, "m_stories")} stories · ${soma(ligMes, "m_tiktok")} TikTok · ${soma(ligMes, "m_video")} vídeos</small></div>
+        <div><span>Comissões do mês</span><strong>${reais(comMes)}</strong></div>
+        <div><span>A receber</span><strong>${reais(aReceber)}</strong></div>
+      </div>
+      <p class="ajuda-p">Marque <b>Semana</b> pro que se repete toda semana e <b>Mês</b> pro que é só algumas vezes no mês. Escolha quando (qualquer dia, dias certos ou prazo) e clique em <b>Distribuir no mês</b>: as entregas vão pros dias, aparecem na semana e no calendário, e você marca o que já fez em Entregas da semana.${jaNoMes ? ` Este mês já tem ${jaNoMes} entregas distribuídas: distribuir de novo troca só as que ainda estão "Planejado".` : ""}</p>
+      <div class="ferramentas">
+        <label class="busca">${IC.busca}<input type="search" id="mes-busca" placeholder="Buscar marca ou cupom" value="${esc(u.busca)}" aria-label="Buscar"></label>
+        <div class="chips" id="mes-filtro">${[["todas", "Todas"], ["com", "Com entrega"], ["sem", "Sem entrega"], ["cupom", "Com cupom"]].map(([v, t]) => `<button type="button" class="chip ${u.filtro === v ? "ativo" : ""}" data-f="${v}">${t}</button>`).join("")}</div>
+      </div>
+      <div class="tabela-wrap"><table class="tabela tabela-plano tabela-mes">
+        <thead>
+          <tr><th rowspan="2">Marca</th><th colspan="5" class="grupo">Toda semana</th><th colspan="6" class="grupo">No mês</th><th rowspan="2">Quando</th><th rowspan="2">Cupom e links</th><th rowspan="2" class="num">Comissão<br>${esc(nomeDoMes(u.mes).split(" ")[0].toLowerCase())}</th></tr>
+          <tr><th>Tem</th><th class="num">Stories</th><th class="num">Reels</th><th class="num">Feed</th><th class="num">TikTok</th><th>Tem</th><th class="num">Stories</th><th class="num">Reels</th><th class="num">Feed</th><th class="num">TikTok</th><th class="num">Vídeo</th></tr>
+        </thead>
+        <tbody id="mes-corpo">${lista.map((m) => {
+          const x = it(m), login = linkSeguro(m.link_login), vendas = linkSeguro(m.link_vendas), com = comissaoDoMes(m.id, u.mes);
+          return `<tr data-m="${esc(m.id)}" class="${temEntrega(m) ? "ligada" : ""}">
+            <td><span class="marca-cel">${logoHTML(m)}<span><button type="button" class="link-texto nome-marca" data-ficha>${esc(m.nome)}</button>${m.obs ? `<br><small class="apagada corta-obs" title="${esc(m.obs)}">${esc(m.obs)}</small>` : ""}</span></span></td>
+            <td><input type="checkbox" data-on="on" ${x.on ? "checked" : ""} aria-label="Tem entrega toda semana"></td>
+            <td class="num">${qtd(m, "stories", "Stories por semana")}</td><td class="num">${qtd(m, "reels", "Reels por semana")}</td><td class="num">${qtd(m, "feed", "Feed por semana")}</td><td class="num">${qtd(m, "tiktok", "TikTok por semana")}</td>
+            <td><input type="checkbox" data-on="mes_on" ${x.mes_on ? "checked" : ""} aria-label="Tem entrega no mês"></td>
+            <td class="num">${qtd(m, "m_stories", "Stories no mês")}</td><td class="num">${qtd(m, "m_reels", "Reels no mês")}</td><td class="num">${qtd(m, "m_feed", "Feed no mês")}</td><td class="num">${qtd(m, "m_tiktok", "TikTok no mês")}</td><td class="num">${qtd(m, "m_video", "Vídeos pra marca no mês")}</td>
+            <td class="quando">
+              <select data-quando aria-label="Quando entregar">${[["livre", "Qualquer dia"], ["dias", "Dias certos"], ["ate", "Prazo na semana"]].map(([v, t]) => `<option value="${v}" ${(x.quando || "livre") === v ? "selected" : ""}>${t}</option>`).join("")}</select>
+              ${x.quando === "dias" ? `<span class="dias-sem">${DIAS_SEM.map((d, i) => `<button type="button" class="dia-sem ${(x.dias || []).includes(i) ? "ativo" : ""}" data-dia="${i}">${d}</button>`).join("")}</span>` : ""}
+              ${x.quando === "ate" ? `<select data-ate aria-label="Até que dia da semana">${DIAS_SEM_LONGO.map((d, i) => `<option value="${i}" ${num(x.ate) === i ? "selected" : ""}>até ${d}</option>`).join("")}</select>` : ""}
+            </td>
+            <td class="links-marca">
+              ${m.cupom ? `<button type="button" class="pilula caramelo" data-copiar="${esc(m.cupom)}" title="Copiar o cupom">${esc(m.cupom)}</button>` : `<span class="apagada">sem cupom</span>`}
+              <span class="acoes-links">${vendas ? `<a class="botao mini" href="${esc(vendas)}" target="_blank" rel="noopener">Vendas</a>` : ""}${login ? `<a class="botao mini" href="${esc(login)}" target="_blank" rel="noopener">Comissões</a>` : ""}
+              <button type="button" class="icone-btn" data-editar-marca aria-label="Editar cupom e links" title="Editar cupom e links">${IC.editar}</button></span>
+            </td>
+            <td class="num"><input type="text" inputmode="decimal" class="qtd-plano comissao" data-comissao value="${com ? String(com).replace(".", ",") : ""}" placeholder="R$ 0" aria-label="Comissão do mês de ${esc(m.nome)}"></td>
+          </tr>`;
+        }).join("") || `<tr><td colspan="15" class="vazio">${todas.length ? "Nenhuma marca com esse filtro." : "Cadastre as marcas na aba Marcas."}</td></tr>`}</tbody>
+      </table></div>`;
+    pintarLogos(el);
+    const mudar = (n) => { u.mes = somaMes(u.mes, n); desenhar(); };
+    $("#mes-ant2", el).addEventListener("click", () => mudar(-1));
+    $("#mes-prox2", el).addEventListener("click", () => mudar(1));
+    $("#mes-este", el).addEventListener("click", () => { u.mes = mesAtual(); desenhar(); });
+    $("#mes-busca", el).addEventListener("input", (e) => { u.busca = e.target.value; const pos = e.target.selectionStart; desenhar(); const i = $("#mes-busca"); if (i) { i.focus(); i.setSelectionRange(pos, pos); } });
+    $("#mes-filtro", el).addEventListener("click", (e) => { const b = e.target.closest("[data-f]"); if (b) { u.filtro = b.dataset.f; desenhar(); } });
+    $("#mes-csv", el).addEventListener("click", () => baixarCSV("entregas-do-mes", ["Marca", "Semana", "Stories/sem", "Reels/sem", "Feed/sem", "TikTok/sem", "Mês", "Stories/mês", "Reels/mês", "Feed/mês", "TikTok/mês", "Vídeos/mês", "Quando", "Cupom", "Link de vendas", "Link das comissões", "Comissão do mês"],
+      todas.map((m) => { const x = it(m); return [m.nome, x.on ? "sim" : "", num(x.stories), num(x.reels), num(x.feed), num(x.tiktok), x.mes_on ? "sim" : "", num(x.m_stories), num(x.m_reels), num(x.m_feed), num(x.m_tiktok), num(x.m_video), regraTexto(Object.assign({ dias: [] }, x)), m.cupom, m.link_vendas, m.link_login, comissaoDoMes(m.id, u.mes).toFixed(2).replace(".", ",")]; })));
+    const corpo = $("#mes-corpo", el);
+    const item = (tr) => itemPlano(pl, tr.dataset.m);
+    corpo.addEventListener("input", (e) => {
+      const q = e.target.closest(".qtd-plano:not([data-comissao])"); if (!q) return;
+      const tr = q.closest("tr"), x = item(tr), k = q.dataset.k;
+      x[k] = Math.max(0, Math.min(31, Math.round(num(q.value))));
+      const flag = k.startsWith("m_") ? "mes_on" : "on";
+      if (x[k] > 0 && !x[flag]) { x[flag] = true; const c = $(`[data-on="${flag}"]`, tr); if (c) c.checked = true; tr.classList.add("ligada"); }
+      ed.sujo = true;
+    });
+    corpo.addEventListener("change", async (e) => {
+      const tr = e.target.closest("tr[data-m]"); if (!tr) return;
+      const x = item(tr);
+      if (e.target.matches("[data-on]")) { x[e.target.dataset.on] = e.target.checked; ed.sujo = true; desenhar(); return; }
+      if (e.target.matches("[data-quando]")) { x.quando = e.target.value; if (!x.dias) x.dias = []; ed.sujo = true; desenhar(); return; }
+      if (e.target.matches("[data-ate]")) { x.ate = Number(e.target.value); ed.sujo = true; return; }
+      if (e.target.matches("[data-comissao]")) {
+        const valor = numeroBR(e.target.value), m = E.marcas.find((y) => y.id === tr.dataset.m);
+        const ja = E.vendas.find((v) => v.marca_id === m.id && String(v.mes || "").slice(0, 7) === u.mes);
+        const s = await gravar("vendas", ja ? { comissao: valor } : { marca_id: m.id, mes: u.mes + "-01", comissao: valor, obs: "lançado em Entregas do mês" }, ja && ja.id);
+        if (s) { if (ja) Object.assign(ja, s); else E.vendas.push(s); recado(`Comissão de ${m.nome} salva`); desenhar(); }
+        return;
+      }
+      if (e.target.matches(".qtd-plano")) desenhar();
+    });
+    corpo.addEventListener("click", (e) => {
+      const tr = e.target.closest("tr[data-m]"); if (!tr) return;
+      const m = E.marcas.find((y) => y.id === tr.dataset.m);
+      const d = e.target.closest("[data-dia]");
+      if (d) { const x = item(tr), i = Number(d.dataset.dia); x.dias = (x.dias || []).includes(i) ? x.dias.filter((y) => y !== i) : (x.dias || []).concat(i); d.classList.toggle("ativo"); ed.sujo = true; return; }
+      if (e.target.closest("[data-copiar]")) { copiar(e.target.closest("[data-copiar]").dataset.copiar, "Cupom copiado"); return; }
+      if (e.target.closest("[data-editar-marca]")) { formMarca(m); return; }
+      if (e.target.closest("[data-ficha]")) fichaMarca(m);
+    });
+    const salvar = async () => {
+      const limpo = { marcas: {} };
+      Object.entries(pl.marcas).forEach(([id, x]) => { if (x.on || x.mes_on || totalItem(x) || TIPOS_PLANO.some(([k]) => num(x["m_" + k]))) limpo.marcas[id] = x; });
+      try {
+        const { data, error } = await sb.from("ajustes").upsert({ chave: "plano_padrao", valor: limpo, atualizado_em: new Date().toISOString() }).select();
+        if (error) throw error;
+        E.ajustes = E.ajustes.filter((a) => a.chave !== "plano_padrao").concat(data || []);
+        E.planoEdit = {};
+        ed.sujo = false; return true;
+      } catch (err) { recado(explicarErro(err, "ajustes").texto, true); return false; }
+    };
+    $("#mes-salvar", el).addEventListener("click", async () => { if (await salvar()) { recado("Salvo"); desenhar(); } });
+    $("#mes-distribuir", el).addEventListener("click", async (e) => {
+      const b = e.currentTarget; b.disabled = true; b.textContent = "Distribuindo...";
+      if (!(await salvar())) { b.disabled = false; b.textContent = "Distribuir no mês"; return; }
+      const n = await distribuirPeriodo(diasDoMes(u.mes), pl, { semanal: true, mensal: true });
+      if (n != null) { desenhar(); } else { b.disabled = false; b.textContent = "Distribuir no mês"; }
+    });
+  }
+
+  /* espalha as entregas pelos dias (uma semana ou um mês) */
+  async function distribuirPeriodo(dias, pl, op) {
+    const h = hoje();
+    const livres = dias.filter((d) => d >= h);
+    if (!livres.length) { recado("Esse período já passou. Escolha o mês ou a semana de agora.", true); return null; }
+    const temSem = (x) => op.semanal && x.on && TIPOS_PLANO.some(([k]) => num(x[k]) > 0);
+    const temMes = (x) => op.mensal && x.mes_on && TIPOS_PLANO.some(([k]) => num(x["m_" + k]) > 0);
+    const ligadas = Object.entries(pl.marcas).filter(([id, x]) => (temSem(x) || temMes(x)) && E.marcas.some((m) => m.id === id));
+    if (!ligadas.length) { recado("Marque pelo menos uma marca e diga quanto entregar.", true); return null; }
+    const velhas = E.entregas.filter((e) => e.origem === "plano" && livres.includes(String(e.data).slice(0, 10)) && e.situacao === "planejado");
+    if (velhas.length) {
+      const { error } = await sb.from("entregas").delete().in("id", velhas.map((e) => e.id));
+      if (error) { recado(explicarErro(error, "entregas").texto, true); return null; }
+      E.entregas = E.entregas.filter((e) => !velhas.includes(e));
+    }
+    const pos = Object.fromEntries(livres.map((d, i) => [d, i]));
+    const carga = Object.fromEntries(livres.map((d) => [d, { total: 0, reels: 0, stories: 0, feed: 0, tiktok: 0, video: 0 }]));
+    E.entregas.forEach((e) => { const c = carga[String(e.data).slice(0, 10)]; if (c) { c.total++; if (c[e.formato] != null) c[e.formato]++; } });
+    const diaSem = (d) => (paraData(d).getDay() + 6) % 7;
+    const permite = (x, d) => x.quando === "dias" ? (x.dias || []).includes(diaSem(d)) : x.quando === "ate" ? diaSem(d) <= num(x.ate) : true;
+    const cheia = (x) => x.quando === "dias" ? ((x.dias || []).length || 7) : x.quando === "ate" ? num(x.ate) + 1 : 7;
+    const escolher = (cands, n, k) => {
+      const out = [];
+      for (let i = 0; i < n; i++) {
+        let lista = n <= cands.length ? cands.filter((d) => !out.includes(d)) : cands;
+        let melhor = null, nota = Infinity;
+        lista.forEach((d) => {
+          const dist = out.length ? Math.min(...out.map((o) => Math.abs(pos[d] - pos[o]))) : 0;
+          const v = carga[d][k] * 10 + carga[d].total - dist * 3 + out.filter((o) => o === d).length * 50;
+          if (v < nota) { nota = v; melhor = d; }
+        });
+        out.push(melhor); carga[melhor][k]++; carga[melhor].total++;
+      }
+      return out;
+    };
+    const ordem = { dias: 0, ate: 1, livre: 2 };
+    ligadas.sort((a, b) => (ordem[a[1].quando] || 2) - (ordem[b[1].quando] || 2));
+    const novos = [], avisosPlano = [];
+    const criar = (m, k, escolhidos, x, doMes) => {
+      const porDia = {};
+      escolhidos.forEach((d) => { porDia[d] = (porDia[d] || 0) + 1; });
+      Object.entries(porDia).forEach(([d, c]) => {
+        const nome = { reels: c > 1 ? "Reels" : "Reel", stories: c > 1 ? "stories" : "Story", feed: c > 1 ? "posts no feed" : "Post no feed", tiktok: c > 1 ? "TikToks" : "TikTok" }[k];
+        novos.push({ data: d, formato: k, hora: HORA_PADRAO[k], marca_id: m.id, situacao: "planejado", origem: "plano",
+          titulo: k === "video" ? `Enviar ${c > 1 ? c + " vídeos" : "vídeo"} pra ${m.nome}` : `${c > 1 ? c + " " : ""}${nome} · ${m.nome}`,
+          obs: regraTexto(Object.assign({ dias: [] }, x)) + (doMes ? " · combinado do mês" : " · toda semana") });
+      });
+    };
+    for (const [id, x] of ligadas) {
+      const m = E.marcas.find((y) => y.id === id);
+      let perm = livres.filter((d) => permite(x, d));
+      if (!perm.length) { perm = [livres[0]]; avisosPlano.push(m.nome); }
+      if (temSem(x)) {
+        const semanas = {};
+        perm.forEach((d) => { const s = segundaDe(d); (semanas[s] = semanas[s] || []).push(d); });
+        Object.values(semanas).forEach((chunk) => {
+          for (const [k] of TIPOS_PLANO) {
+            const n = num(x[k]); if (!n) continue;
+            const prop = n * chunk.length / cheia(x);
+            const nEff = k === "stories" ? Math.round(prop) : Math.min(n, Math.ceil(prop));
+            if (nEff > 0) criar(m, k, escolher(chunk, nEff, k), x, false);
+          }
+        });
+      }
+      if (temMes(x)) {
+        for (const [k] of TIPOS_PLANO) { const n = num(x["m_" + k]); if (n) criar(m, k, escolher(perm, n, k), x, true); }
+      }
+    }
+    if (!novos.length) { recado("Nada pra distribuir nesse período.", true); return null; }
+    try {
+      const salvos = [];
+      for (let i = 0; i < novos.length; i += 500) {
+        const { data, error } = await sb.from("entregas").insert(novos.slice(i, i + 500)).select();
+        if (error) throw error;
+        salvos.push(...(data || []));
+      }
+      E.entregas.push(...salvos);
+      recado(`${plural(salvos.length, "entrega distribuída", "entregas distribuídas")}. Já estão na semana e no calendário.${avisosPlano.length ? ` Atenção: ${avisosPlano.join(", ")} não tinha dia livre na regra, coloquei no primeiro dia.` : ""}`);
+      return salvos.length;
+    } catch (e) { recado(explicarErro(e, "entregas").texto, true); return null; }
+  }
+
+  /* =====================================================================
+     VALORES: o que entra e o que sai no mês
+     ===================================================================== */
+  const CAT_ENTRADA = ["Cachê", "Comissão", "Bônus ou prêmio", "Permuta", "UGC", "Evento", "Outro"];
+  const CAT_GASTO = ["Assinatura (CapCut)", "Assinatura (Instagram)", "Assinatura (Claude)", "Aplicativo", "Equipamento", "Internet", "Transporte", "Roupa e produção", "Outro"];
+  const lancNoMes = (l, mes) => {
+    const ini = String(l.data || "").slice(0, 7);
+    if (!l.recorrente) return ini === mes;
+    return ini <= mes && (!l.ate || String(l.ate).slice(0, 7) >= mes);
+  };
+  function telaValores(el) {
+    const u = E.valUI = E.valUI || { mes: mesAtual() };
+    const mes = u.mes;
+    const entradas = E.lancamentos.filter((l) => l.tipo === "entrada" && lancNoMes(l, mes));
+    const gastos = E.lancamentos.filter((l) => l.tipo === "gasto" && lancNoMes(l, mes));
+    const campPagas = real(E.campanhas).filter((p) => p.pagamento === "pago" && !p.permuta && dataValida(p.data_pagamento) && p.data_pagamento.slice(0, 7) === mes);
+    const vendasMes = E.vendas.filter((v) => String(v.mes || "").slice(0, 7) === mes && num(v.comissao));
+    const auto = [
+      ...campPagas.map((p) => ({ auto: "campanha", ref: p, data: p.data_pagamento, descricao: `${p.campanha}`, marca: p.cliente, categoria: "Cachê (campanha)", valor: num(p.valor), situacao: "recebido" })),
+      ...vendasMes.map((v) => ({ auto: "comissao", ref: v, data: v.mes, descricao: "Comissão do mês", marca: nomeMarca(v.marca_id), categoria: "Comissão", valor: num(v.comissao), situacao: "recebido" }))
+    ];
+    const recebido = entradas.filter((l) => l.situacao === "recebido").reduce((t, l) => t + num(l.valor), 0) + auto.reduce((t, a) => t + a.valor, 0);
+    const aReceber = entradas.filter((l) => l.situacao === "a receber").reduce((t, l) => t + num(l.valor), 0) + real(E.campanhas).filter(pendente).reduce((t, p) => t + num(p.valor), 0);
+    const totGastos = gastos.reduce((t, l) => t + num(l.valor), 0);
+    const fixos = gastos.filter((l) => l.recorrente).reduce((t, l) => t + num(l.valor), 0);
+    const metaAj = E.ajustes.find((a) => a.chave === "meta_mes"), meta = metaAj ? num(metaAj.valor) : 0;
+    const linha = (l) => `<li data-lanc="${esc(l.id)}">
+      <span class="titulo"><b>${esc(l.descricao || l.categoria || "Sem descrição")}</b>${l.marca_id ? ` <span class="apagada">· ${esc(nomeMarca(l.marca_id))}</span>` : ""}<br>
+        <small class="apagada">${l.recorrente ? "todo mês" : dataBR(l.data)}${l.categoria ? " · " + esc(l.categoria) : ""}</small></span>
+      <span class="pilula ${["recebido", "pago"].includes(l.situacao) ? "verde" : "amarelo"}">${esc(l.situacao)}</span>
+      <b class="valor-lista">${reais(l.valor)}</b></li>`;
+    el.innerHTML = `
+      <div class="cal-barra">
+        <button type="button" class="icone-btn" id="val-ant" aria-label="Mês anterior">${IC.esq}</button>
+        <span class="mes">${esc(nomeDoMes(mes))}</span>
+        <button type="button" class="icone-btn" id="val-prox" aria-label="Próximo mês">${IC.dir}</button>
+        <button type="button" class="botao mini" id="val-este">Este mês</button>
+        <span style="flex:1"></span>
+        <button type="button" class="botao" id="val-csv">${IC.baixar} CSV</button>
+        <button type="button" class="botao" id="val-gasto">${IC.mais} Gasto</button>
+        <button type="button" class="botao principal" id="val-entrada">${IC.mais} Entrada</button>
+      </div>
+      <div class="faixa-numeros">
+        <div><span>Recebido no mês</span><strong>${reais(recebido)}</strong></div>
+        <div><span>A receber</span><strong>${reais(aReceber)}</strong></div>
+        <div><span>Gastos do mês</span><strong>${reais(totGastos)}</strong><small>fixos: ${reais(fixos)}</small></div>
+        <div><span>Sobrou</span><strong class="${recebido - totGastos < 0 ? "texto-vermelho" : ""}">${reais(recebido - totGastos)}</strong></div>
+        <div><span>Meta do mês</span><strong>${meta ? reais(meta) : "sem meta"}</strong><small>${meta ? (recebido - totGastos >= meta ? "meta batida!" : `faltam ${reais(meta - (recebido - totGastos))}`) : ""} <button type="button" class="link-texto" id="val-meta">mudar</button></small></div>
+      </div>
+      <div class="duas-colunas iguais">
+        <section class="cartao">
+          <div class="cartao-topo"><h2>Entradas</h2><button type="button" class="botao mini" id="val-entrada2">${IC.mais} Entrada</button></div>
+          ${entradas.length || auto.length ? `<ul class="limpa lista-ent" id="val-entradas">${entradas.sort((a, b) => compara(b.data, a.data)).map(linha).join("")}
+            ${auto.map((a) => `<li class="auto"><span class="titulo"><b>${esc(a.descricao)}</b>${a.marca ? ` <span class="apagada">· ${esc(a.marca)}</span>` : ""}<br><small class="apagada">${a.auto === "campanha" ? "vem da campanha paga" : "vem da comissão lançada em Entregas do mês"}</small></span><span class="pilula verde">recebido</span><b class="valor-lista">${reais(a.valor)}</b></li>`).join("")}</ul>`
+            : `<p class="vazio">Nada neste mês ainda. Campanhas pagas e comissões entram aqui sozinhas.</p>`}
+        </section>
+        <section class="cartao">
+          <div class="cartao-topo"><h2>Gastos</h2><button type="button" class="botao mini" id="val-gasto2">${IC.mais} Gasto</button></div>
+          ${gastos.length ? `<ul class="limpa lista-ent" id="val-gastos">${gastos.sort((a, b) => Number(b.recorrente) - Number(a.recorrente) || compara(b.data, a.data)).map(linha).join("")}</ul>`
+            : `<p class="vazio">Nenhum gasto neste mês. Coloque as assinaturas (CapCut, Instagram...) marcando "todo mês" que elas aparecem sozinhas nos próximos meses.</p>`}
+        </section>
+      </div>`;
+    const mudar = (n) => { u.mes = somaMes(u.mes, n); desenhar(); };
+    $("#val-ant", el).addEventListener("click", () => mudar(-1));
+    $("#val-prox", el).addEventListener("click", () => mudar(1));
+    $("#val-este", el).addEventListener("click", () => { u.mes = mesAtual(); desenhar(); });
+    ["#val-entrada", "#val-entrada2"].forEach((s) => $(s, el).addEventListener("click", () => formLancamento(null, "entrada")));
+    ["#val-gasto", "#val-gasto2"].forEach((s) => $(s, el).addEventListener("click", () => formLancamento(null, "gasto")));
+    $("#val-meta", el).addEventListener("click", async () => {
+      const v = prompt("Quanto você quer tirar por mês (R$)?", meta ? String(meta).replace(".", ",") : "");
+      if (v == null) return;
+      const n = numeroBR(v);
+      const { data, error } = await sb.from("ajustes").upsert({ chave: "meta_mes", valor: n, atualizado_em: new Date().toISOString() }).select();
+      if (error) { recado(explicarErro(error, "ajustes").texto, true); return; }
+      E.ajustes = E.ajustes.filter((a) => a.chave !== "meta_mes").concat(data || []); recado("Meta salva"); desenhar();
+    });
+    $("#val-csv", el).addEventListener("click", () => baixarCSV("valores-" + mes, ["Data", "Tipo", "Descrição", "Marca", "Categoria", "Valor", "Situação", "Todo mês"],
+      [...entradas, ...gastos].map((l) => [dataBR(l.data), l.tipo, l.descricao, nomeMarca(l.marca_id), l.categoria, num(l.valor).toFixed(2).replace(".", ","), l.situacao, l.recorrente ? "sim" : ""])
+        .concat(auto.map((a) => [dataBR(a.data), "entrada", a.descricao, a.marca, a.categoria, a.valor.toFixed(2).replace(".", ","), "recebido", ""]))));
+    el.addEventListener("click", (e) => { const li = e.target.closest("[data-lanc]"); if (li) { const l = E.lancamentos.find((x) => x.id === li.dataset.lanc); if (l) formLancamento(l); } });
+  }
+  function formLancamento(l, tipo) {
+    const t = l ? l.tipo : tipo;
+    abrirFormulario({
+      titulo: l ? (t === "gasto" ? "Editar gasto" : "Editar entrada") : (t === "gasto" ? "Novo gasto" : "Nova entrada"),
+      valores: l || { data: hoje(), tipo: t, situacao: t === "gasto" ? "pago" : "recebido", valor: 0, recorrente: false, marca_id: "" },
+      campos: [
+        { nome: "descricao", rotulo: t === "gasto" ? "O que é" : "De onde veio", obrigatorio: true, inteiro: true, placeholder: t === "gasto" ? "Assinatura do CapCut" : "Cachê da campanha de Natal" },
+        { nome: "valor", rotulo: "Valor (R$)", tipo: "number", passo: "0.01" },
+        { nome: "data", rotulo: "Data", tipo: "date", obrigatorio: true },
+        { nome: "categoria", rotulo: "Categoria", sugestoes: t === "gasto" ? CAT_GASTO : CAT_ENTRADA },
+        { nome: "situacao", rotulo: "Situação", tipo: "select", opcoes: t === "gasto" ? [["pago", "Pago"], ["a pagar", "A pagar"]] : [["recebido", "Recebido"], ["a receber", "A receber"]] },
+        ...(t === "entrada" ? [{ nome: "marca_id", rotulo: "Marca", tipo: "select", nulo: true, opcoes: [["", "Sem marca"]].concat(real(E.marcas).sort((a, b) => compara(a.nome, b.nome)).map((m) => [m.id, m.nome])) }] : []),
+        { nome: "recorrente", rotulo: "Se repete todo mês (assinatura, mensalidade)", tipo: "checkbox", inteiro: true },
+        { nome: "ate", rotulo: "Até quando (se tiver fim)", tipo: "date" },
+        { nome: "obs", rotulo: "Observação", tipo: "textarea" }
+      ],
+      aoSalvar: async (obj) => {
+        obj.tipo = t;
+        const s = await gravar("lancamentos", obj, l && l.id);
+        if (!s) return false;
+        if (l) Object.assign(l, s); else E.lancamentos.push(s);
+        desenhar(); return true;
+      },
+      aoApagar: l ? async () => { const ok = await apagar("lancamentos", l.id); if (ok) { E.lancamentos = E.lancamentos.filter((x) => x !== l); desenhar(); } return ok; } : null
     });
   }
 
@@ -2988,6 +3323,8 @@ CTA: texto`;
     textos: ["Textos do site", telaTextos],
     marcas: ["Marcas", telaMarcas],
     campanhas: ["Campanhas", telaCampanhas],
+    mes: ["Entregas do mês", telaMes],
+    valores: ["Valores", telaValores],
     entregas: ["Entregas da semana", telaEntregas],
     calendario: ["Calendário", telaCalendario],
     referencias: ["Referências", telaReferencias],

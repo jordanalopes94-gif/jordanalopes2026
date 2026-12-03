@@ -526,3 +526,15 @@ label.botao{cursor:pointer}
 .arvore .no.sub.cat .nome-no{padding-left:0;font-weight:700}
 .arvore .no.sub.cat{padding-left:18px}
 .arvore .no.sub2 .nome-no{padding-left:56px;font-weight:600;font-size:12.5px}
+
+/* entregas do mês e valores */
+.tabela-mes th.grupo{text-align:center;border-left:1px solid var(--linha);color:var(--caramelo)}
+.tabela-mes thead tr:first-child th{border-bottom:0}
+.tabela-mes .qtd-plano{width:52px !important}
+.tabela-mes .qtd-plano.comissao{width:90px !important;text-align:right}
+.tabela-mes .nome-marca{font-weight:800;color:var(--tinta);text-decoration:none;text-align:left}
+.tabela-mes .nome-marca:hover{color:var(--caramelo)}
+.links-marca{min-width:170px}
+.links-marca .pilula{border:0;cursor:pointer}
+.acoes-links{display:flex;gap:4px;align-items:center;margin-top:4px}
+.lista-ent li.auto{cursor:default;opacity:.9}

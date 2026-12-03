@@ -724,4 +724,36 @@ $$;
 revoke all on function public.marcas_do_site() from public;
 grant execute on function public.marcas_do_site() to anon, authenticated;
 
+-- ---------------------------------------------------------------------
+-- BLOCO 23. Valores: o que entra e o que sai
+-- tipo: entrada (cachê, comissão, bônus, permuta...) ou gasto
+-- (assinatura do CapCut, do Instagram, equipamento...).
+-- recorrente = se repete todo mês (ex: assinatura), a partir da data.
+-- situacao: recebido, a receber (entradas) ou pago, a pagar (gastos).
+-- ---------------------------------------------------------------------
+create table if not exists public.lancamentos (
+  id          uuid primary key default gen_random_uuid(),
+  data        date not null default current_date,
+  tipo        text not null default 'entrada' check (tipo in ('entrada', 'gasto')),
+  categoria   text not null default '',
+  descricao   text not null default '',
+  marca_id    uuid,
+  valor       numeric(12, 2) not null default 0 check (valor >= 0),
+  situacao    text not null default 'recebido' check (situacao in ('recebido', 'a receber', 'pago', 'a pagar')),
+  recorrente  boolean not null default false,
+  ate         date,
+  obs         text not null default '',
+  criado_em   timestamptz not null default now()
+);
+alter table public.lancamentos enable row level security;
+revoke all on public.lancamentos from anon;
+grant all on public.lancamentos to authenticated;
+do $$
+begin
+  if not exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'lancamentos' and policyname = 'so eu') then
+    create policy "so eu" on public.lancamentos for all to authenticated using (public.sou_eu()) with check (public.sou_eu());
+  end if;
+end
+$$;
+
 -- Pronto. Se apareceu "Success. No rows returned", deu tudo certo.
