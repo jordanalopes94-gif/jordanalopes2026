@@ -505,3 +505,15 @@ label.botao{cursor:pointer}
 .dia-sem{border:1px solid var(--linha);background:var(--papel);border-radius:999px;padding:2px 7px;font-size:11px;font-weight:700;cursor:pointer;color:var(--tinta-suave)}
 .dia-sem.ativo{background:var(--caramelo-suave);border-color:var(--caramelo-claro);color:var(--caramelo)}
 .tabela-plano .quando select[data-ate]{margin-top:5px;display:block}
+
+/* materiais da entrega e roteiros */
+.etiq-mat{display:flex;gap:3px;flex-wrap:wrap;margin-top:2px}
+.etiq-mat i{font-style:normal;font-size:10px;font-weight:700;color:var(--verde);background:var(--verde-f);border-radius:999px;padding:0 6px}
+.ficha-secao select{width:auto;padding:5px 8px;font-size:12.5px}
+.grade-roteiros{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.roteiro-card{cursor:pointer;margin:0;display:flex;flex-direction:column;gap:6px}
+.roteiro-card:hover{box-shadow:var(--sombra)}
+.roteiro-card .cartao-topo{margin-bottom:0}
+.roteiro-card .cartao-topo h2{font-size:13.5px}
+.previa-rot{font-size:13px;color:var(--tinta-suave);white-space:pre-line;flex:1}
+.roteiro-card .meta{display:flex;gap:6px}

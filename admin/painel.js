@@ -144,9 +144,10 @@
       "expressoes", "observacoes", "o_que_prende", "por_que_viralizou", "por_que_funciona", "diferencial",
       "views", "curtidas", "comentarios", "compartilhamentos", "salvamentos", "minha_versao"],
     ganchos: ["tipo", "texto", "nicho", "origem"],
-    entregas: ["titulo", "formato", "data", "hora", "marca_id", "campanha_id", "situacao", "obs", "origem"],
+    entregas: ["titulo", "formato", "data", "hora", "marca_id", "campanha_id", "situacao", "obs", "origem", "referencia_id", "referencia_link", "roteiro_id", "roteiro", "narracao", "video_link"],
+    roteiros: ["titulo", "marca_id", "campanha_id", "formato", "gancho", "desenvolvimento", "cta", "texto", "narracao", "legenda", "obs", "situacao", "origem"],
     vendas: ["marca_id", "mes", "qtd_vendas", "valor_vendido", "comissao", "obs"],
-    anexos: ["marca_id", "campanha_id", "tipo", "nome", "caminho", "link", "tamanho"],
+    anexos: ["marca_id", "campanha_id", "entrega_id", "tipo", "nome", "caminho", "link", "tamanho"],
     ajustes: ["chave", "valor"]
   };
   const tabelaOk = {};
@@ -209,7 +210,7 @@
   /* ---------- ESTADO ---------- */
   const E = {
     videos: [], marcas: [], calendario: [], campanhas: [], visitas: [], marcados: new Set(), conteudo: [], textosEdit: {},
-    pastas: [], referencias: [], ganchos: [], entregas: [], vendas: [], anexos: [], ajustes: [],
+    pastas: [], referencias: [], ganchos: [], entregas: [], vendas: [], anexos: [], ajustes: [], roteiros: [],
     marcasUI: { busca: "", situacao: "todas", mes: "", data: "", status: "", estado: "todas", valorMin: "", ordem: "recentes" },
     refUI: { busca: "", nicho: "", formato: "", assunto: "", abertos: new Set(), sub: "videos" },
     ganUI: { busca: "", tipo: "todos", nicho: "" },
@@ -222,11 +223,12 @@
 
   async function carregarTudo() {
     const desde = somaDias(hoje(), -13);
-    const [v, m, c, p, mk, vi, ct, pa, rf, ga, en, ve, an, aj] = await Promise.all([
+    const [v, m, c, p, mk, vi, ct, pa, rf, ga, en, ve, an, aj, ro] = await Promise.all([
       ler("videos"), ler("marcas"), ler("calendario"), ler("campanhas"), ler("marcados"),
       ler("visitas", (q) => q.gte("data", desde)), ler("conteudo"),
-      ler("pastas"), ler("referencias"), ler("ganchos"), ler("entregas"), ler("vendas"), ler("anexos"), ler("ajustes")
+      ler("pastas"), ler("referencias"), ler("ganchos"), ler("entregas"), ler("vendas"), ler("anexos"), ler("ajustes"), ler("roteiros")
     ]);
+    E.roteiros = ro;
     E.conteudo = ct;
     E.pastas = pa; E.referencias = rf; E.ganchos = ga; E.entregas = en; E.vendas = ve; E.anexos = an; E.ajustes = aj;
     E.videos = v; E.marcas = m; E.calendario = c; E.campanhas = p; E.visitas = vi;
@@ -1073,7 +1075,7 @@
   function abrirItem(it) {
     if (!it) return;
     if (it.origem === "camp") { const m = marcaDaCampanha(it.ref); if (m) fichaMarca(m); else formCampanha(it.ref); }
-    else if (it.origem === "ent") formEntrega(it.ref);
+    else if (it.origem === "ent") fichaEntrega(it.ref);
     else if (it.origem === "stories") { if (janela.open) janela.close(); E.entUI.inicio = segundaDe(it.data); E.entUI.sub = "semana"; location.hash = "entregas"; }
     else formCal(it.ref);
   }
@@ -1635,7 +1637,7 @@
     return `<li class="${entregaAtrasada(e) ? "atrasada" : ""}" data-ent="${esc(e.id)}">
       <span class="pilula ${e.formato === "stories" ? "rosa" : e.formato === "tiktok" ? "azul" : e.formato === "feed" ? "verde" : e.formato === "video" ? "cinza" : "caramelo"}">${esc(formatoEnt(e.formato))}</span>
       <span class="titulo"><b>${esc(e.titulo || "Sem título")}</b>${marca ? ` <span class="apagada">· ${esc(marca)}</span>` : ""}<br>
-        <small class="apagada">${comData ? dataBR(e.data) + " " : ""}${e.hora ? String(e.hora).slice(0, 5) : ""}</small></span>
+        <small class="apagada">${comData ? dataBR(e.data) + " " : ""}${e.hora ? String(e.hora).slice(0, 5) : ""}</small>${etiquetasMateriais(e)}</span>
       ${selectSituacao(e)}</li>`;
   }
   async function mudarSituacao(sel) {
@@ -1655,7 +1657,7 @@
     raiz.addEventListener("click", (ev) => {
       if (ev.target.closest("select,input,label")) return;
       const li = ev.target.closest("[data-ent]"); if (!li) return;
-      const e = E.entregas.find((x) => x.id === li.dataset.ent); if (e) formEntrega(e);
+      const e = E.entregas.find((x) => x.id === li.dataset.ent); if (e) fichaEntrega(e);
     });
   }
 
@@ -1779,7 +1781,7 @@
             return `<div class="cartao-ent ${entregaAtrasada(e) ? "atrasada" : ""} ${e.situacao === "postado" ? "feito" : ""} f-${esc(e.formato)}" data-ent="${esc(e.id)}">
               <div class="linha1"><span class="hora">${e.hora ? String(e.hora).slice(0, 5) : "sem hora"}</span><span class="fmt">${esc(formatoEnt(e.formato))}</span></div>
               <b>${esc(e.titulo || "Sem título")}</b>${marca ? `<small>${esc(marca)}</small>` : ""}
-              ${selectSituacao(e)}</div>`;
+              ${etiquetasMateriais(e)}${selectSituacao(e)}</div>`;
           }).join("") || `<p class="sem-vazio">Livre</p>`}
         </div>`;
       }).join("")}</div>`;
@@ -1985,6 +1987,211 @@
     } catch (e) { recado(explicarErro(e, "entregas").texto, true); return null; }
   }
 
+  /* =====================================================================
+     FICHA DA ENTREGA: vídeo de referência, roteiro, narração e vídeo pronto
+     ===================================================================== */
+  const temMateriais = (e) => [
+    (e.referencia_id || e.referencia_link) && "referência",
+    String(e.roteiro || "").trim() && "roteiro",
+    (String(e.narracao || "").trim() || E.anexos.some((a) => a.entrega_id === e.id && a.tipo === "narracao")) && "narração",
+    (e.video_link || E.anexos.some((a) => a.entrega_id === e.id && a.tipo === "video")) && "vídeo pronto"
+  ].filter(Boolean);
+  const etiquetasMateriais = (e) => { const t = temMateriais(e); return t.length ? `<span class="etiq-mat">${t.map((x) => `<i>${x}</i>`).join("")}</span>` : ""; };
+
+  function fichaEntrega(e) {
+    const marca = e.marca_id ? E.marcas.find((m) => m.id === e.marca_id) : null;
+    const camp = e.campanha_id ? E.campanhas.find((p) => p.id === e.campanha_id) : null;
+    const anexos = E.anexos.filter((a) => a.entrega_id === e.id).sort((a, b) => compara(b.criado_em, a.criado_em));
+    const refs = E.referencias.slice().sort((a, b) => compara(b.criado_em, a.criado_em));
+    const rots = E.roteiros.slice().sort((a, b) => Number(b.marca_id === e.marca_id) - Number(a.marca_id === e.marca_id) || compara(b.criado_em, a.criado_em));
+    const listaAnexos = (tipo) => anexos.filter((a) => tipo ? a.tipo === tipo : !["narracao", "video"].includes(a.tipo));
+    const linhaAnexo = (a) => `<li><span class="titulo"><b>${esc(a.nome || "arquivo")}</b>${a.tamanho ? ` <small class="apagada">· ${tamanhoTexto(a.tamanho)}</small>` : ""}</span>
+      <button type="button" class="botao mini" data-abrir-anexo="${esc(a.id)}">Abrir</button>
+      <button type="button" class="icone-btn" data-apagar-anexo="${esc(a.id)}" aria-label="Apagar" title="Apagar">${IC.apagar}</button></li>`;
+    const area = (campo, rot, linhas) => `<div class="campo bloco-texto"><div class="rot-linha"><label for="fe-${campo}">${rot}</label><span class="dur-campo" data-dur="${campo}"></span><button type="button" class="link-texto" data-copiar-campo="${campo}">copiar</button></div>
+      <textarea id="fe-${campo}" data-campo="${campo}" rows="${linhas}">${esc(e[campo])}</textarea></div>`;
+    abrirJanela(`${esc(e.titulo || "Entrega")}`, `
+      <div class="ficha-botoes">
+        <button type="button" class="botao" data-acao="editar">${IC.editar} Editar dados</button>
+        ${selectSituacao(e)}
+        <span class="apagada">${dataBR(e.data)}${e.hora ? " · " + String(e.hora).slice(0, 5) : ""} · ${esc(formatoEnt(e.formato))}${marca ? " · " + esc(marca.nome) : ""}${camp ? " · " + esc(camp.campanha) : ""}</span>
+      </div>
+      ${e.obs ? `<p class="porque">${esc(e.obs)}</p>` : ""}
+
+      <div class="ficha-secao"><h3>Vídeo de referência</h3></div>
+      <div class="grade-form">
+        <div class="campo"><label for="fe-ref">Das minhas referências</label><select id="fe-ref" data-campo="referencia_id"><option value="">Nenhuma</option>${refs.map((r) => `<option value="${esc(r.id)}" ${e.referencia_id === r.id ? "selected" : ""}>${esc(r.titulo || r.link)}</option>`).join("")}</select></div>
+        <div class="campo"><label for="fe-reflink">Ou cole o link</label><input type="url" id="fe-reflink" data-campo="referencia_link" value="${esc(e.referencia_link)}" placeholder="https://www.instagram.com/reel/..."></div>
+      </div>
+      <div class="ficha-botoes"><button type="button" class="botao mini" data-acao="ver-ref">${IC.assistir} Ver a referência</button><span class="apagada" id="fe-ref-info"></span></div>
+      <div class="video-embutido" id="fe-video" hidden></div>
+
+      <div class="ficha-secao"><h3>Roteiro</h3><span>
+        <select id="fe-usar-rot" aria-label="Usar um roteiro salvo"><option value="">Usar um roteiro salvo...</option>${rots.map((r) => `<option value="${esc(r.id)}">${esc(r.titulo || "Roteiro")}${r.marca_id ? " · " + esc(nomeMarca(r.marca_id)) : ""}</option>`).join("")}</select>
+        <button type="button" class="botao mini" data-acao="guardar-rot">Guardar em Roteiros</button></span></div>
+      ${area("roteiro", "Roteiro", 7)}
+
+      <div class="ficha-secao"><h3>Narração</h3><label class="botao mini">${IC.mais} Pôr áudio<input type="file" accept="audio/*,video/*" data-subir="narracao" hidden></label></div>
+      ${area("narracao", "Texto da narração", 4)}
+      ${listaAnexos("narracao").length ? `<ul class="limpa lista-anexos">${listaAnexos("narracao").map(linhaAnexo).join("")}</ul>` : ""}
+
+      <div class="ficha-secao"><h3>Vídeo pronto</h3><label class="botao mini">${IC.mais} Pôr arquivo (até 50 MB)<input type="file" accept="video/*" data-subir="video" hidden></label></div>
+      <div class="campo"><label for="fe-video-link">Link do vídeo pronto (Drive, WeTransfer...)</label><input type="url" id="fe-video-link" data-campo="video_link" value="${esc(e.video_link)}" placeholder="https://drive.google.com/..."></div>
+      ${listaAnexos("video").length ? `<ul class="limpa lista-anexos">${listaAnexos("video").map(linhaAnexo).join("")}</ul>` : ""}
+
+      <div class="ficha-secao"><h3>Outros arquivos</h3><label class="botao mini">${IC.mais} Pôr arquivo<input type="file" multiple data-subir="outro" hidden></label></div>
+      ${listaAnexos(null).length ? `<ul class="limpa lista-anexos">${listaAnexos(null).map(linhaAnexo).join("")}</ul>` : `<p class="ajuda-p">Briefing, fotos, prints de aprovação, o que precisar.</p>`}`,
+      `<button type="button" class="botao" data-fechar2>Fechar</button><button type="button" class="botao principal" data-acao="salvar">Salvar</button>`, "xl");
+
+    let sujo = false;
+    const sinal = { signal: sinalJanela() };
+    const campo = (k) => $(`[data-campo="${k}"]`, janela);
+    const lerTela = () => {
+      const o = {};
+      $$("[data-campo]", janela).forEach((x) => { o[x.dataset.campo] = x.value.trim(); });
+      o.referencia_id = o.referencia_id || null;
+      o.roteiro_id = e.roteiro_id || null;
+      if (o.referencia_link && !/^https?:\/\//i.test(o.referencia_link)) o.referencia_link = "https://" + o.referencia_link;
+      if (o.video_link && !/^https?:\/\//i.test(o.video_link)) o.video_link = "https://" + o.video_link;
+      return o;
+    };
+    const durs = () => $$("[data-dur]", janela).forEach((s) => { const t = campo(s.dataset.dur).value; const d = duracao(t); s.textContent = d ? `${palavras(t)} palavras · ${d}` : ""; });
+    const infoRef = () => {
+      const o = lerTela(), r = o.referencia_id && E.referencias.find((x) => x.id === o.referencia_id);
+      $("#fe-ref-info", janela).textContent = r ? [r.gancho && "Gancho: " + r.gancho, r.autor].filter(Boolean).join(" · ") : "";
+    };
+    durs(); infoRef();
+    const salvar = async (fechar) => {
+      const obj = lerTela();
+      const salvo = await gravar("entregas", obj, e.id);
+      if (!salvo) return false;
+      Object.assign(e, salvo); sujo = false; recado("Salvo"); desenhar();
+      if (fechar) janela.close();
+      return true;
+    };
+    $("[data-fechar2]", janela).addEventListener("click", () => janela.close());
+    janela.addEventListener("close", () => { if (sujo) salvar(false); }, { once: true, signal: sinalJanela() });
+    janela.addEventListener("input", (ev) => { if (ev.target.closest("[data-campo]")) { sujo = true; durs(); } }, sinal);
+    janela.addEventListener("change", async (ev) => {
+      const t = ev.target;
+      if (t.matches("[data-sit-ent]")) { const s = await gravar("entregas", { situacao: t.value }, e.id); if (s) { Object.assign(e, s); recado("Situação salva"); desenhar(); } return; }
+      if (t.id === "fe-ref") { sujo = true; infoRef(); $("#fe-video", janela).hidden = true; return; }
+      if (t.id === "fe-usar-rot" && t.value) {
+        const r = E.roteiros.find((x) => x.id === t.value); if (!r) return;
+        if (campo("roteiro").value.trim() && !confirm("Trocar o roteiro que já está aqui?")) { t.value = ""; return; }
+        campo("roteiro").value = r.texto || textoRoteiro(r);
+        if (r.narracao && !campo("narracao").value.trim()) campo("narracao").value = r.narracao;
+        e.roteiro_id = r.id; sujo = true; durs(); t.value = ""; return;
+      }
+      if (t.matches("input[type=file][data-subir]") && t.files.length) {
+        const tipo = t.dataset.subir; let ok = 0;
+        for (const arq of [...t.files]) {
+          recado(`Guardando "${arq.name}"...`);
+          const caminho = await guardarArquivo(arq, `${e.marca_id || "entregas"}/${e.id}`); if (!caminho) continue;
+          const s = await gravar("anexos", { marca_id: e.marca_id || null, campanha_id: e.campanha_id || null, entrega_id: e.id, tipo, nome: arq.name, caminho, tamanho: arq.size });
+          if (s) { E.anexos.push(s); ok++; }
+        }
+        if (ok) { if (sujo) await salvar(false); recado(ok === 1 ? "Arquivo guardado" : `${ok} arquivos guardados`); fichaEntrega(e); }
+      }
+    }, sinal);
+    janela.addEventListener("click", async (ev) => {
+      const cc = ev.target.closest("[data-copiar-campo]"); if (cc) { copiar(campo(cc.dataset.copiarCampo).value); return; }
+      const ab = ev.target.closest("[data-abrir-anexo]");
+      if (ab) { const a = E.anexos.find((x) => x.id === ab.dataset.abrirAnexo); if (a) { if (a.caminho) abrirArquivo(a.caminho); else if (linkSeguro(a.link)) window.open(linkSeguro(a.link), "_blank", "noopener"); } return; }
+      const ap = ev.target.closest("[data-apagar-anexo]");
+      if (ap) {
+        const a = E.anexos.find((x) => x.id === ap.dataset.apagarAnexo); if (!a || !confirm(`Apagar "${a.nome}"? Isso não dá pra desfazer.`)) return;
+        if (a.caminho) { const { error } = await sb.storage.from("anexos").remove([a.caminho]); if (error) { recado("Não consegui apagar o arquivo.", true); return; } }
+        if (await apagar("anexos", a.id)) { E.anexos = E.anexos.filter((x) => x !== a); if (sujo) await salvar(false); fichaEntrega(e); }
+        return;
+      }
+      const b = ev.target.closest("[data-acao]"); if (!b) return;
+      const acao = b.dataset.acao;
+      if (acao === "salvar") salvar(true);
+      else if (acao === "editar") { if (sujo) await salvar(false); formEntrega(e); }
+      else if (acao === "ver-ref") {
+        const o = lerTela(), r = o.referencia_id && E.referencias.find((x) => x.id === o.referencia_id);
+        const link = r ? r.link : o.referencia_link;
+        if (!link) { recado("Escolha uma referência ou cole o link.", true); return; }
+        const emb = embedDe(link), box = $("#fe-video", janela);
+        if (!emb) { window.open(linkSeguro(link), "_blank", "noopener"); return; }
+        box.innerHTML = `<iframe src="${esc(emb)}" title="Vídeo de referência" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>`; box.hidden = false;
+      } else if (acao === "guardar-rot") {
+        const texto = campo("roteiro").value.trim(); if (!texto) { recado("Escreva ou cole o roteiro primeiro.", true); return; }
+        const s = await gravar("roteiros", { titulo: e.titulo, marca_id: e.marca_id || null, campanha_id: e.campanha_id || null, formato: formatoEnt(e.formato), texto, narracao: campo("narracao").value.trim(), situacao: "aprovado", origem: "entrega" });
+        if (s) { E.roteiros.push(s); e.roteiro_id = s.id; sujo = true; recado("Guardado em Referências › Roteiros"); }
+      }
+    }, sinal);
+  }
+
+  /* =====================================================================
+     ROTEIROS (dentro de Referências)
+     ===================================================================== */
+  const SIT_ROT = [["rascunho", "Rascunho", "cinza"], ["enviado", "Enviado pra marca", "azul"], ["ajustes", "Pediram ajustes", "amarelo"], ["aprovado", "Aprovado", "verde"], ["gravado", "Gravado", "rosa"], ["postado", "Postado", "caramelo"]];
+  const sitRot = (s) => SIT_ROT.find((x) => x[0] === s) || SIT_ROT[0];
+  const textoDoRoteiro = (r) => String(r.texto || "").trim() || textoRoteiro(r);
+  function telaRoteiros(el) {
+    const u = E.rotUI = E.rotUI || { busca: "", marca: "" };
+    const termo = norm(u.busca);
+    const lista = E.roteiros.filter((r) => (!u.marca || r.marca_id === u.marca) && (!termo || norm([r.titulo, textoDoRoteiro(r), r.narracao, r.legenda, nomeMarca(r.marca_id)].join(" ")).includes(termo))).sort((a, b) => compara(b.criado_em, a.criado_em));
+    const marcasCom = [...new Set(E.roteiros.map((r) => r.marca_id).filter(Boolean))].map((id) => [id, nomeMarca(id)]).filter((x) => x[1]).sort((a, b) => compara(a[1], b[1]));
+    el.innerHTML = `
+      <div class="ferramentas">
+        <label class="busca">${IC.busca}<input type="search" id="rot-busca" placeholder="Buscar roteiro" value="${esc(u.busca)}" aria-label="Buscar roteiro"></label>
+        <select id="rot-marca" aria-label="Marca"><option value="">Todas as marcas</option>${marcasCom.map(([id, n]) => `<option value="${esc(id)}" ${u.marca === id ? "selected" : ""}>${esc(n)}</option>`).join("")}</select>
+        <span class="espaco"></span>
+        <button type="button" class="botao principal" id="rot-novo">${IC.mais} Novo roteiro</button>
+      </div>
+      ${tabelaOk.roteiros === false ? `<p class="vazio">A tabela de roteiros não abriu. Veja o aviso lá em cima.</p>` : lista.length ? `<div class="grade-roteiros">${lista.map((r) => {
+        const [, st, cor] = sitRot(r.situacao), t = textoDoRoteiro(r);
+        return `<article class="cartao roteiro-card" data-rot="${esc(r.id)}">
+          <div class="cartao-topo"><h2>${esc(r.titulo || "Roteiro sem título")}</h2><span class="pilula ${cor}">${esc(st)}</span></div>
+          <p class="apagada" style="font-size:12px">${[r.marca_id && esc(nomeMarca(r.marca_id)), r.formato && esc(r.formato), duracao(t), r.origem === "chat" ? "veio do chat do Claude" : ""].filter(Boolean).join(" · ")}</p>
+          <p class="previa-rot">${esc(t.slice(0, 220))}${t.length > 220 ? "..." : ""}</p>
+          <div class="meta"><button type="button" class="botao mini" data-copiar-rot>Copiar</button>${r.legenda ? `<button type="button" class="botao mini" data-copiar-leg>Copiar legenda</button>` : ""}</div>
+        </article>`;
+      }).join("")}</div>` : `<p class="vazio">${E.roteiros.length ? "Nenhum roteiro com esse filtro." : "Nenhum roteiro ainda. Crie aqui, guarde pela ficha de uma entrega ou mande pelo chat do Claude."}</p>`}`;
+    $("#rot-busca", el).addEventListener("input", (ev) => { u.busca = ev.target.value; const pos = ev.target.selectionStart; desenhar(); const i = $("#rot-busca"); if (i) { i.focus(); i.setSelectionRange(pos, pos); } });
+    $("#rot-marca", el).addEventListener("change", (ev) => { u.marca = ev.target.value; desenhar(); });
+    $("#rot-novo", el).addEventListener("click", () => formRoteiro());
+    el.addEventListener("click", (ev) => {
+      const c = ev.target.closest("[data-rot]"); if (!c) return;
+      const r = E.roteiros.find((x) => x.id === c.dataset.rot); if (!r) return;
+      if (ev.target.closest("[data-copiar-rot]")) { copiar(textoDoRoteiro(r)); return; }
+      if (ev.target.closest("[data-copiar-leg]")) { copiar(r.legenda); return; }
+      formRoteiro(r);
+    });
+  }
+  function formRoteiro(r) {
+    const marcasOrdem = real(E.marcas).sort((a, b) => compara(a.nome, b.nome));
+    abrirFormulario({
+      titulo: r ? "Editar roteiro" : "Novo roteiro",
+      valores: r || { situacao: "rascunho", marca_id: "", campanha_id: "" },
+      campos: [
+        { nome: "titulo", rotulo: "Título", obrigatorio: true, inteiro: true },
+        { nome: "marca_id", rotulo: "Marca", tipo: "select", nulo: true, opcoes: [["", "Sem marca (conteúdo meu)"]].concat(marcasOrdem.map((m) => [m.id, m.nome])) },
+        { nome: "campanha_id", rotulo: "Campanha", tipo: "select", nulo: true, opcoes: [["", "Nenhuma"]].concat(real(E.campanhas).map((p) => [p.id, `${p.campanha}${p.cliente ? " · " + p.cliente : ""}`])) },
+        { nome: "formato", rotulo: "Formato", sugestoes: ["Reels", "Stories", "TikTok", "TikTok Shop", "UGC", "Feed"] },
+        { nome: "situacao", rotulo: "Situação", tipo: "select", opcoes: SIT_ROT.map(([v, t]) => [v, t]) },
+        { nome: "texto", rotulo: "Roteiro completo", tipo: "textarea", ajuda: "Cole o roteiro inteiro aqui. Gancho, desenvolvimento e CTA abaixo são opcionais." },
+        { nome: "gancho", rotulo: "Gancho", tipo: "textarea" },
+        { nome: "desenvolvimento", rotulo: "Desenvolvimento", tipo: "textarea" },
+        { nome: "cta", rotulo: "CTA", tipo: "textarea" },
+        { nome: "narracao", rotulo: "Narração", tipo: "textarea" },
+        { nome: "legenda", rotulo: "Legenda do post", tipo: "textarea" },
+        { nome: "obs", rotulo: "Observação", tipo: "textarea" }
+      ],
+      aoSalvar: async (obj) => {
+        if (!r) obj.origem = "painel";
+        const s = await gravar("roteiros", obj, r && r.id);
+        if (!s) return false;
+        if (r) Object.assign(r, s); else E.roteiros.push(s);
+        desenhar(); return true;
+      },
+      aoApagar: r ? async () => { const ok = await apagar("roteiros", r.id); if (ok) { E.roteiros = E.roteiros.filter((x) => x !== r); desenhar(); } return ok; } : null
+    });
+  }
+
   function formEntrega(e, data) {
     const marcasOrdem = real(E.marcas).sort((a, b) => compara(a.nome, b.nome));
     abrirFormulario({
@@ -2005,7 +2212,9 @@
         const salvo = await gravar("entregas", obj, e && e.id);
         if (!salvo) return false;
         if (e) Object.assign(e, salvo); else E.entregas.push(salvo);
-        desenhar(); return true;
+        desenhar();
+        setTimeout(() => fichaEntrega(e || salvo), 0);
+        return true;
       },
       aoApagar: e ? async () => { const ok = await apagar("entregas", e.id); if (ok) { E.entregas = E.entregas.filter((x) => x !== e); desenhar(); } return ok; } : null
     });
@@ -2108,9 +2317,9 @@
   function telaReferencias(el) {
     const u = E.refUI;
     if (!u.sub) u.sub = "videos";
-    el.innerHTML = `<div class="sub-abas" role="tablist">${[["videos", "Vídeos"], ["ganchos", "Ganchos e CTAs"]].map(([v, t]) => `<button type="button" role="tab" aria-selected="${u.sub === v}" class="${u.sub === v ? "ativo" : ""}" data-sub-ref="${v}">${t}${v === "ganchos" ? ` <small class="apagada">${E.ganchos.length}</small>` : ` <small class="apagada">${E.referencias.length}</small>`}</button>`).join("")}</div><div></div>`;
+    el.innerHTML = `<div class="sub-abas" role="tablist">${[["videos", "Vídeos", E.referencias.length], ["roteiros", "Roteiros", E.roteiros.length], ["ganchos", "Ganchos e CTAs", E.ganchos.length]].map(([v, t, n]) => `<button type="button" role="tab" aria-selected="${u.sub === v}" class="${u.sub === v ? "ativo" : ""}" data-sub-ref="${v}">${t} <small class="apagada">${n}</small></button>`).join("")}</div><div></div>`;
     $(".sub-abas", el).addEventListener("click", (e) => { const b = e.target.closest("[data-sub-ref]"); if (b) { u.sub = b.dataset.subRef; desenhar(); } });
-    (u.sub === "ganchos" ? telaGanchos : telaRefVideos)(el.lastElementChild);
+    (u.sub === "ganchos" ? telaGanchos : u.sub === "roteiros" ? telaRoteiros : telaRefVideos)(el.lastElementChild);
   }
   function telaRefVideos(el) {
     const u = E.refUI;
