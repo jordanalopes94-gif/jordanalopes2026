@@ -144,7 +144,7 @@
       "expressoes", "observacoes", "o_que_prende", "por_que_viralizou", "por_que_funciona", "diferencial",
       "views", "curtidas", "comentarios", "compartilhamentos", "salvamentos", "minha_versao"],
     ganchos: ["tipo", "texto", "nicho", "origem"],
-    entregas: ["titulo", "formato", "data", "hora", "marca_id", "campanha_id", "situacao", "obs"],
+    entregas: ["titulo", "formato", "data", "hora", "marca_id", "campanha_id", "situacao", "obs", "origem"],
     vendas: ["marca_id", "mes", "qtd_vendas", "valor_vendido", "comissao", "obs"],
     anexos: ["marca_id", "campanha_id", "tipo", "nome", "caminho", "link", "tamanho"],
     ajustes: ["chave", "valor"]
@@ -213,7 +213,7 @@
     marcasUI: { busca: "", situacao: "todas", mes: "", data: "", status: "", estado: "todas", valorMin: "", ordem: "recentes" },
     refUI: { busca: "", nicho: "", formato: "", assunto: "", abertos: new Set(), sub: "videos" },
     ganUI: { busca: "", tipo: "todos", nicho: "" },
-    entUI: { inicio: null, formato: "todos" },
+    entUI: { inicio: null, formato: "todos", sub: "semana", buscaPlano: "", soMarcadas: false, planoPadrao: true },
     calUI: { ano: new Date().getFullYear(), mes: new Date().getMonth(), filtro: "todos" },
     campUI: { filtro: "todas", busca: "", col: "prazo", dir: 1 },
     chkUI: { sub: "checklist", abertas: new Set(), estilo: "todos", revisados: new Set() }
@@ -1611,7 +1611,7 @@
      INÍCIO: o resumo do dia
      ===================================================================== */
   const SIT_ENT = [["planejado", "Planejado", "cinza"], ["roteiro pronto", "Roteiro pronto", "azul"], ["gravado", "Gravado", "rosa"], ["editado", "Editado", "caramelo"], ["aprovado", "Aprovado", "amarelo"], ["postado", "Postado", "verde"]];
-  const FORMATOS_ENT = [["stories", "Stories"], ["reels", "Reels"], ["feed", "Feed"], ["tiktok", "TikTok"]];
+  const FORMATOS_ENT = [["stories", "Stories"], ["reels", "Reels"], ["feed", "Feed"], ["tiktok", "TikTok"], ["video", "Enviar vídeo"]];
   const sitEnt = (s) => SIT_ENT.find((x) => x[0] === s) || SIT_ENT[0];
   const formatoEnt = (f) => (FORMATOS_ENT.find((x) => x[0] === f) || [f, f || ""])[1];
   const horaAgora = () => { const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
@@ -1625,7 +1625,7 @@
   function linhaEntrega(e, comData) {
     const marca = e.marca_id ? nomeMarca(e.marca_id) : "";
     return `<li class="${entregaAtrasada(e) ? "atrasada" : ""}" data-ent="${esc(e.id)}">
-      <span class="pilula ${e.formato === "stories" ? "rosa" : e.formato === "tiktok" ? "azul" : e.formato === "feed" ? "verde" : "caramelo"}">${esc(formatoEnt(e.formato))}</span>
+      <span class="pilula ${e.formato === "stories" ? "rosa" : e.formato === "tiktok" ? "azul" : e.formato === "feed" ? "verde" : e.formato === "video" ? "cinza" : "caramelo"}">${esc(formatoEnt(e.formato))}</span>
       <span class="titulo"><b>${esc(e.titulo || "Sem título")}</b>${marca ? ` <span class="apagada">· ${esc(marca)}</span>` : ""}<br>
         <small class="apagada">${comData ? dataBR(e.data) + " " : ""}${e.hora ? String(e.hora).slice(0, 5) : ""}</small></span>
       ${selectSituacao(e)}</li>`;
@@ -1637,9 +1637,15 @@
     else sel.value = e.situacao;
   }
   function ligarListaEntregas(raiz) {
-    raiz.addEventListener("change", (ev) => { const s = ev.target.closest("[data-sit-ent]"); if (s) mudarSituacao(s); });
+    raiz.addEventListener("change", async (ev) => {
+      const s = ev.target.closest("[data-sit-ent]"); if (s) { mudarSituacao(s); return; }
+      const p = ev.target.closest("[data-postado]"); if (!p) return;
+      const e = E.entregas.find((x) => x.id === p.dataset.postado); if (!e) return;
+      const salvo = await gravar("entregas", { situacao: p.checked ? "postado" : "planejado" }, e.id);
+      if (salvo) { Object.assign(e, salvo); recado(p.checked ? "Postado!" : "Voltou pra planejado"); desenhar(); } else p.checked = !p.checked;
+    });
     raiz.addEventListener("click", (ev) => {
-      if (ev.target.closest("select")) return;
+      if (ev.target.closest("select,input,label")) return;
       const li = ev.target.closest("[data-ent]"); if (!li) return;
       const e = E.entregas.find((x) => x.id === li.dataset.ent); if (e) formEntrega(e);
     });
@@ -1721,6 +1727,13 @@
   const segundaDe = (iso) => somaDias(iso, -((paraData(iso).getDay() + 6) % 7));
   function telaEntregas(el) {
     const u = E.entUI;
+    if (!u.sub) u.sub = "semana";
+    el.innerHTML = `<div class="sub-abas" role="tablist">${[["semana", "Semana"], ["plano", "Planejar a semana"]].map(([v, t]) => `<button type="button" role="tab" aria-selected="${u.sub === v}" class="${u.sub === v ? "ativo" : ""}" data-sub-ent="${v}">${t}</button>`).join("")}</div><div></div>`;
+    $(".sub-abas", el).addEventListener("click", (e) => { const b = e.target.closest("[data-sub-ent]"); if (b) { u.sub = b.dataset.subEnt; desenhar(); } });
+    (u.sub === "plano" ? telaPlano : telaSemanaEnt)(el.lastElementChild);
+  }
+  function telaSemanaEnt(el) {
+    const u = E.entUI;
     if (!u.inicio) u.inicio = segundaDe(hoje());
     const dias = Array.from({ length: 7 }, (_, i) => somaDias(u.inicio, i));
     const passa = (e) => u.formato === "todos" || e.formato === u.formato;
@@ -1752,6 +1765,9 @@
             <button type="button" class="icone-btn" data-novo-ent="${d}" aria-label="Adicionar em ${dataBR(d)}">${IC.mais}</button></div>
           ${doDia.map((e) => {
             const marca = e.marca_id ? nomeMarca(e.marca_id) : "";
+            /* stories do plano automático ficam numa linha só, com um quadradinho de "postado" */
+            if (e.formato === "stories" && e.origem === "plano") return `<div class="mini-ent ${entregaAtrasada(e) ? "atrasada" : ""} ${e.situacao === "postado" ? "feito" : ""}" data-ent="${esc(e.id)}">
+              <input type="checkbox" data-postado="${esc(e.id)}" ${e.situacao === "postado" ? "checked" : ""} aria-label="Postado: ${esc(e.titulo)}"><span>${esc(e.titulo)}</span></div>`;
             return `<div class="cartao-ent ${entregaAtrasada(e) ? "atrasada" : ""} ${e.situacao === "postado" ? "feito" : ""} f-${esc(e.formato)}" data-ent="${esc(e.id)}">
               <div class="linha1"><span class="hora">${e.hora ? String(e.hora).slice(0, 5) : "sem hora"}</span><span class="fmt">${esc(formatoEnt(e.formato))}</span></div>
               <b>${esc(e.titulo || "Sem título")}</b>${marca ? `<small>${esc(marca)}</small>` : ""}
@@ -1768,6 +1784,199 @@
     el.addEventListener("click", (e) => { const n = e.target.closest("[data-novo-ent]"); if (n) formEntrega(null, n.dataset.novoEnt); });
     ligarListaEntregas(el);
   }
+  /* =====================================================================
+     PLANEJAR A SEMANA: escolhe as marcas, quanto de cada coisa e quando,
+     e o painel distribui as entregas nos dias (e elas caem no calendário)
+     ===================================================================== */
+  const TIPOS_PLANO = [["reels", "Reels"], ["stories", "Stories"], ["feed", "Feed"], ["tiktok", "TikTok"], ["video", "Enviar vídeo"]];
+  const HORA_PADRAO = { reels: "19:00:00", feed: "12:00:00", tiktok: "20:00:00", stories: null, video: null };
+  const DIAS_SEM = ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"];
+  const DIAS_SEM_LONGO = ["segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo"];
+  const copia = (o) => JSON.parse(JSON.stringify(o));
+  function planoSalvo(seg) {
+    const a = E.ajustes.find((x) => x.chave === "plano:" + seg);
+    if (a && a.valor && a.valor.marcas) return copia(a.valor);
+    const p = E.ajustes.find((x) => x.chave === "plano_padrao");
+    return p && p.valor && p.valor.marcas ? copia(p.valor) : { marcas: {} };
+  }
+  const itemPlano = (pl, id) => pl.marcas[id] || (pl.marcas[id] = { on: false, reels: 0, stories: 0, feed: 0, tiktok: 0, video: 0, quando: "livre", dias: [], ate: 4 });
+  const totalItem = (it) => TIPOS_PLANO.reduce((t, [k]) => t + num(it[k]), 0);
+  function regraTexto(it) {
+    if (it.quando === "dias") return it.dias.length ? "Dias: " + it.dias.slice().sort().map((i) => DIAS_SEM[i]).join(", ") : "Dias certos (nenhum marcado)";
+    if (it.quando === "ate") return "Prazo final: até " + DIAS_SEM_LONGO[num(it.ate)];
+    return "Qualquer dia";
+  }
+
+  function telaPlano(el) {
+    const u = E.entUI;
+    if (!u.inicio) u.inicio = segundaDe(hoje());
+    E.planoEdit = E.planoEdit || {};
+    if (!E.planoEdit[u.inicio]) E.planoEdit[u.inicio] = { plano: planoSalvo(u.inicio), sujo: false };
+    const ed = E.planoEdit[u.inicio], pl = ed.plano;
+    const dias = Array.from({ length: 7 }, (_, i) => somaDias(u.inicio, i));
+    const fmt = (d) => paraData(d).toLocaleDateString("pt-BR", { day: "numeric", month: "short" }).replace(".", "");
+    const termo = norm(u.buscaPlano || "");
+    const marcas = real(E.marcas).filter((m) => (!termo || norm(m.nome).includes(termo)) && (!u.soMarcadas || (pl.marcas[m.id] && pl.marcas[m.id].on)))
+      .sort((a, b) => Number(!!(pl.marcas[b.id] && pl.marcas[b.id].on)) - Number(!!(pl.marcas[a.id] && pl.marcas[a.id].on)) || Number(b.situacao === "cliente") - Number(a.situacao === "cliente") || compara(a.nome, b.nome));
+    const ligadas = Object.entries(pl.marcas).filter(([id, it]) => it.on && E.marcas.some((m) => m.id === id));
+    const somaTipo = (k) => ligadas.reduce((t, [, it]) => t + num(it[k]), 0);
+    const jaPlanejadas = E.entregas.filter((e) => e.origem === "plano" && dias.includes(String(e.data).slice(0, 10))).length;
+    el.innerHTML = `
+      <div class="cal-barra">
+        <button type="button" class="icone-btn" id="pl-ant" aria-label="Semana anterior">${IC.esq}</button>
+        <span class="mes">${esc(fmt(dias[0]))} a ${esc(fmt(dias[6]))}</span>
+        <button type="button" class="icone-btn" id="pl-prox" aria-label="Próxima semana">${IC.dir}</button>
+        <button type="button" class="botao mini" id="pl-esta">Esta semana</button>
+        <span style="flex:1"></span>
+        ${ed.sujo ? '<span class="pilula amarelo">não salvo</span>' : ""}
+        <button type="button" class="botao" id="pl-salvar">Salvar plano</button>
+        <button type="button" class="botao principal" id="pl-distribuir">Distribuir na semana</button>
+      </div>
+      <div class="faixa-numeros">
+        <div><span>Marcas na semana</span><strong>${ligadas.length}</strong></div>
+        ${TIPOS_PLANO.map(([k, t]) => `<div><span>${t}</span><strong>${somaTipo(k)}</strong></div>`).join("")}
+      </div>
+      <p class="ajuda-p">Marque as marcas da semana, diga quanto de cada coisa e quando. Depois clique em <b>Distribuir na semana</b>: o painel espalha as entregas pelos dias, sem amontoar tudo no mesmo dia, e elas aparecem sozinhas na semana e no calendário.${jaPlanejadas ? ` Esta semana já tem ${jaPlanejadas} entregas distribuídas: distribuir de novo troca as que ainda estão como "Planejado" e mantém as que você já adiantou.` : ""}</p>
+      <div class="ferramentas">
+        <label class="busca">${IC.busca}<input type="search" id="pl-busca" placeholder="Buscar marca" value="${esc(u.buscaPlano || "")}" aria-label="Buscar marca"></label>
+        <label class="check"><input type="checkbox" id="pl-so" ${u.soMarcadas ? "checked" : ""}> Só as marcadas</label>
+        <label class="check"><input type="checkbox" id="pl-padrao" ${u.planoPadrao !== false ? "checked" : ""}> Usar como base das próximas semanas</label>
+      </div>
+      <div class="tabela-wrap"><table class="tabela tabela-plano">
+        <thead><tr><th>Marca</th>${TIPOS_PLANO.map(([, t]) => `<th class="num">${t}</th>`).join("")}<th>Quando</th></tr></thead>
+        <tbody id="pl-corpo">${marcas.map((m) => {
+          const it = pl.marcas[m.id] || { on: false, reels: 0, stories: 0, feed: 0, tiktok: 0, video: 0, quando: "livre", dias: [], ate: 4 };
+          return `<tr data-m="${esc(m.id)}" class="${it.on ? "ligada" : ""}">
+            <td><label class="check marca-cel"><input type="checkbox" data-on ${it.on ? "checked" : ""}>${logoHTML(m)}<span><b>${esc(m.nome)}</b>${m.obs ? `<br><small class="apagada corta-obs" title="${esc(m.obs)}">${esc(m.obs)}</small>` : ""}</span></label></td>
+            ${TIPOS_PLANO.map(([k, t]) => `<td class="num"><input type="number" min="0" max="31" inputmode="numeric" class="qtd-plano" data-k="${k}" value="${num(it[k]) || ""}" placeholder="0" aria-label="${t} de ${esc(m.nome)}"></td>`).join("")}
+            <td class="quando">
+              <select data-quando aria-label="Quando entregar">${[["livre", "Qualquer dia"], ["dias", "Dias certos"], ["ate", "Prazo final"]].map(([v, t]) => `<option value="${v}" ${it.quando === v ? "selected" : ""}>${t}</option>`).join("")}</select>
+              ${it.quando === "dias" ? `<span class="dias-sem">${DIAS_SEM.map((d, i) => `<button type="button" class="dia-sem ${it.dias.includes(i) ? "ativo" : ""}" data-dia="${i}" aria-pressed="${it.dias.includes(i)}">${d}</button>`).join("")}</span>` : ""}
+              ${it.quando === "ate" ? `<select data-ate aria-label="Até que dia">${DIAS_SEM_LONGO.map((d, i) => `<option value="${i}" ${num(it.ate) === i ? "selected" : ""}>até ${d} (${fmt(dias[i])})</option>`).join("")}</select>` : ""}
+            </td></tr>`;
+        }).join("") || `<tr><td colspan="7" class="vazio">${E.marcas.length ? "Nenhuma marca com esse filtro." : "Cadastre as marcas na aba Marcas primeiro."}</td></tr>`}</tbody>
+      </table></div>`;
+    pintarLogos(el);
+    const mudar = (n) => { u.inicio = somaDias(u.inicio, n * 7); desenhar(); };
+    $("#pl-ant", el).addEventListener("click", () => mudar(-1));
+    $("#pl-prox", el).addEventListener("click", () => mudar(1));
+    $("#pl-esta", el).addEventListener("click", () => { u.inicio = segundaDe(hoje()); desenhar(); });
+    $("#pl-busca", el).addEventListener("input", (e) => { u.buscaPlano = e.target.value; const pos = e.target.selectionStart; desenhar(); const i = $("#pl-busca"); if (i) { i.focus(); i.setSelectionRange(pos, pos); } });
+    $("#pl-so", el).addEventListener("change", (e) => { u.soMarcadas = e.target.checked; desenhar(); });
+    $("#pl-padrao", el).addEventListener("change", (e) => { u.planoPadrao = e.target.checked; });
+    const corpo = $("#pl-corpo", el);
+    const sujar = () => { ed.sujo = true; };
+    corpo.addEventListener("input", (e) => {
+      const q = e.target.closest(".qtd-plano"); if (!q) return;
+      const tr = q.closest("tr"), it = itemPlano(pl, tr.dataset.m);
+      it[q.dataset.k] = Math.max(0, Math.min(31, Math.round(num(q.value))));
+      if (it[q.dataset.k] > 0 && !it.on) { it.on = true; tr.classList.add("ligada"); $("[data-on]", tr).checked = true; }
+      sujar();
+    });
+    corpo.addEventListener("change", (e) => {
+      const tr = e.target.closest("tr[data-m]"); if (!tr) return;
+      const it = itemPlano(pl, tr.dataset.m);
+      if (e.target.matches("[data-on]")) { it.on = e.target.checked; sujar(); desenhar(); return; }
+      if (e.target.matches("[data-quando]")) { it.quando = e.target.value; sujar(); desenhar(); return; }
+      if (e.target.matches("[data-ate]")) { it.ate = Number(e.target.value); sujar(); }
+      if (e.target.matches(".qtd-plano")) desenhar();
+    });
+    corpo.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-dia]"); if (!b) return;
+      const it = itemPlano(pl, b.closest("tr").dataset.m), i = Number(b.dataset.dia);
+      it.dias = it.dias.includes(i) ? it.dias.filter((x) => x !== i) : it.dias.concat(i);
+      b.classList.toggle("ativo"); b.setAttribute("aria-pressed", String(it.dias.includes(i))); sujar();
+    });
+    $("#pl-salvar", el).addEventListener("click", async () => { if (await salvarPlano(u.inicio, pl)) { ed.sujo = false; recado("Plano salvo"); desenhar(); } });
+    $("#pl-distribuir", el).addEventListener("click", async (e) => {
+      const b = e.currentTarget; b.disabled = true; b.textContent = "Distribuindo...";
+      if (!(await salvarPlano(u.inicio, pl))) { b.disabled = false; b.textContent = "Distribuir na semana"; return; }
+      ed.sujo = false;
+      const n = await distribuir(u.inicio, pl);
+      if (n != null) { u.sub = "semana"; desenhar(); }
+      else { b.disabled = false; b.textContent = "Distribuir na semana"; }
+    });
+  }
+
+  async function salvarPlano(seg, pl) {
+    /* guarda só as marcas que têm alguma coisa, pra não pesar */
+    const limpo = { marcas: {} };
+    Object.entries(pl.marcas).forEach(([id, it]) => { if (it.on || totalItem(it) || it.quando !== "livre") limpo.marcas[id] = it; });
+    const linhas = [{ chave: "plano:" + seg, valor: limpo, atualizado_em: new Date().toISOString() }];
+    if (E.entUI.planoPadrao !== false) linhas.push({ chave: "plano_padrao", valor: limpo, atualizado_em: new Date().toISOString() });
+    try {
+      const { data, error } = await sb.from("ajustes").upsert(linhas).select();
+      if (error) throw error;
+      const chaves = linhas.map((l) => l.chave);
+      E.ajustes = E.ajustes.filter((a) => !chaves.includes(a.chave)).concat(data || []);
+      return true;
+    } catch (e) { recado(explicarErro(e, "ajustes").texto, true); return false; }
+  }
+
+  /* espalha as entregas pelos dias da semana */
+  async function distribuir(seg, pl) {
+    const dias = Array.from({ length: 7 }, (_, i) => somaDias(seg, i));
+    const h = hoje();
+    const livres = dias.map((d, i) => d >= h ? i : -1).filter((i) => i >= 0);
+    if (!livres.length) { recado("Essa semana já passou. Escolha esta semana ou a próxima.", true); return null; }
+    const ligadas = Object.entries(pl.marcas).filter(([id, it]) => it.on && totalItem(it) > 0 && E.marcas.some((m) => m.id === id));
+    if (!ligadas.length) { recado("Marque pelo menos uma marca e diga quanto entregar.", true); return null; }
+    /* tira as entregas automáticas antigas desta semana que ainda nem começaram */
+    const velhas = E.entregas.filter((e) => e.origem === "plano" && dias.includes(String(e.data).slice(0, 10)) && e.situacao === "planejado");
+    if (velhas.length) {
+      const { error } = await sb.from("entregas").delete().in("id", velhas.map((e) => e.id));
+      if (error) { recado(explicarErro(error, "entregas").texto, true); return null; }
+      E.entregas = E.entregas.filter((e) => !velhas.includes(e));
+    }
+    /* quanto cada dia já tem */
+    const carga = dias.map(() => ({ total: 0, reels: 0, stories: 0, feed: 0, tiktok: 0, video: 0 }));
+    E.entregas.forEach((e) => { const i = dias.indexOf(String(e.data).slice(0, 10)); if (i >= 0) { carga[i].total++; if (carga[i][e.formato] != null) carga[i][e.formato]++; } });
+    /* quem tem dia marcado escolhe primeiro */
+    const ordem = { dias: 0, ate: 1, livre: 2 };
+    ligadas.sort((a, b) => ordem[a[1].quando] - ordem[b[1].quando] || totalItem(b[1]) - totalItem(a[1]));
+    const novos = [], avisosPlano = [];
+    for (const [id, it] of ligadas) {
+      const m = E.marcas.find((x) => x.id === id);
+      let permitidos = livres.slice();
+      if (it.quando === "dias") permitidos = permitidos.filter((i) => it.dias.includes(i));
+      if (it.quando === "ate") permitidos = permitidos.filter((i) => i <= num(it.ate));
+      if (!permitidos.length) { permitidos = [livres[0]]; avisosPlano.push(m.nome); }
+      for (const [k] of TIPOS_PLANO) {
+        const n = num(it[k]); if (!n) continue;
+        const escolhidos = [];
+        for (let x = 0; x < n; x++) {
+          let cands = permitidos;
+          if (n <= permitidos.length) cands = permitidos.filter((i) => !escolhidos.includes(i));
+          let melhor = null, melhorNota = Infinity;
+          cands.forEach((i) => {
+            const dist = escolhidos.length ? Math.min(...escolhidos.map((j) => Math.abs(i - j))) : 0;
+            const nota = carga[i][k] * 10 + carga[i].total - dist * 3 + escolhidos.filter((j) => j === i).length * 50;
+            if (nota < melhorNota) { melhorNota = nota; melhor = i; }
+          });
+          escolhidos.push(melhor); carga[melhor][k]++; carga[melhor].total++;
+        }
+        const porDia = {};
+        escolhidos.forEach((i) => { porDia[i] = (porDia[i] || 0) + 1; });
+        Object.entries(porDia).forEach(([i, c]) => {
+          const nome = { reels: c > 1 ? "Reels" : "Reel", stories: c > 1 ? "stories" : "Story", feed: c > 1 ? "posts no feed" : "Post no feed", tiktok: c > 1 ? "TikToks" : "TikTok" }[k];
+          novos.push({
+            data: dias[Number(i)], formato: k, hora: HORA_PADRAO[k], marca_id: id, situacao: "planejado", origem: "plano",
+            titulo: k === "video" ? `Enviar ${c > 1 ? c + " vídeos" : "vídeo"} pra ${m.nome}` : `${c > 1 ? c + " " : ""}${nome} · ${m.nome}`,
+            obs: regraTexto(it)
+          });
+        });
+      }
+    }
+    if (!novos.length) { recado("Nada pra distribuir.", true); return null; }
+    try {
+      const { data, error } = await sb.from("entregas").insert(novos).select();
+      if (error) throw error;
+      E.entregas.push(...(data || []));
+      recado(`${plural((data || []).length, "entrega distribuída", "entregas distribuídas")} na semana. Já estão no calendário.${avisosPlano.length ? ` Atenção: o prazo de ${avisosPlano.join(", ")} já passou, coloquei no primeiro dia livre.` : ""}`);
+      return (data || []).length;
+    } catch (e) { recado(explicarErro(e, "entregas").texto, true); return null; }
+  }
+
   function formEntrega(e, data) {
     const marcasOrdem = real(E.marcas).sort((a, b) => compara(a.nome, b.nome));
     abrirFormulario({
@@ -1961,9 +2170,7 @@
       const play = e.target.closest("[data-play]");
       if (play) {
         e.stopPropagation();
-        const capa = play.closest(".capa");
-        capa.classList.add("tocando");
-        capa.innerHTML = `<iframe src="${esc(play.dataset.play)}" title="Prévia do vídeo" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe><button type="button" class="fechar-previa" data-fechar-previa aria-label="Fechar a prévia" title="Fechar a prévia">${IC.fechar}</button>`;
+        tocarPrevia(play);
         return;
       }
       if (e.target.closest("[data-fechar-previa]")) { e.stopPropagation(); desenharRefs(); return; }
@@ -1971,6 +2178,27 @@
       const c = e.target.closest("[data-ref]"); if (!c) return;
       const r = E.referencias.find((x) => x.id === c.dataset.ref); if (r) fichaRef(r);
     });
+    async function tocarPrevia(play) {
+      let emb = play.dataset.play;
+      const link = play.dataset.link;
+      /* link curto do TikTok (vm.tiktok.com): pergunta pro TikTok qual é o vídeo */
+      if (!emb && link && plataformaDe(link) === "tiktok") {
+        play.disabled = true;
+        try {
+          const j = await fetch("https://www.tiktok.com/oembed?url=" + encodeURIComponent(link)).then((r) => r.ok ? r.json() : null);
+          const id = j && (j.embed_product_id || (String(j.html || "").match(/data-video-id="(\d+)"/) || [])[1]);
+          if (id) emb = `https://www.tiktok.com/embed/v2/${id}`;
+        } catch (x) { /* abre fora */ }
+        play.disabled = false;
+      }
+      if (!emb) {
+        if (link) { window.open(link, "_blank", "noopener"); recado("Esse link não deixa tocar aqui dentro, abri na rede."); }
+        return;
+      }
+      const capa = play.closest(".capa");
+      capa.classList.add("tocando");
+      capa.innerHTML = `<iframe src="${esc(emb)}" title="Prévia do vídeo" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe><button type="button" class="fechar-previa" data-fechar-previa aria-label="Fechar a prévia" title="Fechar a prévia">${IC.fechar}</button>`;
+    }
     $("#grade-refs", el).addEventListener("keydown", (e) => {
       if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-ref]")) { e.preventDefault(); const r = E.referencias.find((x) => x.id === e.target.dataset.ref); if (r) fichaRef(r); }
     });
@@ -1986,7 +2214,7 @@
       const emb = embedDe(r.link);
       return `<div class="cartao-ref" role="button" tabindex="0" data-ref="${esc(r.id)}" aria-label="Abrir a ficha de ${esc(r.titulo || "vídeo")}">
         <span class="capa capa-${esc(plat)}" ${capa ? `style="background-image:url('${esc(capa)}')"` : ""}>${capa ? "" : `<span class="plat">${esc(NOME_PLAT[plat] || "Link")}</span>`}
-          ${emb ? `<button type="button" class="play-capa" data-play="${esc(emb)}" aria-label="Assistir a prévia aqui" title="Assistir a prévia">${IC.assistir}</button>` : ""}
+          <button type="button" class="play-capa" data-play="${esc(emb)}" data-link="${esc(linkSeguro(r.link))}" aria-label="Assistir a prévia aqui" title="Assistir a prévia">${IC.assistir}</button>
           ${dur ? `<span class="dur">${dur}</span>` : ""}${v != null ? `<span class="est">${numCurto(v)} views</span>` : ""}</span>
         <span class="info"><b>${esc(r.titulo || NOME_PLAT[plat] || "Vídeo")}</b>
           <small>${c.nicho ? esc(c.nicho.nome) + (c.formato ? " › " + esc(c.formato.nome) : "") : "Sem pasta"}${r.autor ? " · " + esc(r.autor) : ""}</small>

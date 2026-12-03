@@ -610,4 +610,15 @@ alter table public.entregas add constraint entregas_formato_check
   check (formato in ('stories', 'reels', 'feed', 'tiktok'));
 
 
+-- ---------------------------------------------------------------------
+-- BLOCO 20. Planejar a semana
+-- Entregas ganham o formato "Enviar vídeo" (vídeo que vai pra marca e
+-- não é postado) e o campo "origem", que marca as entregas que o painel
+-- distribuiu sozinho. Nada salvo é perdido.
+-- ---------------------------------------------------------------------
+alter table public.entregas add column if not exists origem text not null default '';
+alter table public.entregas drop constraint if exists entregas_formato_check;
+alter table public.entregas add constraint entregas_formato_check
+  check (formato in ('stories', 'reels', 'feed', 'tiktok', 'video'));
+
 -- Pronto. Se apareceu "Success. No rows returned", deu tudo certo.

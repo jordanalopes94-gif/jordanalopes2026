@@ -485,3 +485,23 @@ label.botao{cursor:pointer}
 .cartao-ref .capa.tocando iframe{width:100%;height:100%;border:0;display:block}
 .fechar-previa{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(255,253,250,.92);color:var(--cafe);display:grid;place-items:center;cursor:pointer}
 .fechar-previa svg{width:14px;height:14px}
+
+/* entregas: stories do plano em uma linha e a tabela de planejar */
+.mini-ent{display:flex;align-items:center;gap:6px;font-size:11.5px;padding:3px 6px;border-radius:8px;background:var(--rosa-f);cursor:pointer;min-width:0}
+.mini-ent span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mini-ent input{width:14px;height:14px;accent-color:var(--rosa);flex:0 0 auto;cursor:pointer}
+.mini-ent.feito{opacity:.55;text-decoration:line-through}
+.mini-ent.atrasada{background:var(--vermelho-f)}
+.cartao-ent.f-video{border-left-color:var(--cinza)}
+.tabela-plano td{vertical-align:middle}
+.tabela-plano tr.ligada td:first-child{box-shadow:inset 3px 0 0 var(--caramelo)}
+.tabela-plano tr:not(.ligada) td{opacity:.7}
+.tabela-plano .check{font-weight:600;align-items:center}
+.tabela-plano .corta-obs{display:inline-block;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
+.qtd-plano{width:62px !important;padding:6px 8px !important;text-align:center}
+.tabela-plano .quando{min-width:200px}
+.tabela-plano .quando select{width:auto;padding:6px 8px;font-size:12.5px}
+.dias-sem{display:flex;gap:3px;flex-wrap:wrap;margin-top:5px}
+.dia-sem{border:1px solid var(--linha);background:var(--papel);border-radius:999px;padding:2px 7px;font-size:11px;font-weight:700;cursor:pointer;color:var(--tinta-suave)}
+.dia-sem.ativo{background:var(--caramelo-suave);border-color:var(--caramelo-claro);color:var(--caramelo)}
+.tabela-plano .quando select[data-ate]{margin-top:5px;display:block}
