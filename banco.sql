@@ -621,4 +621,51 @@ alter table public.entregas drop constraint if exists entregas_formato_check;
 alter table public.entregas add constraint entregas_formato_check
   check (formato in ('stories', 'reels', 'feed', 'tiktok', 'video'));
 
+-- ---------------------------------------------------------------------
+-- BLOCO 21. Roteiros e materiais de cada entrega
+-- roteiros: os roteiros que você cria (no painel ou no chat do Claude).
+-- Na entrega: vídeo de referência, roteiro, narração e o link do vídeo
+-- pronto. Os arquivos (áudio da narração, vídeo pronto) ficam em anexos,
+-- ligados à entrega. Nada salvo é perdido.
+-- ---------------------------------------------------------------------
+create table if not exists public.roteiros (
+  id               uuid primary key default gen_random_uuid(),
+  titulo           text not null default '',
+  marca_id         uuid,
+  campanha_id      uuid,
+  formato          text not null default '',
+  gancho           text not null default '',
+  desenvolvimento  text not null default '',
+  cta              text not null default '',
+  texto            text not null default '',
+  narracao         text not null default '',
+  legenda          text not null default '',
+  obs              text not null default '',
+  situacao         text not null default 'rascunho',
+  origem           text not null default '',
+  criado_em        timestamptz not null default now()
+);
+alter table public.roteiros enable row level security;
+revoke all on public.roteiros from anon;
+grant all on public.roteiros to authenticated;
+do $$
+begin
+  if not exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'roteiros' and policyname = 'so eu') then
+    create policy "so eu" on public.roteiros for all to authenticated using (public.sou_eu()) with check (public.sou_eu());
+  end if;
+end
+$$;
+
+alter table public.entregas add column if not exists referencia_id   uuid;
+alter table public.entregas add column if not exists referencia_link text not null default '';
+alter table public.entregas add column if not exists roteiro_id      uuid;
+alter table public.entregas add column if not exists roteiro         text not null default '';
+alter table public.entregas add column if not exists narracao        text not null default '';
+alter table public.entregas add column if not exists video_link      text not null default '';
+
+alter table public.anexos add column if not exists entrega_id uuid;
+alter table public.anexos drop constraint if exists anexos_tipo_check;
+alter table public.anexos add constraint anexos_tipo_check
+  check (tipo in ('briefing', 'roteiro', 'contrato', 'video', 'narracao', 'referencia', 'outro'));
+
 -- Pronto. Se apareceu "Success. No rows returned", deu tudo certo.
