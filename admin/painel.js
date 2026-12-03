@@ -1804,7 +1804,7 @@
     skincare: ["skincare", "skin care", "pele", "serum", "hidratante", "protetor solar", "acido", "espinha", "acne", "limpeza de pele", "vitamina c", "retinol", "olheira"],
     moda: ["moda", "look", "outfit", "tendencia", "estilo", "combinacao", "lookinho", "provador"],
     roupa: ["roupa", "vestido", "calca", "blusa", "jaqueta", "camisa", "saia", "jeans", "cropped", "short", "body", "macacao"],
-    sapato: ["sapato", "tenis", "sandalia", "salto", "chinelo", "rasteirinha", "scarpin", "calcado", "sapatilha"],
+    sapato: ["sapato", "bota", "tenis", "sandalia", "salto", "chinelo", "rasteirinha", "scarpin", "calcado", "sapatilha"],
     beleza: ["beleza", "cabelo", "unha", "perfume", "shampoo", "condicionador", "mascara capilar", "escova", "cacho", "manicure"],
     country: ["country", "sertanejo", "rodeio", "cowboy", "cowgirl", "chapeu", "fivela", "bota texana", "berrante", "modao", "agro", "fazenda", "boiadeira"],
     barretos: ["barretos", "festa do peao", "festa do peao de barretos"]
@@ -1834,7 +1834,9 @@
   function sugerirPasta(r) {
     const texto = norm([r.titulo, r.assunto, r.transcricao, r.gancho, r.desenvolvimento, r.cta, r.observacoes, r.link.replace(/[/_.?=&-]+/g, " ")].join(" ")).replace(/[^\w\s-]+/g, " ");
     let melhor = null;
-    nichos().forEach((n) => { const a = pontuar(texto, n.nome, PALAVRAS_NICHO[norm(n.nome)]); if (a.length && (!melhor || a.length > melhor.palavras.length)) melhor = { nicho: n, palavras: a }; });
+    /* country e Barretos são o seu forte: pesam mais quando aparecem */
+    const peso = { barretos: 3, country: 2 };
+    nichos().forEach((n) => { const a = pontuar(texto, n.nome, PALAVRAS_NICHO[norm(n.nome)]); const p = a.length * (peso[norm(n.nome)] || 1); if (a.length && (!melhor || p > melhor.pontos)) melhor = { nicho: n, palavras: a, pontos: p }; });
     if (!melhor) return null;
     let fm = null;
     formatosDe(melhor.nicho.id).forEach((f) => { const a = pontuar(texto, f.nome, PALAVRAS_FORMATO[norm(f.nome)]); if (a.length && (!fm || a.length > fm.palavras.length)) fm = { formato: f, palavras: a }; });
