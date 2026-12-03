@@ -1951,8 +1951,22 @@
       if ("filtroNicho" in b.dataset) { u.nicho = b.dataset.filtroNicho; u.formato = b.dataset.filtroFormato || ""; if (u.nicho && u.nicho !== "sem") u.abertos.add(u.nicho); desenhar(); }
     });
     $("#grade-refs", el).addEventListener("click", (e) => {
+      /* play: toca a prévia dentro do próprio cartão, sem abrir a ficha */
+      const play = e.target.closest("[data-play]");
+      if (play) {
+        e.stopPropagation();
+        const capa = play.closest(".capa");
+        capa.classList.add("tocando");
+        capa.innerHTML = `<iframe src="${esc(play.dataset.play)}" title="Prévia do vídeo" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe><button type="button" class="fechar-previa" data-fechar-previa aria-label="Fechar a prévia" title="Fechar a prévia">${IC.fechar}</button>`;
+        return;
+      }
+      if (e.target.closest("[data-fechar-previa]")) { e.stopPropagation(); desenharRefs(); return; }
+      if (e.target.closest(".capa.tocando")) return;
       const c = e.target.closest("[data-ref]"); if (!c) return;
       const r = E.referencias.find((x) => x.id === c.dataset.ref); if (r) fichaRef(r);
+    });
+    $("#grade-refs", el).addEventListener("keydown", (e) => {
+      if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-ref]")) { e.preventDefault(); const r = E.referencias.find((x) => x.id === e.target.dataset.ref); if (r) fichaRef(r); }
     });
   }
   function desenharRefs() {
@@ -1963,14 +1977,16 @@
     g.innerHTML = lista.map((r) => {
       const c = caminho(r), plat = r.plataforma || plataformaDe(r.link), capa = capaDe(r.link), dur = duracao(textoRoteiro(r) || r.transcricao);
       const v = metrica(r.views);
-      return `<button type="button" class="cartao-ref" data-ref="${esc(r.id)}">
+      const emb = embedDe(r.link);
+      return `<div class="cartao-ref" role="button" tabindex="0" data-ref="${esc(r.id)}" aria-label="Abrir a ficha de ${esc(r.titulo || "vídeo")}">
         <span class="capa capa-${esc(plat)}" ${capa ? `style="background-image:url('${esc(capa)}')"` : ""}>${capa ? "" : `<span class="plat">${esc(NOME_PLAT[plat] || "Link")}</span>`}
+          ${emb ? `<button type="button" class="play-capa" data-play="${esc(emb)}" aria-label="Assistir a prévia aqui" title="Assistir a prévia">${IC.assistir}</button>` : ""}
           ${dur ? `<span class="dur">${dur}</span>` : ""}${v != null ? `<span class="est">${numCurto(v)} views</span>` : ""}</span>
         <span class="info"><b>${esc(r.titulo || NOME_PLAT[plat] || "Vídeo")}</b>
           <small>${c.nicho ? esc(c.nicho.nome) + (c.formato ? " › " + esc(c.formato.nome) : "") : "Sem pasta"}${r.autor ? " · " + esc(r.autor) : ""}</small>
           ${r.assunto ? `<span class="pilula caramelo">${esc(r.assunto)}</span>` : ""}
           <span class="marcadores">${r.transcricao ? '<span title="Tem transcrição">transcrição</span>' : ""}${r.gancho ? '<span title="Roteiro separado">roteiro</span>' : ""}${r.o_que_prende || r.por_que_funciona ? '<span title="Tem análise">análise</span>' : ""}${r.minha_versao ? '<span title="Tem a sua versão">minha versão</span>' : ""}</span></span>
-      </button>`;
+      </div>`;
     }).join("");
   }
   async function adicionarLinks(caixa) {
