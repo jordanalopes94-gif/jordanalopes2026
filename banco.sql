@@ -385,4 +385,220 @@ insert into public.conteudo (chave, valor) values
   ('estrategia', $json$[{"titulo": "Objetivo da campanha", "itens": ["Posicionamento", "Reconhecimento", "Conversão"]}, {"titulo": "Período de ativação", "itens": ["Mensal", "Sazonal", "Eventos específicos", "Recebidos", "Campanhas"]}, {"titulo": "Formato de entrega", "itens": ["Reels", "Stories", "Cobertura", "Ativações"]}, {"titulo": "Exclusividade", "itens": ["Categoria", "Segmento"]}, {"titulo": "Presença estratégica", "itens": ["Barretos", "Festivais sertanejos", "Encontros off-road", "Rodeios", "Cavalgadas", "Inaugurações", "Lançamentos", "Shows", "Restaurantes"]}]$json$::jsonb)
 on conflict (chave) do nothing;
 
+-- ---------------------------------------------------------------------
+-- BLOCO 14. Tabelas novas do painel
+-- pastas: as pastas das referências. Pasta sem "pai" é um nicho;
+--   pasta com "pai" é um formato dentro daquele nicho.
+-- referencias: os vídeos de referência, com transcrição, roteiro e análise.
+--   Métricas vazias querem dizer "não informado" (nunca inventadas).
+-- ganchos: o banco de ganchos e CTAs.
+-- entregas: Stories, Reels e TikTok da semana.
+-- vendas: vendas e comissão de cada marca, por mês.
+-- anexos: briefing, roteiro, contrato, vídeo e outros arquivos.
+-- ajustes: o seu jeito de falar e outras preferências do painel.
+-- ---------------------------------------------------------------------
+create table if not exists public.pastas (
+  id         uuid primary key default gen_random_uuid(),
+  nome       text not null default '',
+  pai        uuid,
+  ordem      integer not null default 0,
+  criado_em  timestamptz not null default now()
+);
+
+create table if not exists public.referencias (
+  id                 uuid primary key default gen_random_uuid(),
+  link               text not null default '',
+  plataforma         text not null default '',
+  titulo             text not null default '',
+  autor              text not null default '',
+  pasta_id           uuid,
+  assunto            text not null default '',
+  transcricao        text not null default '',
+  gancho             text not null default '',
+  desenvolvimento    text not null default '',
+  cta                text not null default '',
+  expressoes         text not null default '',
+  observacoes        text not null default '',
+  o_que_prende       text not null default '',
+  por_que_viralizou  text not null default '',
+  por_que_funciona   text not null default '',
+  diferencial        text not null default '',
+  views              bigint check (views >= 0),
+  curtidas           bigint check (curtidas >= 0),
+  comentarios        bigint check (comentarios >= 0),
+  compartilhamentos  bigint check (compartilhamentos >= 0),
+  salvamentos        bigint check (salvamentos >= 0),
+  minha_versao       text not null default '',
+  criado_em          timestamptz not null default now()
+);
+
+create table if not exists public.ganchos (
+  id         uuid primary key default gen_random_uuid(),
+  tipo       text not null default 'gancho' check (tipo in ('gancho', 'cta')),
+  texto      text not null default '',
+  nicho      text not null default '',
+  origem     text not null default '',
+  criado_em  timestamptz not null default now()
+);
+
+create table if not exists public.entregas (
+  id           uuid primary key default gen_random_uuid(),
+  titulo       text not null default '',
+  formato      text not null default 'reels' check (formato in ('stories', 'reels', 'tiktok')),
+  data         date not null default current_date,
+  hora         time,
+  marca_id     uuid,
+  campanha_id  uuid,
+  situacao     text not null default 'planejado'
+               check (situacao in ('planejado', 'roteiro pronto', 'gravado', 'editado', 'aprovado', 'postado')),
+  obs          text not null default '',
+  criado_em    timestamptz not null default now()
+);
+
+create table if not exists public.vendas (
+  id             uuid primary key default gen_random_uuid(),
+  marca_id       uuid,
+  mes            date not null default (date_trunc('month', current_date))::date,
+  qtd_vendas     integer not null default 0 check (qtd_vendas >= 0),
+  valor_vendido  numeric(12, 2) not null default 0 check (valor_vendido >= 0),
+  comissao       numeric(12, 2) not null default 0 check (comissao >= 0),
+  obs            text not null default '',
+  criado_em      timestamptz not null default now()
+);
+
+create table if not exists public.anexos (
+  id           uuid primary key default gen_random_uuid(),
+  marca_id     uuid,
+  campanha_id  uuid,
+  tipo         text not null default 'outro' check (tipo in ('briefing', 'roteiro', 'contrato', 'video', 'outro')),
+  nome         text not null default '',
+  caminho      text not null default '',
+  link         text not null default '',
+  tamanho      bigint not null default 0,
+  criado_em    timestamptz not null default now()
+);
+
+create table if not exists public.ajustes (
+  chave          text primary key,
+  valor          jsonb not null,
+  atualizado_em  timestamptz not null default now()
+);
+
+
+-- ---------------------------------------------------------------------
+-- BLOCO 15. Campos novos na ficha das marcas e das campanhas
+-- Só acrescenta. O que já está salvo continua igual.
+-- Na marca: logo, tipo, links de login e de vendas (senha nunca),
+--   cupom, comissão e por onde foi fechada (direto, agência, plataforma).
+-- Na campanha: de qual marca é, roteiro, contrato, fechamento, permuta,
+--   forma e data do pagamento, e as datas de começo e fim.
+-- ---------------------------------------------------------------------
+alter table public.marcas add column if not exists logo          text not null default '';
+alter table public.marcas add column if not exists tipo_marca    text not null default '';
+alter table public.marcas add column if not exists link_login    text not null default '';
+alter table public.marcas add column if not exists link_vendas   text not null default '';
+alter table public.marcas add column if not exists cupom         text not null default '';
+alter table public.marcas add column if not exists comissao_pct  numeric(5, 2) not null default 0;
+alter table public.marcas add column if not exists canal         text not null default 'direto';
+alter table public.marcas add column if not exists canal_nome    text not null default '';
+
+alter table public.campanhas add column if not exists marca_id         uuid;
+alter table public.campanhas add column if not exists roteiro          text not null default 'a fazer';
+alter table public.campanhas add column if not exists contrato         text not null default 'sem contrato';
+alter table public.campanhas add column if not exists contrato_data    date;
+alter table public.campanhas add column if not exists fechamento       date;
+alter table public.campanhas add column if not exists permuta          boolean not null default false;
+alter table public.campanhas add column if not exists forma_pagamento  text not null default '';
+alter table public.campanhas add column if not exists data_pagamento   date;
+alter table public.campanhas add column if not exists inicio           date;
+alter table public.campanhas add column if not exists fim              date;
+
+
+-- ---------------------------------------------------------------------
+-- BLOCO 16. A tranca nas tabelas novas
+-- Mesma regra de antes: só você, logada, lê e escreve. Ninguém
+-- deslogado pode nada nessas tabelas (nem ler, nem criar).
+-- ---------------------------------------------------------------------
+alter table public.pastas       enable row level security;
+alter table public.referencias  enable row level security;
+alter table public.ganchos      enable row level security;
+alter table public.entregas     enable row level security;
+alter table public.vendas       enable row level security;
+alter table public.anexos       enable row level security;
+alter table public.ajustes      enable row level security;
+
+revoke all on public.pastas, public.referencias, public.ganchos, public.entregas,
+              public.vendas, public.anexos, public.ajustes from anon;
+grant all on public.pastas, public.referencias, public.ganchos, public.entregas,
+             public.vendas, public.anexos, public.ajustes to authenticated;
+
+do $$
+declare
+  t text;
+begin
+  foreach t in array array['pastas', 'referencias', 'ganchos', 'entregas', 'vendas', 'anexos', 'ajustes'] loop
+    if not exists (select 1 from pg_policies where schemaname = 'public' and tablename = t and policyname = 'so eu') then
+      execute format('create policy "so eu" on public.%I for all to authenticated using (public.sou_eu()) with check (public.sou_eu())', t);
+    end if;
+  end loop;
+end
+$$;
+
+
+-- ---------------------------------------------------------------------
+-- BLOCO 17. A gaveta dos arquivos (logos e anexos)
+-- Uma gaveta trancada chamada "anexos", com arquivos de até 50 MB.
+-- Só você, logada, guarda, abre e apaga arquivos nela.
+-- ---------------------------------------------------------------------
+insert into storage.buckets (id, name, public, file_size_limit)
+values ('anexos', 'anexos', false, 52428800)
+on conflict (id) do nothing;
+
+do $$
+begin
+  if not exists (select 1 from pg_policies where schemaname = 'storage' and tablename = 'objects' and policyname = 'anexos so eu') then
+    create policy "anexos so eu" on storage.objects
+      for all to authenticated
+      using (bucket_id = 'anexos' and public.sou_eu())
+      with check (bucket_id = 'anexos' and public.sou_eu());
+  end if;
+end
+$$;
+
+
+-- ---------------------------------------------------------------------
+-- BLOCO 18. Pastas prontas das referências
+-- Os 9 nichos e, dentro de cada um, os 5 formatos. Dá pra renomear,
+-- criar e apagar pastas pelo painel. Só entra o que ainda não existe.
+-- ---------------------------------------------------------------------
+insert into public.pastas (nome, pai, ordem)
+select n.nome, null, n.ordem
+from (values ('Academia', 10), ('Maquiagem', 20), ('Skincare', 30), ('Moda', 40), ('Roupa', 50),
+             ('Sapato', 60), ('Beleza', 70), ('Country', 80), ('Barretos', 90)) as n(nome, ordem)
+where not exists (select 1 from public.pastas p where p.pai is null and lower(p.nome) = lower(n.nome));
+
+insert into public.pastas (nome, pai, ordem)
+select f.nome, p.id, f.ordem
+from public.pastas p
+cross join (values ('Humor', 10), ('B-roll', 20), ('Vlog', 30), ('Review', 40), ('Unboxing', 50)) as f(nome, ordem)
+where p.pai is null
+  and p.nome in ('Academia', 'Maquiagem', 'Skincare', 'Moda', 'Roupa', 'Sapato', 'Beleza', 'Country', 'Barretos')
+  and not exists (select 1 from public.pastas q where q.pai = p.id and lower(q.nome) = lower(f.nome));
+
+-- Alguns ganchos e CTAs pra começar o banco (só se ele estiver vazio).
+insert into public.ganchos (tipo, texto, nicho, origem)
+select g.tipo, g.texto, g.nicho, 'para começar'
+from (values
+  ('gancho', 'E aí, meu povo?! Olha o que eu descobri essa semana...', ''),
+  ('gancho', 'Ninguém me contou isso antes e eu tô chocada.', ''),
+  ('gancho', 'Se você também sofre com isso, fica até o final.', ''),
+  ('gancho', 'Testei por uma semana pra te contar se vale a pena.', ''),
+  ('gancho', 'O look que eu usaria pra ir pra Barretos esse ano:', 'Barretos'),
+  ('cta', 'Salva esse vídeo pra não esquecer.', ''),
+  ('cta', 'Me conta aqui nos comentários se você já conhecia.', ''),
+  ('cta', 'Manda pra aquela amiga que precisa ver isso.', ''),
+  ('cta', 'O link tá na bio, e com o meu cupom sai mais barato.', '')
+) as g(tipo, texto, nicho)
+where not exists (select 1 from public.ganchos);
+
 -- Pronto. Se apareceu "Success. No rows returned", deu tudo certo.
