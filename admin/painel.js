@@ -132,7 +132,7 @@
   const CAMPOS = {
     videos: ["titulo", "link", "nicho", "formato", "marca", "destaque", "ordem", "visivel", "exemplo"],
     marcas: ["nome", "instagram", "email", "telefone", "situacao", "obs", "ultimo_contato", "exemplo",
-      "logo", "tipo_marca", "link_login", "link_vendas", "cupom", "comissao_pct", "canal", "canal_nome"],
+      "logo", "tipo_marca", "link_login", "link_vendas", "cupom", "comissao_pct", "canal", "canal_nome", "no_site", "soma_contador"],
     calendario: ["titulo", "marca", "tipo", "data", "status", "exemplo"],
     campanhas: ["campanha", "cliente", "tipo", "status", "qtd", "valor", "prazo", "pagamento", "ativa", "favorita", "exemplo",
       "marca_id", "roteiro", "contrato", "contrato_data", "fechamento", "permuta", "forma_pagamento", "data_pagamento", "inicio", "fim"],
@@ -551,8 +551,8 @@
   }
   async function pintarLogos(raiz) {
     const els = $$("[data-logo]", raiz);
-    await urlsDe(els.map((e) => e.dataset.logo));
-    els.forEach((e) => { const u = urlsAssinadas.get(e.dataset.logo); if (u) { e.style.backgroundImage = `url("${u}")`; e.textContent = ""; e.classList.add("com-imagem"); } });
+    await urlsDe(els.map((e) => e.dataset.logo).filter((c) => !/^https:\/\//.test(c)));
+    els.forEach((e) => { const u = /^https:\/\//.test(e.dataset.logo) ? e.dataset.logo : urlsAssinadas.get(e.dataset.logo); if (u) { e.style.backgroundImage = `url("${u}")`; e.textContent = ""; e.classList.add("com-imagem"); } });
   }
   const logoHTML = (m, grande) => `<span class="logo-marca ${grande ? "grande" : ""}" ${m.logo ? `data-logo="${esc(m.logo)}"` : ""}>${esc(String(m.nome || "?").trim().charAt(0).toUpperCase())}</span>`;
   const nomeArquivo = (n) => String(n || "arquivo").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^\w.-]+/g, "-").replace(/-+/g, "-").slice(-80);
@@ -741,6 +741,13 @@
         ${info("Último contato", dataBR(m.ultimo_contato))}
       </div>
       ${m.obs ? `<p class="porque">${esc(m.obs)}</p>` : ""}
+      <div class="faixa-portfolio ${m.no_site !== false ? "on" : ""}">
+        <span>${m.situacao !== "cliente" ? "Quando virar <b>cliente</b>, o logo entra no portfólio e a marca soma no número de marcas atendidas."
+          : m.no_site === false ? "O logo desta marca <b>não aparece</b> no portfólio."
+          : /^https:\/\//.test(m.logo || "") ? "O logo desta marca <b>aparece no portfólio</b>."
+          : "Ponha o logo e ele <b>aparece no portfólio</b> sozinho."}${m.soma_contador && m.situacao === "cliente" ? " Ela já soma no número de marcas atendidas." : ""}</span>
+        <button type="button" class="botao mini" data-acao="no-site">${m.no_site === false ? "Mostrar no portfólio" : "Tirar do portfólio"}</button>
+      </div>
 
       <div class="ficha-secao"><h3>Campanhas</h3><button type="button" class="botao mini" data-acao="nova-camp">${IC.mais} Nova campanha</button></div>
       ${camps.length ? `<div class="tabela-wrap"><table class="tabela"><thead><tr><th>Campanha</th><th>Status</th><th>Roteiro</th><th>Contrato</th><th class="num">Valor</th><th>Pagamento</th><th>Datas</th></tr></thead><tbody>
@@ -799,6 +806,7 @@
       }
       const acao = b.dataset.acao;
       if (acao === "editar") formMarca(m, (mm) => fichaMarca(mm));
+      else if (acao === "no-site") { const s2 = await gravar("marcas", { no_site: m.no_site === false }, m.id); if (s2) { Object.assign(m, s2); recado(s2.no_site ? "Vai aparecer no portfólio" : "Tirado do portfólio"); fichaMarca(m); } }
       else if (acao === "nova-camp") formCampanha(null, m, () => fichaMarca(m));
       else if (acao === "nova-venda") formVenda(m);
       else if (acao === "importar") importarVendas(m);
@@ -815,12 +823,21 @@
       const inp = e.target.closest("input[type=file]"); if (!inp || !inp.files.length) return;
       if (inp.dataset.acao === "logo") {
         const arq = inp.files[0];
-        if (!/^image\//.test(arq.type)) { recado("Escolha uma imagem (PNG, JPG ou WEBP).", true); return; }
+        if (!/^image\//.test(arq.type)) { recado("Escolha uma imagem (PNG, JPG, WEBP ou SVG).", true); return; }
+        if (arq.size > 5 * 1048576) { recado("Logo grande demais (máximo 5 MB).", true); return; }
         recado("Guardando o logo...");
-        const caminho = await guardarArquivo(arq, "logos"); if (!caminho) return;
+        const caminho = `${m.id}-${Date.now()}-${nomeArquivo(arq.name)}`;
+        const { error } = await sb.storage.from("logos-site").upload(caminho, arq, { upsert: false, contentType: arq.type });
+        if (error) { recado(String(error.message || "").toLowerCase().includes("bucket") ? "A gaveta de logos ainda não existe. Rode o banco.sql de novo no Supabase." : "Não consegui guardar o logo. Tente de novo.", true); return; }
+        const url = sb.storage.from("logos-site").getPublicUrl(caminho).data.publicUrl;
         const antigo = m.logo;
-        const salvo = await gravar("marcas", { logo: caminho }, m.id);
-        if (salvo) { Object.assign(m, salvo); if (antigo) sb.storage.from("anexos").remove([antigo]).catch(() => {}); recado("Logo salvo"); fichaMarca(m); desenhar(); }
+        const salvo = await gravar("marcas", { logo: url }, m.id);
+        if (salvo) {
+          Object.assign(m, salvo);
+          if (antigo && !/^https:\/\//.test(antigo)) sb.storage.from("anexos").remove([antigo]).catch(() => {});
+          else if (antigo && antigo.includes("/logos-site/")) sb.storage.from("logos-site").remove([decodeURIComponent(antigo.split("/logos-site/")[1])]).catch(() => {});
+          recado(m.no_site !== false && m.situacao === "cliente" ? "Logo salvo. Já aparece no portfólio." : "Logo salvo"); fichaMarca(m); desenhar();
+        }
         return;
       }
       if (inp.dataset.acao === "anexar") {

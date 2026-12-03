@@ -1272,7 +1272,7 @@ let numerosCapa = [
 /* LOGOS DAS MARCAS: ficam na pasta "marcas", ao lado deste arquivo (logo-01.webp até logo-87.webp,
    na mesma ordem do seu Canva). Pra incluir um logo novo, salve na pasta como logo-88.webp e troque 87 por 88.
    Se a pasta sumir, troque a linha por: const logos = []; e a faixa volta a mostrar os nomes. */
-const logos = Array.from({ length: 87 }, (_, i) => `marcas/logo-${String(i + 1).padStart(2, "0")}.webp`);
+let logos = Array.from({ length: 87 }, (_, i) => `marcas/logo-${String(i + 1).padStart(2, "0")}.webp`);
 
 /* Nomes das marcas e eventos (usados enquanto não houver logos). Adicione ou tire nomes à vontade. */
 const marcas = [
@@ -1602,13 +1602,30 @@ function aplicarTextos(linhas) {
       Object.values(v.publico).every((g) => ehLista(g) && g.every((i) => Array.isArray(i) && texto(i[0]) && Number.isFinite(Number(i[1])))))
     publico = Object.fromEntries(Object.entries(v.publico).map(([k, g]) => [k, g.map((i) => [i[0], Number(i[1])])]));
 }
+/* MARCAS DO PAINEL: logos novos e o total de marcas atendidas vêm do banco.
+   Cada marca nova fechada no painel soma 1 no "+105" e o logo dela entra na faixa. */
+function aplicarMarcas(d) {
+  if (!d || typeof d !== "object") return;
+  const total = Number(d.total);
+  if (Number.isFinite(total) && total > 0) {
+    numerosCapa = numerosCapa.map((n) => /marca/i.test(n.rotulo) ? Object.assign({}, n, { valor: "+" + total }) : n);
+    metricas = metricas.map((m) => /marca/i.test(m.rotulo) ? Object.assign({}, m, { valor: total }) : m);
+    document.querySelectorAll(".selo b").forEach((b) => { if (/^\+\d+$/.test(b.textContent.trim()) && /marca/i.test(b.parentNode.textContent)) b.textContent = "+" + total; });
+    document.querySelectorAll("p").forEach((p) => { if (/mais de \d+ marcas/.test(p.textContent)) p.innerHTML = p.innerHTML.replace(/mais de \d+ marcas/, "mais de " + total + " marcas"); });
+  }
+  if (Array.isArray(d.logos)) {
+    const novos = d.logos.map((l) => l && l.logo).filter((u) => typeof u === "string" && /^https:\/\//.test(u) && !logos.includes(u));
+    logos = logos.concat(novos);
+  }
+}
 await (async function lerVideosDoPainel() {
   const sb = window.banco ? window.banco() : null;
   if (!sb) return;
   try {
-    const espera = new Promise((ok) => setTimeout(() => ok([{ demorou: true }, { demorou: true }]), 2500));
-    const [resposta, textosBanco] = await Promise.race([Promise.all([sb.rpc("videos_do_site"), sb.rpc("conteudo_do_site")]), espera]);
+    const espera = new Promise((ok) => setTimeout(() => ok([{ demorou: true }, { demorou: true }, { demorou: true }]), 2500));
+    const [resposta, textosBanco, marcasBanco] = await Promise.race([Promise.all([sb.rpc("videos_do_site"), sb.rpc("conteudo_do_site"), sb.rpc("marcas_do_site")]), espera]);
     if (textosBanco && !textosBanco.error && Array.isArray(textosBanco.data)) { try { aplicarTextos(textosBanco.data); } catch (e) { /* fica o fixo */ } }
+    if (marcasBanco && !marcasBanco.error && marcasBanco.data) { try { aplicarMarcas(marcasBanco.data); } catch (e) { /* fica o fixo */ } }
     if (!resposta || resposta.demorou || resposta.error || !Array.isArray(resposta.data) || !resposta.data.length) return;
     montarComBanco(resposta.data);
   } catch (e) { /* sem banco: fica a lista fixa */ }

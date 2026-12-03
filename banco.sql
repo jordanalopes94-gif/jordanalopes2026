@@ -668,4 +668,60 @@ alter table public.anexos drop constraint if exists anexos_tipo_check;
 alter table public.anexos add constraint anexos_tipo_check
   check (tipo in ('briefing', 'roteiro', 'contrato', 'video', 'narracao', 'referencia', 'outro'));
 
+-- ---------------------------------------------------------------------
+-- BLOCO 22. Logos e número de marcas no portfólio, automáticos
+-- no_site: o logo da marca aparece na faixa de marcas do site.
+-- soma_contador: a marca soma no "+105 marcas" quando vira cliente.
+-- As marcas que já existiam quando isto rodou pela primeira vez NÃO
+-- somam (elas já estão dentro do 105). Daqui pra frente, cada marca
+-- nova fechada (situação "cliente") soma 1 sozinha.
+-- Os logos do site ficam numa gaveta pública "logos-site" (só imagens).
+-- ---------------------------------------------------------------------
+alter table public.marcas add column if not exists no_site boolean not null default true;
+alter table public.marcas add column if not exists soma_contador boolean not null default true;
+
+do $$
+begin
+  if not exists (select 1 from public.conteudo where chave = 'contador_marcas') then
+    update public.marcas set soma_contador = false, no_site = false;
+    insert into public.conteudo (chave, valor) values ('contador_marcas', '{"base": 105}'::jsonb);
+  end if;
+end
+$$;
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('logos-site', 'logos-site', true, 5242880, array['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml', 'image/gif'])
+on conflict (id) do nothing;
+
+do $$
+begin
+  if not exists (select 1 from pg_policies where schemaname = 'storage' and tablename = 'objects' and policyname = 'logos site so eu') then
+    create policy "logos site so eu" on storage.objects
+      for all to authenticated
+      using (bucket_id = 'logos-site' and public.sou_eu())
+      with check (bucket_id = 'logos-site' and public.sou_eu());
+  end if;
+end
+$$;
+
+-- A vitrine das marcas: entrega pro site só o nome e o logo público das
+-- marcas marcadas pra aparecer, e o total de marcas atendidas.
+create or replace function public.marcas_do_site()
+returns jsonb
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select jsonb_build_object(
+    'total', coalesce((select (valor ->> 'base')::int from conteudo where chave = 'contador_marcas'), 0)
+             + (select count(*) from marcas where situacao = 'cliente' and soma_contador and not exemplo),
+    'logos', coalesce((select jsonb_agg(jsonb_build_object('nome', nome, 'logo', logo) order by criado_em)
+                       from marcas
+                       where no_site and not exemplo and situacao = 'cliente' and logo like 'https://%'), '[]'::jsonb)
+  )
+$$;
+revoke all on function public.marcas_do_site() from public;
+grant execute on function public.marcas_do_site() to anon, authenticated;
+
 -- Pronto. Se apareceu "Success. No rows returned", deu tudo certo.
