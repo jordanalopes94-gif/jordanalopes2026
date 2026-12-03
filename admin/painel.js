@@ -111,7 +111,8 @@
     calendario: ["titulo", "marca", "tipo", "data", "status", "exemplo"],
     campanhas: ["campanha", "cliente", "tipo", "status", "qtd", "valor", "prazo", "pagamento", "ativa", "favorita", "exemplo"],
     marcados: ["chave", "marcado"],
-    visitas: ["data", "pagina", "origem"]
+    visitas: ["data", "pagina", "origem"],
+    conteudo: ["chave", "valor"]
   };
   const tabelaOk = {};
 
@@ -172,7 +173,7 @@
 
   /* ---------- ESTADO ---------- */
   const E = {
-    videos: [], marcas: [], calendario: [], campanhas: [], visitas: [], marcados: new Set(),
+    videos: [], marcas: [], calendario: [], campanhas: [], visitas: [], marcados: new Set(), conteudo: [], textosEdit: {},
     marcasUI: { busca: "", situacao: "todas" },
     calUI: { ano: new Date().getFullYear(), mes: new Date().getMonth(), filtro: "todos" },
     campUI: { filtro: "todas", busca: "", col: "prazo", dir: 1 },
@@ -182,10 +183,11 @@
 
   async function carregarTudo() {
     const desde = somaDias(hoje(), -13);
-    const [v, m, c, p, mk, vi] = await Promise.all([
+    const [v, m, c, p, mk, vi, ct] = await Promise.all([
       ler("videos"), ler("marcas"), ler("calendario"), ler("campanhas"), ler("marcados"),
-      ler("visitas", (q) => q.gte("data", desde))
+      ler("visitas", (q) => q.gte("data", desde)), ler("conteudo")
     ]);
+    E.conteudo = ct;
     E.videos = v; E.marcas = m; E.calendario = c; E.campanhas = p; E.visitas = vi;
     E.marcados = new Set(mk.filter((x) => x.marcado !== false).map((x) => x.chave));
     ordenarVideos();
@@ -1010,11 +1012,176 @@
   }
 
   /* =====================================================================
+     ABA 6. TEXTOS DO SITE (tabela "conteudo")
+     Cada parte do site vira uma lista de linhas pra editar.
+     ===================================================================== */
+  const VR = [["valor", "Número", ""], ["rotulo", "Texto", ""]];
+  const TEXTOS = [
+    { chave: "numerosCapa", titulo: "Números da capa", ajuda: "Os números que aparecem logo no começo do site.", campos: VR },
+    { chave: "alcance", titulo: "Alcance e impacto", ajuda: "Os quadradinhos da faixa escura de alcance.", campos: VR },
+    { chave: "publico", titulo: "Público", ajuda: "Um bloco por grupo. Em cada linha: nome, dois pontos e a porcentagem. Exemplo: 25 a 34: 42,5", tipo: "grupos",
+      campos: [["grupo", "Grupo", ""], ["itens", "Linhas (nome: porcentagem)", "linhas"]] },
+    { chave: "interesses", titulo: "Interesses do público", ajuda: "As etiquetas embaixo do público.", tipo: "textos", campos: [["t", "Interesse", ""]] },
+    { chave: "conversoes", titulo: "Conversões", ajuda: "Os números do cartão de vendas no orgânico.", campos: VR },
+    { chave: "impulsionadoPor", titulo: "Impulsionado por", ajuda: "As etiquetas do cartão de conversões.", tipo: "textos", campos: [["t", "Texto", ""]] },
+    { chave: "metricas", titulo: "Métricas com contador", ajuda: "Os números que sobem animados. Em Número, só o número, sem ponto (exemplo: 26700).",
+      campos: [["prefixo", "Antes", "curto"], ["valor", "Número", "num"], ["sufixo", "Depois", "curto"], ["rotulo", "Texto", ""]] },
+    { chave: "resultados", titulo: "Resultados de campanha", ajuda: "O primeiro aparece grande, com as fotos da série. Os outros viram cartões menores.",
+      campos: [["destaque", "Destaque", ""], ["titulo", "Título", ""], ["texto", "Texto", "longo"]] },
+    { chave: "depoimentos", titulo: "Depoimentos", ajuda: "Os elogios de marcas e do público.",
+      campos: [["texto", "Depoimento", "longo"], ["nome", "Nome", ""], ["empresa", "Empresa ou contexto", ""]] },
+    { chave: "servicos", titulo: "Serviços", ajuda: "Os serviços, sem valores.", campos: [["titulo", "Serviço", ""], ["descricao", "Descrição", "longo"]] },
+    { chave: "formatos", titulo: "Formatos de trabalho", ajuda: "Os cartões de formatos, com um emoji cada.",
+      campos: [["icone", "Emoji", "curto"], ["titulo", "Título", ""], ["texto", "Texto", "longo"]] },
+    { chave: "processo", titulo: "Processo criativo", ajuda: "As etapas, na ordem. O número de cada uma é feito sozinho.", campos: [["titulo", "Etapa", ""], ["texto", "Texto", "longo"]] },
+    { chave: "usoConteudo", titulo: "Uso do conteúdo", ajuda: "Onde a marca pode usar o vídeo.", tipo: "pares", campos: [["a", "Emoji", "curto"], ["b", "Texto", ""]] },
+    { chave: "equipamentos", titulo: "Equipamentos", ajuda: "O que você usa pra gravar e editar.", tipo: "pares", campos: [["a", "Emoji", "curto"], ["b", "Texto", ""]] },
+    { chave: "estrategia", titulo: "Como eu monto a sua campanha", ajuda: "As colunas da estratégia. Em Itens, um por linha.", tipo: "estrategia",
+      campos: [["titulo", "Coluna", ""], ["itens", "Itens (um por linha)", "linhas"]] }
+  ];
+
+  /* do formato do site pra linhas de edição, e de volta */
+  function paraLinhas(sec, valor) {
+    if (sec.tipo === "textos") return (Array.isArray(valor) ? valor : []).map((t) => ({ t: String(t) }));
+    if (sec.tipo === "pares") return (Array.isArray(valor) ? valor : []).map((p) => ({ a: String((p || [])[0] || ""), b: String((p || [])[1] || "") }));
+    if (sec.tipo === "estrategia") return (Array.isArray(valor) ? valor : []).map((e) => ({ titulo: String(e.titulo || ""), itens: (e.itens || []).join("\n") }));
+    if (sec.tipo === "grupos") return Object.entries(valor && typeof valor === "object" && !Array.isArray(valor) ? valor : {})
+      .map(([g, itens]) => ({ grupo: g, itens: (itens || []).map((i) => `${i[0]}: ${String(i[1]).replace(".", ",")}`).join("\n") }));
+    return (Array.isArray(valor) ? valor : []).map((o) => Object.assign({}, o));
+  }
+  function deLinhas(sec, linhas) {
+    const vazia = (l) => sec.campos.every(([c]) => String(l[c] == null ? "" : l[c]).trim() === "");
+    const cheias = linhas.filter((l) => !vazia(l));
+    if (sec.tipo === "textos") return cheias.map((l) => String(l.t).trim());
+    if (sec.tipo === "pares") return cheias.map((l) => [String(l.a).trim(), String(l.b).trim()]);
+    if (sec.tipo === "estrategia") return cheias.map((l) => ({ titulo: String(l.titulo).trim(), itens: String(l.itens || "").split("\n").map((x) => x.trim()).filter(Boolean) }));
+    if (sec.tipo === "grupos") {
+      const obj = {};
+      for (const l of cheias) {
+        const itens = String(l.itens || "").split("\n").map((x) => x.trim()).filter(Boolean).map((x) => {
+          const k = x.lastIndexOf(":");
+          const numero = k < 0 ? NaN : Number(x.slice(k + 1).trim().replace("%", "").replace(",", "."));
+          if (!Number.isFinite(numero)) throw new Error(`No grupo "${l.grupo}", a linha "${x}" precisa terminar com dois pontos e a porcentagem.`);
+          return [x.slice(0, k).trim(), numero];
+        });
+        if (itens.length) obj[String(l.grupo).trim() || "Grupo"] = itens;
+      }
+      return obj;
+    }
+    return cheias.map((l) => {
+      const o = Object.assign({}, l);
+      sec.campos.forEach(([c, , t]) => { o[c] = t === "num" ? num(String(l[c]).replace(/\./g, "").replace(",", ".")) : String(l[c] == null ? "" : l[c]).trim(); });
+      return o;
+    });
+  }
+
+  function telaTextos(el) {
+    if (tabelaOk.conteudo === false) { el.innerHTML = `<p class="vazio">A tabela de textos não abriu. Veja o aviso lá em cima.</p>`; return; }
+    E.textosEdit = E.textosEdit || {};
+    el.innerHTML = `
+      <p class="ajuda" style="font-size:12.5px;color:var(--tinta-suave);margin-bottom:12px">Tudo que você salvar aqui aparece no site na hora, sem publicar de novo. Linhas vazias são ignoradas.
+        <a class="link-ig" href="../" target="_blank" rel="noopener">Abrir o site</a></p>
+      ${TEXTOS.map((sec) => `<details class="sanfona" data-texto="${sec.chave}" ${E.chkUI.abertas.has("t:" + sec.chave) ? "open" : ""}>
+        <summary><span class="emo" aria-hidden="true"></span><h3>${esc(sec.titulo)}</h3>
+          <span class="lado"><span class="pilula amarelo" data-sujo hidden>não salvo</span><span class="pilula cinza" data-conta></span>${IC.descer}</span>
+          <p>${esc(sec.ajuda)}</p></summary>
+        <div class="corpo" data-corpo></div>
+      </details>`).join("")}`;
+    TEXTOS.forEach((sec) => desenharSecaoTexto(el, sec));
+    el.addEventListener("toggle", (e) => {
+      const d = e.target.closest && e.target.closest("details[data-texto]");
+      if (d) { const k = "t:" + d.dataset.texto; if (d.open) E.chkUI.abertas.add(k); else E.chkUI.abertas.delete(k); }
+    }, true);
+  }
+  function linhasSalvas(sec) { const r = E.conteudo.find((c) => c.chave === sec.chave); return paraLinhas(sec, r ? r.valor : null); }
+
+  function desenharSecaoTexto(el, sec) {
+    const det = el.querySelector(`details[data-texto="${sec.chave}"]`);
+    const corpo = det.querySelector("[data-corpo]");
+    if (!E.textosEdit[sec.chave]) E.textosEdit[sec.chave] = { linhas: linhasSalvas(sec), sujo: false };
+    const ed = E.textosEdit[sec.chave];
+    const colunas = sec.campos.map(([, , t]) => t === "curto" ? "70px" : t === "num" ? "110px" : t === "longo" || t === "linhas" ? "2fr" : "1fr").join(" ") + " auto";
+    const salvo = E.conteudo.some((c) => c.chave === sec.chave);
+    corpo.innerHTML = `
+      ${salvo ? "" : `<p class="faixa-aviso info" style="margin-top:12px">Esta parte ainda não está no banco, então o site mostra o texto antigo. Rode o banco.sql de novo ou preencha aqui e salve.</p>`}
+      <div class="linhas-texto">${ed.linhas.map((l, i) => `
+        <div class="linha-texto" style="grid-template-columns:${colunas}" data-i="${i}">
+          ${sec.campos.map(([c, rot, t]) => `<label class="campo"><span>${esc(rot)}</span>${t === "longo" || t === "linhas"
+            ? `<textarea data-campo="${c}" rows="${t === "linhas" ? 4 : 2}">${esc(l[c])}</textarea>`
+            : `<input type="text" data-campo="${c}" value="${esc(l[c] == null ? "" : l[c])}" ${t === "num" ? 'inputmode="numeric"' : ""}>`}</label>`).join("")}
+          <div class="acoes-linha">
+            <button type="button" class="icone-btn" data-mover="-1" aria-label="Subir" title="Subir" ${i === 0 ? "disabled" : ""}>↑</button>
+            <button type="button" class="icone-btn" data-mover="1" aria-label="Descer" title="Descer" ${i === ed.linhas.length - 1 ? "disabled" : ""}>↓</button>
+            <button type="button" class="icone-btn" data-tirar aria-label="Tirar esta linha" title="Tirar esta linha">${IC.apagar}</button>
+          </div>
+        </div>`).join("") || `<p class="vazio">Nenhuma linha. Clique em "Adicionar linha".</p>`}</div>
+      <div class="rodape-texto">
+        <button type="button" class="botao" data-add>${IC.mais} Adicionar linha</button>
+        <span class="espaco" style="flex:1"></span>
+        <button type="button" class="botao" data-desfazer ${ed.sujo ? "" : "disabled"}>Desfazer</button>
+        <button type="button" class="botao principal" data-salvar ${ed.sujo ? "" : "disabled"}>Salvar</button>
+      </div>`;
+    det.querySelector("[data-conta]").textContent = plural(ed.linhas.length, "linha", "linhas");
+    det.querySelector("[data-sujo]").hidden = !ed.sujo;
+
+    const marcarSujo = () => {
+      ed.sujo = true;
+      det.querySelector("[data-sujo]").hidden = false;
+      corpo.querySelector("[data-salvar]").disabled = false;
+      corpo.querySelector("[data-desfazer]").disabled = false;
+    };
+    corpo.oninput = (e) => {
+      const campo = e.target.closest("[data-campo]"); if (!campo) return;
+      ed.linhas[Number(campo.closest("[data-i]").dataset.i)][campo.dataset.campo] = campo.value;
+      marcarSujo();
+    };
+    corpo.onclick = async (e) => {
+      const linha = e.target.closest("[data-i]");
+      const i = linha ? Number(linha.dataset.i) : -1;
+      if (e.target.closest("[data-mover]")) {
+        const j = i + Number(e.target.closest("[data-mover]").dataset.mover);
+        if (j < 0 || j >= ed.linhas.length) return;
+        [ed.linhas[i], ed.linhas[j]] = [ed.linhas[j], ed.linhas[i]];
+        ed.sujo = true; desenharSecaoTexto(el, sec); return;
+      }
+      if (e.target.closest("[data-tirar]")) { ed.linhas.splice(i, 1); ed.sujo = true; desenharSecaoTexto(el, sec); return; }
+      if (e.target.closest("[data-add]")) {
+        ed.linhas.push(Object.fromEntries(sec.campos.map(([c]) => [c, ""])));
+        ed.sujo = true; desenharSecaoTexto(el, sec);
+        const ult = corpo.querySelector(".linha-texto:last-child [data-campo]"); if (ult) ult.focus();
+        return;
+      }
+      if (e.target.closest("[data-desfazer]")) { E.textosEdit[sec.chave] = null; desenharSecaoTexto(el, sec); return; }
+      if (e.target.closest("[data-salvar]")) {
+        let valor;
+        try { valor = deLinhas(sec, ed.linhas); } catch (err) { recado(err.message, true); return; }
+        if ((Array.isArray(valor) && !valor.length) || (!Array.isArray(valor) && !Object.keys(valor).length)) {
+          recado("Deixe pelo menos uma linha preenchida. Vazia, o site volta a mostrar o texto antigo.", true); return;
+        }
+        const b = e.target.closest("[data-salvar]"); b.disabled = true; b.textContent = "Salvando...";
+        try {
+          const { data, error } = await sb.from("conteudo").upsert({ chave: sec.chave, valor, atualizado_em: new Date().toISOString() }).select();
+          if (error) throw error;
+          if (!data || !data.length) throw { code: "42501", message: "row-level security" };
+          E.conteudo = E.conteudo.filter((c) => c.chave !== sec.chave).concat(data[0]);
+          E.textosEdit[sec.chave] = null;
+          recado("Salvo. O site já mostra assim.");
+          desenharSecaoTexto(el, sec);
+        } catch (err) {
+          recado(explicarErro(err, "conteudo").texto, true);
+          b.disabled = false; b.textContent = "Salvar";
+        }
+      }
+    };
+  }
+
+  /* =====================================================================
      3. MENU, ABAS E SAIR
      ===================================================================== */
   const ABAS = {
     portfolio: ["Portfólio", telaPortfolio],
     marcas: ["Marcas", telaMarcas],
+    textos: ["Textos do site", telaTextos],
     calendario: ["Calendário", telaCalendario],
     campanhas: ["Campanhas", telaCampanhas],
     checklist: ["Checklist do portfólio", telaChecklist]

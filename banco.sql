@@ -133,6 +133,18 @@ create table if not exists public.visitas (
 
 
 -- ---------------------------------------------------------------------
+-- BLOCO 7B. Tabela "conteudo": os textos e números do site
+-- Cada parte do site (números da capa, alcance, depoimentos...) fica
+-- numa linha, guardada com uma chave e o conteúdo dela.
+-- ---------------------------------------------------------------------
+create table if not exists public.conteudo (
+  chave          text primary key,
+  valor          jsonb not null,
+  atualizado_em  timestamptz not null default now()
+);
+
+
+-- ---------------------------------------------------------------------
 -- BLOCO 8. A TRANCA (RLS, Row Level Security)
 -- Liga a tranca em TODAS as tabelas. Com ela ligada, o banco recusa
 -- tudo que não tiver uma regra liberando.
@@ -143,13 +155,14 @@ alter table public.calendario enable row level security;
 alter table public.campanhas  enable row level security;
 alter table public.marcados   enable row level security;
 alter table public.visitas    enable row level security;
+alter table public.conteudo   enable row level security;
 
 -- Tira tudo de quem não está logado ("anon") e devolve só o necessário.
 revoke all on public.videos, public.marcas, public.calendario,
-              public.campanhas, public.marcados, public.visitas from anon;
+              public.campanhas, public.marcados, public.visitas, public.conteudo from anon;
 grant insert on public.marcas, public.visitas to anon;
 grant all on public.videos, public.marcas, public.calendario,
-              public.campanhas, public.marcados, public.visitas
+              public.campanhas, public.marcados, public.visitas, public.conteudo
               to authenticated;
 
 -- As regras só são criadas se ainda não existirem. Assim dá pra rodar o
@@ -161,7 +174,7 @@ begin
   -- Regra principal: só você, logada, lê, cria, edita e apaga.
   -- Mesmo que outra pessoa consiga criar uma conta, ela não vê nada,
   -- porque a regra confere o seu e-mail.
-  foreach t in array array['videos', 'marcas', 'calendario', 'campanhas', 'marcados', 'visitas'] loop
+  foreach t in array array['videos', 'marcas', 'calendario', 'campanhas', 'marcados', 'visitas', 'conteudo'] loop
     if not exists (select 1 from pg_policies where schemaname = 'public' and tablename = t and policyname = 'so eu') then
       execute format('create policy "so eu" on public.%I for all to authenticated using (public.sou_eu()) with check (public.sou_eu())', t);
     end if;
@@ -330,5 +343,46 @@ select * from (values
   ('Pet, infantil, mercado, apps e mais', 'videos/outros-variados-13.mp4', 'Outros', 'Pet, infantil, mercado, apps e mais', '', '', 790)
 ) as v(titulo, link, nicho, formato, marca, destaque, ordem)
 where not exists (select 1 from public.videos where not exemplo);
+
+
+-- ---------------------------------------------------------------------
+-- BLOCO 12. A vitrine dos textos do site
+-- O site lê os textos por esta função. A tabela continua trancada.
+-- ---------------------------------------------------------------------
+create or replace function public.conteudo_do_site()
+returns table (chave text, valor jsonb)
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select c.chave, c.valor from public.conteudo c
+$$;
+revoke all on function public.conteudo_do_site() from public;
+grant execute on function public.conteudo_do_site() to anon, authenticated;
+
+
+-- ---------------------------------------------------------------------
+-- BLOCO 13. Os textos e números que JÁ estão no seu site
+-- Só entram as partes que ainda não estão salvas, então o que você
+-- editar no painel nunca é trocado se rodar este arquivo de novo.
+-- ---------------------------------------------------------------------
+insert into public.conteudo (chave, valor) values
+  ('numerosCapa', $json$[{"valor": "+105", "rotulo": "marcas e eventos atendidos em 2026"}, {"valor": "+300", "rotulo": "vídeos entregues em 2026"}, {"valor": "+1,2M", "rotulo": "views em um só vídeo em 2026"}]$json$::jsonb),
+  ('alcance', $json$[{"valor": "60 mil", "rotulo": "seguidores no Instagram"}, {"valor": "+9 mi", "rotulo": "no TikTok"}, {"valor": "50 mil", "rotulo": "média de visualizações por vídeo"}, {"valor": "16,6 mi", "rotulo": "de alcance mensal"}, {"valor": "78%", "rotulo": "do público é feminino"}, {"valor": "MG, SP e GO", "rotulo": "principais regiões"}]$json$::jsonb),
+  ('publico', $json${"Faixa etária": [["25 a 34", 42.5], ["18 a 24", 21.6], ["35 a 44", 21.5], ["45 a 54", 7]], "Gênero": [["Mulheres", 78], ["Homens", 22]], "Cidades": [["São Paulo", 2.5], ["Nepomuceno", 1.7], ["Belo Horizonte", 1.1], ["Goiânia", 1]], "Países": [["Brasil", 98.7], ["Estados Unidos", 0.4], ["Paraguai", 0.2], ["Portugal", 0.2]]}$json$::jsonb),
+  ('interesses', $json$["Lifestyle", "Eventos e experiências", "Moda e identidade", "Marcas com posicionamento claro", "Produtos integrados à rotina"]$json$::jsonb),
+  ('conversoes', $json$[{"valor": "38", "rotulo": "vídeos que geraram venda"}, {"valor": "184,3 mil", "rotulo": "visualizações"}, {"valor": "26,7 mil", "rotulo": "cliques no link"}, {"valor": "293", "rotulo": "pedidos"}, {"valor": "323", "rotulo": "itens vendidos"}, {"valor": "289", "rotulo": "compradores"}]$json$::jsonb),
+  ('impulsionadoPor', $json$["Confiança do público", "Linguagem natural", "Leitura de comportamento", "Chamada pra ação estratégica"]$json$::jsonb),
+  ('metricas', $json$[{"valor": 105, "prefixo": "+", "sufixo": "", "rotulo": "marcas e eventos atendidos em 2026"}, {"valor": 300, "prefixo": "+", "sufixo": "", "rotulo": "vídeos entregues em 2026"}, {"valor": 26700, "prefixo": "", "sufixo": "", "rotulo": "cliques no link em parcerias"}, {"valor": 323, "prefixo": "", "sufixo": "", "rotulo": "itens vendidos pelo meu link"}]$json$::jsonb),
+  ('resultados', $json$[{"destaque": "+3,4 milhões de views", "titulo": "Missão Barretos 2026", "texto": "Série gravada na Festa do Peão de Barretos, 100% no orgânico. Só esses 5 vídeos somam mais de 3,4 milhões de views, e a série tem outros episódios, então o total é ainda maior. A estratégia: acompanhar um assunto que o público inteiro está vivendo, com gancho forte e bastidor real.", "chips": [["fotos/barretos-1.webp", "437 mil"], ["fotos/barretos-2.webp", "1,2 mi"], ["fotos/barretos-3.webp", "599 mil"], ["fotos/barretos-4.webp", "529 mil"], ["fotos/barretos-5.webp", "636 mil"]], "capa": "fotos/barretos-print.webp"}, {"destaque": "323 itens", "titulo": "Vendas no orgânico", "texto": "26,7 mil cliques, 293 pedidos e 323 itens vendidos em parcerias com link, sem anúncio pago."}, {"destaque": "190 pedidos", "titulo": "Cupom Gocase", "texto": "190 pedidos feitos com o meu cupom em um mês de parceria com a Gocase."}]$json$::jsonb),
+  ('depoimentos', $json$[{"texto": "Acabei de ver, aprovadíssima! Você é incrível, amamos. Arrasou!", "nome": "Equipe BN", "empresa": "BN, suplementos (creatina)"}, {"texto": "Essa calça é de onde?", "nome": "Comentário do público", "empresa": "Reels de look pra Barretos"}, {"texto": "Amei demais esse look.", "nome": "Comentário do público", "empresa": "Reels de look pra Barretos"}, {"texto": "Amo vídeos assim de looks.", "nome": "Comentário do público", "empresa": "Reels de look pra Barretos"}, {"texto": "Ficou lindo esse look!", "nome": "Comentário do público", "empresa": "Reels de look country"}, {"texto": "Esse look está um arraso!", "nome": "Comentário do público", "empresa": "Reels de look country"}, {"texto": "Eu amei o look.", "nome": "Comentário do público", "empresa": "Reels de look country"}, {"texto": "Arrasou, amei seu look!", "nome": "Comentário do público", "empresa": "Reels de look pra Barretos"}]$json$::jsonb),
+  ('servicos', $json$[{"titulo": "Vídeo UGC", "descricao": "Vídeo vertical gravado por mim, com roteiro aprovado, pra você usar nas redes da sua marca."}, {"titulo": "Corte para anúncio", "descricao": "Versões curtas do mesmo vídeo, com ganchos diferentes, prontas pro tráfego pago."}, {"titulo": "Fotos do produto", "descricao": "Fotos de identidade visual com luz natural e contexto real, pro feed, site e anúncios."}, {"titulo": "Unboxing", "descricao": "Primeira impressão de verdade: abrir, mostrar detalhes e contar o que achei."}, {"titulo": "Publicação no meu perfil", "descricao": "Reels, Stories ou carrossel postado em collab com a sua marca, no orgânico."}, {"titulo": "Pacote mensal", "descricao": "Presença constante: conteúdos todo mês, com exclusividade no segmento durante o contrato."}]$json$::jsonb),
+  ('formatos', $json$[{"icone": "🎤", "titulo": "Comunicação", "texto": "Entrevistas com artistas, apresentações de palco e conteúdos ao vivo com comunicação clara e estratégica."}, {"icone": "📷", "titulo": "UGC", "texto": "Conteúdos autênticos em vídeo e imagem, focados em performance e conexão."}, {"icone": "🎬", "titulo": "Reels", "texto": "Vídeos criativos pra alcance e engajamento nas redes sociais."}, {"icone": "📱", "titulo": "Stories", "texto": "Conteúdos espontâneos pra interação e ação do público."}, {"icone": "📣", "titulo": "Conteúdo pra campanhas", "texto": "Materiais estratégicos pra lançamentos e ativações."}, {"icone": "🤠", "titulo": "Presença em eventos", "texto": "Cobertura e quadros especiais em eventos ao vivo, de rodeios a lançamentos."}]$json$::jsonb),
+  ('processo', $json$[{"titulo": "Briefing", "texto": "Entender os objetivos da marca, a mensagem principal, o público e o formato ideal do conteúdo."}, {"titulo": "Ideia e roteiro", "texto": "Criar um conceito com uma narrativa que conecta o produto a quem assiste. Você aprova antes de gravar."}, {"titulo": "Produção", "texto": "Gravação com atenção à estética, enquadramento, luz, áudio e fala natural, em 4K e modo cinema."}, {"titulo": "Edição", "texto": "Edição profissional e estratégica, com ritmo, cortes, trilha, efeitos sonoros e ajustes finais."}, {"titulo": "Entrega", "texto": "Envio do material final pelo Google Drive, com orientação de uso pra anúncios, redes sociais ou campanhas."}]$json$::jsonb),
+  ('usoConteudo', $json$[["💬", "Redes sociais da marca"], ["📣", "Campanhas digitais"], ["🎯", "Anúncios pagos"], ["🚩", "Fortalecimento de branding"], ["🗂️", "Materiais institucionais"]]$json$::jsonb),
+  ('equipamentos', $json$[["📱", "iPhone"], ["🎙️", "Microfone sem fio"], ["💡", "Luz de LED"], ["📷", "Câmera Canon"], ["⭕", "Ring light com tripé"], ["🤳", "Suporte que segue o rosto"], ["📲", "iPad"], ["🎚️", "Estabilizador"], ["🎨", "Canva"], ["✂️", "CapCut"], ["🖼️", "Lightroom"]]$json$::jsonb),
+  ('estrategia', $json$[{"titulo": "Objetivo da campanha", "itens": ["Posicionamento", "Reconhecimento", "Conversão"]}, {"titulo": "Período de ativação", "itens": ["Mensal", "Sazonal", "Eventos específicos", "Recebidos", "Campanhas"]}, {"titulo": "Formato de entrega", "itens": ["Reels", "Stories", "Cobertura", "Ativações"]}, {"titulo": "Exclusividade", "itens": ["Categoria", "Segmento"]}, {"titulo": "Presença estratégica", "itens": ["Barretos", "Festivais sertanejos", "Encontros off-road", "Rodeios", "Cavalgadas", "Inaugurações", "Lançamentos", "Shows", "Restaurantes"]}]$json$::jsonb)
+on conflict (chave) do nothing;
 
 -- Pronto. Se apareceu "Success. No rows returned", deu tudo certo.

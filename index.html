@@ -1263,7 +1263,7 @@
    ===================================================================== */
 
 /* Três números curtos da capa */
-const numerosCapa = [
+let numerosCapa = [
   { valor: "+105",  rotulo: "marcas e eventos atendidos em 2026" },
   { valor: "+300",  rotulo: "vídeos entregues em 2026" },
   { valor: "+1,2M", rotulo: "views em um só vídeo em 2026" }
@@ -1400,7 +1400,7 @@ let nichosTrabalhos = [
 ];
 
 /* Seis serviços (sem valores) */
-const servicos = [
+let servicos = [
   { titulo:"Vídeo UGC", descricao:"Vídeo vertical gravado por mim, com roteiro aprovado, pra você usar nas redes da sua marca." },
   { titulo:"Corte para anúncio", descricao:"Versões curtas do mesmo vídeo, com ganchos diferentes, prontas pro tráfego pago." },
   { titulo:"Fotos do produto", descricao:"Fotos de identidade visual com luz natural e contexto real, pro feed, site e anúncios." },
@@ -1411,7 +1411,7 @@ const servicos = [
 
 /* Quatro métricas com contador animado.
    valor: só o número. prefixo e sufixo aparecem antes e depois. */
-const metricas = [
+let metricas = [
   { valor:105,    prefixo:"+", sufixo:"", rotulo:"marcas e eventos atendidos em 2026" },
   { valor:300,    prefixo:"+", sufixo:"", rotulo:"vídeos entregues em 2026" },
   { valor:26700,  prefixo:"",  sufixo:"", rotulo:"cliques no link em parcerias" },
@@ -1419,7 +1419,7 @@ const metricas = [
 ];
 
 /* Três resultados de campanha. O primeiro aparece grande, com as etiquetas de números ("chips"). */
-const resultados = [
+let resultados = [
   {
     destaque:"+3,4 milhões de views",
     titulo:"Missão Barretos 2026",
@@ -1435,7 +1435,7 @@ const resultados = [
 /* Quatro depoimentos. O primeiro é da marca BN (print do seu Canva).
    Os outros três são comentários reais do público no Reels de look pra Barretos (sem o @ das pessoas).
    Quando tiver elogio de outra marca, troque um deles: texto, nome e empresa. */
-const depoimentos = [
+let depoimentos = [
   { texto:"Acabei de ver, aprovadíssima! Você é incrível, amamos. Arrasou!", nome:"Equipe BN", empresa:"BN, suplementos (creatina)" },
   { texto:"Essa calça é de onde?", nome:"Comentário do público", empresa:"Reels de look pra Barretos" },
   { texto:"Amei demais esse look.", nome:"Comentário do público", empresa:"Reels de look pra Barretos" },
@@ -1455,7 +1455,7 @@ const printsComentarios = [
 ];
 
 /* ALCANCE E IMPACTO (do seu Canva) */
-const alcance = [
+let alcance = [
   { valor:"60 mil",  rotulo:"seguidores no Instagram" },
   { valor:"+9 mi",   rotulo:"no TikTok" },
   { valor:"50 mil",  rotulo:"média de visualizações por vídeo" },
@@ -1464,16 +1464,16 @@ const alcance = [
   { valor:"MG, SP e GO", rotulo:"principais regiões" }
 ];
 /* Público: cada item é [nome, porcentagem] */
-const publico = {
+let publico = {
   "Faixa etária": [["25 a 34", 42.5], ["18 a 24", 21.6], ["35 a 44", 21.5], ["45 a 54", 7.0]],
   "Gênero":       [["Mulheres", 78.0], ["Homens", 22.0]],
   "Cidades":      [["São Paulo", 2.5], ["Nepomuceno", 1.7], ["Belo Horizonte", 1.1], ["Goiânia", 1.0]],
   "Países":       [["Brasil", 98.7], ["Estados Unidos", 0.4], ["Paraguai", 0.2], ["Portugal", 0.2]]
 };
-const interesses = ["Lifestyle", "Eventos e experiências", "Moda e identidade", "Marcas com posicionamento claro", "Produtos integrados à rotina"];
+let interesses = ["Lifestyle", "Eventos e experiências", "Moda e identidade", "Marcas com posicionamento claro", "Produtos integrados à rotina"];
 
 /* CONVERSÕES: vendas no orgânico, por parcerias com link (sem valores em reais) */
-const conversoes = [
+let conversoes = [
   { valor:"38",        rotulo:"vídeos que geraram venda" },
   { valor:"184,3 mil", rotulo:"visualizações" },
   { valor:"26,7 mil",  rotulo:"cliques no link" },
@@ -1481,10 +1481,10 @@ const conversoes = [
   { valor:"323",       rotulo:"itens vendidos" },
   { valor:"289",       rotulo:"compradores" }
 ];
-const impulsionadoPor = ["Confiança do público", "Linguagem natural", "Leitura de comportamento", "Chamada pra ação estratégica"];
+let impulsionadoPor = ["Confiança do público", "Linguagem natural", "Leitura de comportamento", "Chamada pra ação estratégica"];
 
 /* FORMATOS DE TRABALHO */
-const formatos = [
+let formatos = [
   { icone:"🎤", titulo:"Comunicação", texto:"Entrevistas com artistas, apresentações de palco e conteúdos ao vivo com comunicação clara e estratégica." },
   { icone:"📷", titulo:"UGC", texto:"Conteúdos autênticos em vídeo e imagem, focados em performance e conexão." },
   { icone:"🎬", titulo:"Reels", texto:"Vídeos criativos pra alcance e engajamento nas redes sociais." },
@@ -1494,7 +1494,7 @@ const formatos = [
 ];
 
 /* PROCESSO CRIATIVO: as etapas, na ordem */
-const processo = [
+let processo = [
   { titulo:"Briefing", texto:"Entender os objetivos da marca, a mensagem principal, o público e o formato ideal do conteúdo." },
   { titulo:"Ideia e roteiro", texto:"Criar um conceito com uma narrativa que conecta o produto a quem assiste. Você aprova antes de gravar." },
   { titulo:"Produção", texto:"Gravação com atenção à estética, enquadramento, luz, áudio e fala natural, em 4K e modo cinema." },
@@ -1504,11 +1504,11 @@ const processo = [
 
 
 /* USO DO CONTEÚDO */
-const usoConteudo = [["💬","Redes sociais da marca"],["📣","Campanhas digitais"],["🎯","Anúncios pagos"],["🚩","Fortalecimento de branding"],["🗂️","Materiais institucionais"]];
+let usoConteudo = [["💬","Redes sociais da marca"],["📣","Campanhas digitais"],["🎯","Anúncios pagos"],["🚩","Fortalecimento de branding"],["🗂️","Materiais institucionais"]];
 /* EQUIPAMENTOS */
-const equipamentos = [["📱","iPhone"],["🎙️","Microfone sem fio"],["💡","Luz de LED"],["📷","Câmera Canon"],["⭕","Ring light com tripé"],["🤳","Suporte que segue o rosto"],["📲","iPad"],["🎚️","Estabilizador"],["🎨","Canva"],["✂️","CapCut"],["🖼️","Lightroom"]];
+let equipamentos = [["📱","iPhone"],["🎙️","Microfone sem fio"],["💡","Luz de LED"],["📷","Câmera Canon"],["⭕","Ring light com tripé"],["🤳","Suporte que segue o rosto"],["📲","iPad"],["🎚️","Estabilizador"],["🎨","Canva"],["✂️","CapCut"],["🖼️","Lightroom"]];
 /* COMO EU MONTO A SUA CAMPANHA (sem valores) */
-const estrategia = [
+let estrategia = [
   { titulo:"Objetivo da campanha", itens:["Posicionamento","Reconhecimento","Conversão"] },
   { titulo:"Período de ativação", itens:["Mensal","Sazonal","Eventos específicos","Recebidos","Campanhas"] },
   { titulo:"Formato de entrega", itens:["Reels","Stories","Cobertura","Ativações"] },
@@ -1574,14 +1574,41 @@ function montarComBanco(linhas) {
     return { nome: g.nome, tema: fixo ? fixo.tema : "outros", frase: fixo ? fixo.frase : "", subs };
   });
 }
+/* TEXTOS DO PAINEL: números, alcance, depoimentos, serviços e o resto vêm da tabela "conteudo".
+   Cada parte só é trocada se o que veio do banco estiver no formato certo; senão fica a lista fixa acima. */
+function aplicarTextos(linhas) {
+  const v = {};
+  linhas.forEach((l) => { if (l && l.chave) v[l.chave] = l.valor; });
+  const ehLista = (x) => Array.isArray(x) && x.length > 0;
+  const texto = (x) => typeof x === "string" || typeof x === "number";
+  const objetos = (x, campos) => ehLista(x) && x.every((o) => o && typeof o === "object" && campos.every((c) => texto(o[c])));
+  const pares = (x) => ehLista(x) && x.every((o) => Array.isArray(o) && o.length >= 2 && texto(o[0]) && texto(o[1]));
+  const textos = (x) => ehLista(x) && x.every(texto);
+  if (objetos(v.numerosCapa, ["valor", "rotulo"])) numerosCapa = v.numerosCapa;
+  if (objetos(v.alcance, ["valor", "rotulo"])) alcance = v.alcance;
+  if (objetos(v.conversoes, ["valor", "rotulo"])) conversoes = v.conversoes;
+  if (objetos(v.servicos, ["titulo", "descricao"])) servicos = v.servicos;
+  if (objetos(v.depoimentos, ["texto", "nome", "empresa"])) depoimentos = v.depoimentos;
+  if (objetos(v.formatos, ["icone", "titulo", "texto"])) formatos = v.formatos;
+  if (objetos(v.processo, ["titulo", "texto"])) processo = v.processo;
+  if (objetos(v.resultados, ["destaque", "titulo", "texto"])) resultados = v.resultados.map((r, i) => i === 0 ? Object.assign({ chips: [], capa: "" }, resultados[0] || {}, r) : r);
+  if (objetos(v.metricas, ["valor", "rotulo"])) metricas = v.metricas.map((m) => ({ valor: Number(String(m.valor).replace(/\./g, "").replace(",", ".")) || 0, prefixo: m.prefixo || "", sufixo: m.sufixo || "", rotulo: m.rotulo }));
+  if (textos(v.interesses)) interesses = v.interesses;
+  if (textos(v.impulsionadoPor)) impulsionadoPor = v.impulsionadoPor;
+  if (pares(v.usoConteudo)) usoConteudo = v.usoConteudo;
+  if (pares(v.equipamentos)) equipamentos = v.equipamentos;
+  if (ehLista(v.estrategia) && v.estrategia.every((e) => e && texto(e.titulo) && Array.isArray(e.itens))) estrategia = v.estrategia;
+  if (v.publico && typeof v.publico === "object" && !Array.isArray(v.publico) && Object.keys(v.publico).length &&
+      Object.values(v.publico).every((g) => ehLista(g) && g.every((i) => Array.isArray(i) && texto(i[0]) && Number.isFinite(Number(i[1])))))
+    publico = Object.fromEntries(Object.entries(v.publico).map(([k, g]) => [k, g.map((i) => [i[0], Number(i[1])])]));
+}
 await (async function lerVideosDoPainel() {
   const sb = window.banco ? window.banco() : null;
   if (!sb) return;
   try {
-    const resposta = await Promise.race([
-      sb.rpc("videos_do_site"),
-      new Promise((ok) => setTimeout(() => ok({ demorou: true }), 2500))
-    ]);
+    const espera = new Promise((ok) => setTimeout(() => ok([{ demorou: true }, { demorou: true }]), 2500));
+    const [resposta, textosBanco] = await Promise.race([Promise.all([sb.rpc("videos_do_site"), sb.rpc("conteudo_do_site")]), espera]);
+    if (textosBanco && !textosBanco.error && Array.isArray(textosBanco.data)) { try { aplicarTextos(textosBanco.data); } catch (e) { /* fica o fixo */ } }
     if (!resposta || resposta.demorou || resposta.error || !Array.isArray(resposta.data) || !resposta.data.length) return;
     montarComBanco(resposta.data);
   } catch (e) { /* sem banco: fica a lista fixa */ }
@@ -1863,7 +1890,7 @@ $("#lista-impulso").innerHTML = impulsionadoPor.map(i => `<li>${esc(i)}</li>`).j
 
 /* Formatos de trabalho e processo criativo */
 $("#lista-formatos").innerHTML = formatos.map(f => `
-  <li class="formato-card revelar"><span class="icone" aria-hidden="true">${f.icone}</span><h3>${esc(f.titulo)}</h3><p>${esc(f.texto)}</p></li>`).join("");
+  <li class="formato-card revelar"><span class="icone" aria-hidden="true">${esc(f.icone)}</span><h3>${esc(f.titulo)}</h3><p>${esc(f.texto)}</p></li>`).join("");
 $("#lista-processo").innerHTML = processo.map((p, i) => `
   <li class="etapa revelar"><span class="bola">${String(i + 1).padStart(2, "0")}</span><h3>${esc(p.titulo)}</h3><p>${esc(p.texto)}</p></li>`).join("");
 
@@ -2046,8 +2073,8 @@ const natalLigado = true;
 })();
 
 /* uso do conteúdo, equipamentos e estratégia */
-$("#lista-uso").innerHTML = usoConteudo.map(u => `<li><span aria-hidden="true">${u[0]}</span>${esc(u[1])}</li>`).join("");
-$("#lista-equip").innerHTML = equipamentos.map(u => `<li><span aria-hidden="true">${u[0]}</span>${esc(u[1])}</li>`).join("");
+$("#lista-uso").innerHTML = usoConteudo.map(u => `<li><span aria-hidden="true">${esc(u[0])}</span>${esc(u[1])}</li>`).join("");
+$("#lista-equip").innerHTML = equipamentos.map(u => `<li><span aria-hidden="true">${esc(u[0])}</span>${esc(u[1])}</li>`).join("");
 $("#lista-estrategia").innerHTML = estrategia.map((e, i) => `<div class="estr-col"><b><i>${String(i + 1).padStart(2, "0")}</i>${esc(e.titulo)}</b><ul>${e.itens.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>`).join("");
 
 /* Ano automático */

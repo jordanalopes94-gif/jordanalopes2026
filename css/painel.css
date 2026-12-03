@@ -319,3 +319,15 @@ dialog.janela::backdrop{background:rgba(33,27,23,.35)}
   details.sanfona > summary .lado .progresso{width:80px}
 }
 .apagada{color:var(--apagado)}
+
+/* textos do site */
+.linhas-texto{margin-top:10px}
+.linha-texto{display:grid;gap:8px;align-items:start;padding:10px 0;border-bottom:1px solid var(--fundo-2)}
+.linha-texto .campo{margin:0}
+.linha-texto .campo span{font-size:11px;font-weight:700;color:var(--apagado)}
+.linha-texto textarea{min-height:0;resize:vertical}
+.acoes-linha{display:flex;gap:2px;padding-top:18px}
+.acoes-linha .icone-btn:disabled{opacity:.3;cursor:default}
+.rodape-texto{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
+details.sanfona > summary .emo:empty{display:none}
+@media (max-width: 760px){ .linha-texto{grid-template-columns:1fr !important} .acoes-linha{padding-top:0} }
