@@ -1081,8 +1081,8 @@
     el.innerHTML = `
       <p class="ajuda" style="font-size:12.5px;color:var(--tinta-suave);margin-bottom:12px">Tudo que você salvar aqui aparece no site na hora, sem publicar de novo. Linhas vazias são ignoradas.
         <a class="link-ig" href="../" target="_blank" rel="noopener">Abrir o site</a></p>
-      ${TEXTOS.map((sec) => `<details class="sanfona" data-texto="${sec.chave}" ${E.chkUI.abertas.has("t:" + sec.chave) ? "open" : ""}>
-        <summary><span class="emo" aria-hidden="true"></span><h3>${esc(sec.titulo)}</h3>
+      ${TEXTOS.map((sec) => `<details class="sanfona sem-emoji" data-texto="${sec.chave}" ${E.chkUI.abertas.has("t:" + sec.chave) ? "open" : ""}>
+        <summary><h3>${esc(sec.titulo)}</h3>
           <span class="lado"><span class="pilula amarelo" data-sujo hidden>não salvo</span><span class="pilula cinza" data-conta></span>${IC.descer}</span>
           <p>${esc(sec.ajuda)}</p></summary>
         <div class="corpo" data-corpo></div>

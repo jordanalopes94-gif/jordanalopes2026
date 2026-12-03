@@ -329,5 +329,6 @@ dialog.janela::backdrop{background:rgba(33,27,23,.35)}
 .acoes-linha{display:flex;gap:2px;padding-top:18px}
 .acoes-linha .icone-btn:disabled{opacity:.3;cursor:default}
 .rodape-texto{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
-details.sanfona > summary .emo:empty{display:none}
+details.sanfona.sem-emoji > summary{grid-template-columns:1fr auto}
+details.sanfona.sem-emoji > summary p{grid-column:1}
 @media (max-width: 760px){ .linha-texto{grid-template-columns:1fr !important} .acoes-linha{padding-top:0} }
