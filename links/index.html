@@ -350,9 +350,10 @@
   if (location.hash === "#cupons") abrir("painel-cupons");
   if (location.hash === "#marca") abrir("painel-marca");
 
-  /* ---------- cupons ---------- */
-  const cupons = (window.CUPONS || []).filter(c => c && c.produto && c.link);
+  /* ---------- cupons: os do painel (aba Página de links) + os do arquivo cupons.js ---------- */
   const lista = $("#lista-cupons");
+  function desenharCupons(cupons) {
+  cupons = cupons.filter(c => c && c.produto && c.link);
   if (!cupons.length) {
     lista.innerHTML = '<div class="vazio"><p class="grande">em breve</p><p>Os achadinhos com cupom aparecem aqui.</p></div>';
   } else {
@@ -373,6 +374,38 @@
       </article>`;
     }).join("");
   }
+  }
+  const doArquivo = window.CUPONS || [];
+  desenharCupons(doArquivo);
+  (async () => {
+    const sb = window.banco ? window.banco() : null;
+    if (!sb) return;
+    try {
+      const { data, error } = await sb.rpc("cupons_do_site");
+      if (!error && data && data.length) desenharCupons(data.concat(doArquivo));
+    } catch (e) { /* fica com os do arquivo */ }
+  })();
+
+  /* ---------- registro de visita (aparece na aba Página de links do painel) ---------- */
+  (function registrarVisita() {
+    try {
+      if (sessionStorage.getItem("visitaLinks") === "sim") return;
+      if (Object.keys(localStorage).some(k => /^sb-.*-auth-token$/.test(k))) return; /* você logada no painel não conta */
+      sessionStorage.setItem("visitaLinks", "sim");
+    } catch (e) {}
+    const sb = window.banco ? window.banco() : null;
+    if (!sb) return;
+    const p = new URLSearchParams(location.search);
+    let origem = p.get("origem") || p.get("utm_source") || "";
+    if (!origem && document.referrer) {
+      try { const h = new URL(document.referrer).hostname.replace(/^www\./, ""); if (h !== location.hostname) origem = h; } catch (e) {}
+    }
+    const x = origem.toLowerCase();
+    const nome = /instagram|^ig$/.test(x) ? "Instagram" : /tiktok/.test(x) ? "TikTok" : /whatsapp|wa\.me|^zap$/.test(x) ? "WhatsApp"
+      : /facebook|fb\./.test(x) ? "Facebook" : /google/.test(x) ? "Google" : origem ? origem.slice(0, 60) : "Direto";
+    sb.from("visitas").insert({ pagina: (location.pathname || "/links/").slice(0, 200), origem: nome }).then(() => {}, () => {});
+  })();
+
   lista.addEventListener("click", async e => {
     const b = e.target.closest("[data-cupom]");
     if (!b) return;

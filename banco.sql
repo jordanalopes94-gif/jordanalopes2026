@@ -756,4 +756,48 @@ begin
 end
 $$;
 
+-- ---------------------------------------------------------------------
+-- BLOCO CUPONS. Os cupons e achadinhos da página de links
+-- produto, marca, cupom (o código), desconto (o que a marca deu),
+-- link (de compra), foto (endereço da imagem), ordem e visivel.
+-- A página de links só enxerga os visíveis, pela função cupons_do_site.
+-- ---------------------------------------------------------------------
+create table if not exists public.cupons (
+  id         uuid primary key default gen_random_uuid(),
+  produto    text not null default '',
+  marca      text not null default '',
+  cupom      text not null default '',
+  desconto   text not null default '',
+  link       text not null default '',
+  foto       text not null default '',
+  ordem      integer not null default 0,
+  visivel    boolean not null default true,
+  criado_em  timestamptz not null default now()
+);
+alter table public.cupons enable row level security;
+revoke all on public.cupons from anon;
+grant all on public.cupons to authenticated;
+do $$
+begin
+  if not exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'cupons' and policyname = 'so eu') then
+    create policy "so eu" on public.cupons for all to authenticated using (public.sou_eu()) with check (public.sou_eu());
+  end if;
+end
+$$;
+
+create or replace function public.cupons_do_site()
+returns table (produto text, marca text, cupom text, desconto text, link text, foto text, ordem integer)
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select c.produto, c.marca, c.cupom, c.desconto, c.link, c.foto, c.ordem
+  from public.cupons c
+  where c.visivel and c.produto <> '' and c.link ~* '^https?://'
+  order by c.ordem, c.criado_em
+$$;
+revoke all on function public.cupons_do_site() from public;
+grant execute on function public.cupons_do_site() to anon, authenticated;
+
 -- Pronto. Se apareceu "Success. No rows returned", deu tudo certo.

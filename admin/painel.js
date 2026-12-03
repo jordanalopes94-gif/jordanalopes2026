@@ -149,7 +149,8 @@
     vendas: ["marca_id", "mes", "qtd_vendas", "valor_vendido", "comissao", "obs"],
     anexos: ["marca_id", "campanha_id", "entrega_id", "tipo", "nome", "caminho", "link", "tamanho"],
     ajustes: ["chave", "valor"],
-    lancamentos: ["data", "tipo", "categoria", "descricao", "marca_id", "valor", "situacao", "recorrente", "ate", "obs"]
+    lancamentos: ["data", "tipo", "categoria", "descricao", "marca_id", "valor", "situacao", "recorrente", "ate", "obs"],
+    cupons: ["produto", "marca", "cupom", "desconto", "link", "foto", "ordem", "visivel"]
   };
   const tabelaOk = {};
 
@@ -211,7 +212,7 @@
   /* ---------- ESTADO ---------- */
   const E = {
     videos: [], marcas: [], calendario: [], campanhas: [], visitas: [], marcados: new Set(), conteudo: [], textosEdit: {},
-    pastas: [], referencias: [], ganchos: [], entregas: [], vendas: [], anexos: [], ajustes: [], roteiros: [], lancamentos: [],
+    pastas: [], referencias: [], ganchos: [], entregas: [], vendas: [], anexos: [], ajustes: [], roteiros: [], lancamentos: [], cupons: [],
     marcasUI: { busca: "", situacao: "todas", mes: "", data: "", status: "", estado: "todas", valorMin: "", ordem: "recentes" },
     refUI: { busca: "", nicho: "", cat: "", formato: "", assunto: "", abertos: new Set(), sub: "videos" },
     ganUI: { busca: "", tipo: "todos", nicho: "" },
@@ -224,12 +225,13 @@
 
   async function carregarTudo() {
     const desde = somaDias(hoje(), -13);
-    const [v, m, c, p, mk, vi, ct, pa, rf, ga, en, ve, an, aj, ro, la] = await Promise.all([
+    const [v, m, c, p, mk, vi, ct, pa, rf, ga, en, ve, an, aj, ro, la, cu] = await Promise.all([
       ler("videos"), ler("marcas"), ler("calendario"), ler("campanhas"), ler("marcados"),
       ler("visitas", (q) => q.gte("data", desde)), ler("conteudo"),
-      ler("pastas"), ler("referencias"), ler("ganchos"), ler("entregas"), ler("vendas"), ler("anexos"), ler("ajustes"), ler("roteiros"), ler("lancamentos")
+      ler("pastas"), ler("referencias"), ler("ganchos"), ler("entregas"), ler("vendas"), ler("anexos"), ler("ajustes"), ler("roteiros"), ler("lancamentos"),
+      ler("cupons")
     ]);
-    E.roteiros = ro; E.lancamentos = la;
+    E.roteiros = ro; E.lancamentos = la; E.cupons = cu; ordenarCupons();
     E.conteudo = ct;
     E.pastas = pa; E.referencias = rf; E.ganchos = ga; E.entregas = en; E.vendas = ve; E.anexos = an; E.ajustes = aj;
     E.videos = v; E.marcas = m; E.calendario = c; E.campanhas = p; E.visitas = vi;
@@ -237,6 +239,9 @@
     ordenarVideos();
   }
   const ordenarVideos = () => E.videos.sort((a, b) => num(a.ordem) - num(b.ordem) || compara(a.criado_em, b.criado_em));
+  const ordenarCupons = () => E.cupons.sort((a, b) => num(a.ordem) - num(b.ordem) || compara(a.criado_em, b.criado_em));
+  /* visitas da página de links (bio) x visitas do portfólio */
+  const ehLinks = (v) => /\/links(\/|\/index\.html)?$/.test(String(v.pagina || ""));
 
   /* ---------- JANELA (formulário de adicionar e editar) ---------- */
   const janela = $("#janela");
@@ -317,13 +322,14 @@
   function telaPortfolio(el) {
     const dias = Array.from({ length: 14 }, (_, i) => somaDias(hoje(), i - 13));
     const porDia = Object.fromEntries(dias.map((d) => [d, 0]));
-    E.visitas.forEach((v) => { const d = String(v.data || "").slice(0, 10); if (d in porDia) porDia[d]++; });
+    const visitasSite = E.visitas.filter((v) => !ehLinks(v));
+    visitasSite.forEach((v) => { const d = String(v.data || "").slice(0, 10); if (d in porDia) porDia[d]++; });
     const total = dias.reduce((t, d) => t + porDia[d], 0);
     const hojeN = porDia[hoje()] || 0;
     const maxDia = Math.max(0, ...dias.map((d) => porDia[d]));
 
     const origens = {};
-    E.visitas.forEach((v) => { const d = String(v.data || "").slice(0, 10); if (d in porDia) { const o = v.origem || "Direto"; origens[o] = (origens[o] || 0) + 1; } });
+    visitasSite.forEach((v) => { const d = String(v.data || "").slice(0, 10); if (d in porDia) { const o = v.origem || "Direto"; origens[o] = (origens[o] || 0) + 1; } });
     const listaOrigens = Object.entries(origens).sort((a, b) => b[1] - a[1]);
 
     const videosReais = real(E.videos);
@@ -437,8 +443,181 @@
     });
   }
 
+  /* =====================================================================
+     ABA PÁGINA DE LINKS (a página da bio do Instagram)
+     ===================================================================== */
+  const URL_LINKS = "https://jordanalopes94-gif.github.io/jordanalopes2026/links/";
+  const doLinks = (m) => /^pedido pela p[aá]gina de links/i.test(String(m.obs || ""));
+  function telaLinks(el) {
+    const dias = Array.from({ length: 14 }, (_, i) => somaDias(hoje(), i - 13));
+    const porDia = Object.fromEntries(dias.map((d) => [d, 0]));
+    const visitas = E.visitas.filter(ehLinks);
+    visitas.forEach((v) => { const d = String(v.data || "").slice(0, 10); if (d in porDia) porDia[d]++; });
+    const total = dias.reduce((t, d) => t + porDia[d], 0);
+    const hojeN = porDia[hoje()] || 0;
+    const maxDia = Math.max(0, ...dias.map((d) => porDia[d]));
+    const origens = {};
+    visitas.forEach((v) => { const d = String(v.data || "").slice(0, 10); if (d in porDia) { const o = v.origem || "Direto"; origens[o] = (origens[o] || 0) + 1; } });
+    const listaOrigens = Object.entries(origens).sort((a, b) => b[1] - a[1]);
+    const foiPortfolio = E.visitas.filter((v) => !ehLinks(v) && v.origem === "Página de links").length;
+    const pedidos = real(E.marcas).filter(doLinks).sort((a, b) => compara(b.criado_em, a.criado_em));
+    const noAr = E.cupons.filter((c) => c.visivel !== false && c.produto && linkSeguro(c.link));
+
+    el.innerHTML = `
+      <div class="faixa-numeros">
+        <div><span>Visitas em 14 dias</span><strong>${total}</strong></div>
+        <div><span>Visitas hoje</span><strong>${hojeN}</strong></div>
+        <div><span>Foram pro portfólio</span><strong>${foiPortfolio}</strong><small>saindo da página de links</small></div>
+        <div><span>Pedidos de marcas</span><strong>${pedidos.length}</strong><small>pelo botão "Sou marca"</small></div>
+        <div><span>Cupons no ar</span><strong>${noAr.length}</strong></div>
+      </div>
+      <section class="cartao">
+        <div class="cartao-topo">
+          <h2>Sua página da bio</h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="botao" id="copiar-link-bio">Copiar o link</button>
+            <a class="botao principal" href="${URL_LINKS}" target="_blank" rel="noopener">Abrir a página</a>
+          </div>
+        </div>
+        <p class="ajuda" style="font-size:13px;color:var(--tinta-suave);margin:0">${esc(URL_LINKS)}</p>
+      </section>
+      <div class="duas-colunas bloco-grafico">
+        <section class="cartao">
+          <h2>Visitas nos últimos 14 dias</h2>
+          ${total === 0
+            ? `<p class="vazio">Ainda não tem visita registrada na página de links. Quando alguém tocar no link da sua bio, cada dia ganha uma barra aqui. As suas visitas, com o painel aberto neste navegador, não contam.</p>`
+            : `<div class="barras" role="img" aria-label="Visitas na página de links por dia nos últimos 14 dias">${dias.map((d) => {
+                const n = porDia[d], alt = maxDia ? Math.max(2, Math.round((n / maxDia) * 100)) : 2;
+                return `<div class="col ${d === hoje() ? "hoje" : ""}" title="${dataBR(d)}: ${plural(n, "visita", "visitas")}">
+                  <span class="valor">${n || ""}</span><div class="barra ${n ? "" : "zero"}" style="height:${alt}%"></div>
+                  <span class="dia">${d === hoje() ? "hoje" : paraData(d).getDate() + "/" + (paraData(d).getMonth() + 1)}</span></div>`;
+              }).join("")}</div>`}
+        </section>
+        <section class="cartao">
+          <h2>Por onde chegaram</h2>
+          ${listaOrigens.length === 0
+            ? `<p class="vazio">Aqui aparece de onde as pessoas vieram: Instagram, TikTok, WhatsApp ou link direto.</p>`
+            : `<ul class="limpa lista-origem">${listaOrigens.map(([o, n]) => `<li><span>${esc(o)}</span><b>${n}</b><span class="trilho"><i style="width:${Math.round((n / listaOrigens[0][1]) * 100)}%"></i></span></li>`).join("")}</ul>`}
+        </section>
+      </div>
+      <section class="cartao">
+        <div class="cartao-topo">
+          <h2>Cupons e achadinhos <span class="pilula cinza">${E.cupons.length}</span></h2>
+          <button type="button" class="botao principal" id="add-cupom">${IC.mais} Adicionar cupom</button>
+        </div>
+        <p class="ajuda" style="font-size:12px;color:var(--apagado);margin-bottom:10px">A ordem desta lista é a ordem da página. Arraste pela alcinha pra mudar. O olhinho mostra ou esconde da página na hora.</p>
+        ${tabelaOk.cupons === false ? `<p class="vazio">A tabela de cupons ainda não existe no banco. Veja o aviso lá em cima.</p>` : `
+        <div class="tabela-wrap"><table class="tabela" id="tabela-cupons">
+          <thead><tr><th style="width:34px"></th><th>Produto</th><th>Marca</th><th>Cupom</th><th>Desconto</th><th class="acoes"></th></tr></thead>
+          <tbody>${E.cupons.length ? E.cupons.map(linhaCupom).join("") : `<tr><td colspan="6" class="vazio">Nenhum cupom ainda. Clique em "Adicionar cupom". Enquanto a lista estiver vazia, a página mostra "em breve".</td></tr>`}</tbody>
+        </table></div>`}
+      </section>
+      <section class="cartao">
+        <div class="cartao-topo"><h2>Pedidos pelo botão "Sou marca" <span class="pilula cinza">${pedidos.length}</span></h2></div>
+        <p class="ajuda" style="font-size:12px;color:var(--apagado);margin-bottom:10px">Cada pedido também chega no seu e-mail, com o botão pra aprovar o envio do portfólio. Aqui eles entram como "lead" na aba Marcas.</p>
+        ${pedidos.length
+          ? `<div class="tabela-wrap"><table class="tabela" id="tabela-pedidos-links">
+              <thead><tr><th>Marca</th><th>E-mail</th><th>WhatsApp</th><th>Situação</th><th>Data</th></tr></thead>
+              <tbody>${pedidos.slice(0, 30).map((m) => `<tr class="clicavel" data-id="${esc(m.id)}">
+                <td><b>${esc(m.nome || "Sem nome")}</b></td><td class="corta">${esc(m.email)}</td><td>${esc(m.telefone)}</td>
+                <td><span class="pilula ${m.situacao === "lead" ? "caramelo" : "cinza"}">${esc(m.situacao || "")}</span></td>
+                <td>${dataBR(String(m.criado_em || m.ultimo_contato || "").slice(0, 10))}</td></tr>`).join("")}</tbody>
+            </table></div>`
+          : `<p class="vazio">Nenhum pedido ainda. Quando uma marca preencher o formulário da página, ela aparece aqui.</p>`}
+      </section>`;
+
+    $("#copiar-link-bio", el).addEventListener("click", () => copiar(URL_LINKS, "Link copiado. É só colar na bio."));
+    $("#add-cupom", el).addEventListener("click", () => formCupom());
+    const tp = $("#tabela-pedidos-links tbody", el);
+    if (tp) tp.addEventListener("click", (e) => {
+      const tr = e.target.closest("tr[data-id]"); if (!tr) return;
+      const m = E.marcas.find((x) => x.id === tr.dataset.id); if (m) fichaMarca(m);
+    });
+    const tbody = $("#tabela-cupons tbody", el);
+    if (tbody) {
+      tbody.addEventListener("click", async (e) => {
+        const tr = e.target.closest("tr[data-id]"); if (!tr) return;
+        const c = E.cupons.find((x) => x.id === tr.dataset.id); if (!c) return;
+        if (e.target.closest(".alca")) return;
+        if (e.target.closest("[data-olho]")) {
+          const salvo = await gravar("cupons", { visivel: c.visivel === false }, c.id);
+          if (salvo) { Object.assign(c, salvo); recado(salvo.visivel ? "Agora aparece na página" : "Escondido da página"); desenhar(); }
+          return;
+        }
+        if (e.target.closest("[data-apagar]")) {
+          if (!confirm(`Apagar o cupom de "${c.produto}"? Isso não dá pra desfazer.`)) return;
+          if (await apagar("cupons", c.id)) { E.cupons = E.cupons.filter((x) => x !== c); recado("Apagado"); desenhar(); }
+          return;
+        }
+        formCupom(c);
+      });
+      ligarArraste(tbody, salvarOrdemCupons);
+    }
+  }
+
+  function linhaCupom(c) {
+    const visivel = c.visivel !== false;
+    const semLink = !linkSeguro(c.link);
+    return `<tr data-id="${esc(c.id)}" class="clicavel ${visivel ? "" : "escondido"}">
+      <td><button type="button" class="alca" aria-label="Arrastar pra mudar a ordem de ${esc(c.produto)}" title="Arraste pra mudar a ordem">${IC.alca}</button></td>
+      <td class="corta" title="${esc(c.link)}"><b>${esc(c.produto || "Sem nome")}</b>${semLink ? ' <span class="pilula exemplo">sem link de compra</span>' : ""}<br><small class="apagada">${esc(c.link)}</small></td>
+      <td>${esc(c.marca)}</td>
+      <td>${c.cupom ? `<span class="pilula caramelo">${esc(c.cupom)}</span>` : ""}</td>
+      <td>${esc(c.desconto)}</td>
+      <td class="acoes">
+        <button type="button" class="icone-btn" data-olho aria-label="${visivel ? "Esconder da página" : "Mostrar na página"}" title="${visivel ? "Aparece na página. Clique pra esconder" : "Escondido. Clique pra mostrar na página"}">${visivel ? IC.olho : IC.olhoFechado}</button>
+        <button type="button" class="icone-btn" aria-label="Editar" title="Editar">${IC.editar}</button>
+        <button type="button" class="icone-btn" data-apagar aria-label="Apagar" title="Apagar">${IC.apagar}</button>
+      </td></tr>`;
+  }
+
+  function formCupom(c) {
+    abrirFormulario({
+      titulo: c ? "Editar cupom" : "Adicionar cupom",
+      valores: c || { visivel: true },
+      campos: [
+        { nome: "produto", rotulo: "Produto", obrigatorio: true, inteiro: true },
+        { nome: "marca", rotulo: "Marca", sugestoes: E.marcas.map((x) => x.nome) },
+        { nome: "cupom", rotulo: "Cupom (código)", placeholder: "Deixe vazio se não tiver cupom" },
+        { nome: "desconto", rotulo: "O que o cupom dá", placeholder: "do jeito que a marca falou", inteiro: true },
+        { nome: "link", rotulo: "Link de compra", obrigatorio: true, inteiro: true, placeholder: "https://...", ajuda: "Tem que começar com https://. Sem link de compra o cupom não aparece na página." },
+        { nome: "foto", rotulo: "Foto do produto (opcional)", inteiro: true, placeholder: "https://... endereço da imagem", ajuda: "Na loja, toque e segure na foto do produto e copie o endereço da imagem." },
+        { nome: "visivel", rotulo: "Aparece na página", tipo: "checkbox", inteiro: true }
+      ],
+      aoSalvar: async (obj) => {
+        if (!linkSeguro(obj.link)) { recado("O link de compra tem que começar com https://", true); return false; }
+        if (obj.foto && !linkSeguro(obj.foto)) { recado("O endereço da foto tem que começar com https://", true); return false; }
+        if (!c) obj.ordem = E.cupons.reduce((m, x) => Math.max(m, num(x.ordem)), 0) + 10;
+        const salvo = await gravar("cupons", obj, c && c.id);
+        if (!salvo) return false;
+        if (c) Object.assign(c, salvo); else E.cupons.push(salvo);
+        ordenarCupons(); desenhar();
+        return true;
+      },
+      aoApagar: c ? async () => { const ok = await apagar("cupons", c.id); if (ok) { E.cupons = E.cupons.filter((x) => x !== c); desenhar(); } return ok; } : null
+    });
+  }
+
+  function salvarOrdemCupons(ids) {
+    filaOrdem = filaOrdem.then(async () => {
+      const mudancas = [];
+      ids.forEach((id, i) => {
+        const c = E.cupons.find((x) => x.id === id);
+        const nova = (i + 1) * 10;
+        if (c && num(c.ordem) !== nova) { c.ordem = nova; mudancas.push(sb.from("cupons").update({ ordem: nova }).eq("id", id)); }
+      });
+      if (!mudancas.length) return;
+      const res = await Promise.all(mudancas);
+      const falha = res.find((r) => r.error);
+      if (falha) { recado(explicarErro(falha.error, "cupons").texto, true); E.cupons = await ler("cupons"); }
+      else recado("Ordem salva. A página já mostra assim.");
+      ordenarCupons();
+      if (E.aba === "links") desenhar();
+    });
+  }
+
   /* arrastar pela alcinha (funciona com mouse e com o dedo) */
-  function ligarArraste(tbody) {
+  function ligarArraste(tbody, salvarOrdem = salvarOrdemVideos) {
     tbody.addEventListener("pointerdown", (e) => {
       const alca = e.target.closest(".alca"); if (!alca) return;
       e.preventDefault();
@@ -479,7 +658,7 @@
     });
   }
   let filaOrdem = Promise.resolve();
-  function salvarOrdem(ids) {
+  function salvarOrdemVideos(ids) {
     filaOrdem = filaOrdem.then(async () => {
       const mudancas = [];
       ids.forEach((id, i) => {
@@ -3320,6 +3499,7 @@ CTA: texto`;
   const ABAS = {
     inicio: ["Início", telaInicio],
     portfolio: ["Portfólio", telaPortfolio],
+    links: ["Página de links", telaLinks],
     textos: ["Textos do site", telaTextos],
     marcas: ["Marcas", telaMarcas],
     campanhas: ["Campanhas", telaCampanhas],

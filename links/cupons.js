@@ -1,4 +1,8 @@
 /* =====================================================================
+   O JEITO MAIS FÁCIL: cadastre os cupons no painel, na aba
+   "Página de links". Eles aparecem na página sozinhos, sem mexer aqui.
+   Este arquivo continua funcionando se preferir editar por aqui.
+
    CUPONS E ACHADINHOS
    Cada achadinho é um bloco entre { }. Pra colocar um novo:
    1. copie o bloco de MODELO lá embaixo;

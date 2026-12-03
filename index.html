@@ -2289,8 +2289,10 @@ function registrarVisita() {
   let origem = params.get("origem") || params.get("utm_source") || "";
   if (!origem && document.referrer) {
     try {
-      const host = new URL(document.referrer).hostname.replace(/^www\./, "");
+      const ref = new URL(document.referrer);
+      const host = ref.hostname.replace(/^www\./, "");
       if (host !== location.hostname) origem = host;
+      else if (/\/links(\/|\/index\.html)?$/.test(ref.pathname)) origem = "Página de links";
     } catch (e) { /* segue */ }
   }
   sb.from("visitas").insert({ pagina: (location.pathname || "/").slice(0, 200), origem: nomeOrigem(origem) }).then(() => {}, () => {});
