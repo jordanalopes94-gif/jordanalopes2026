@@ -212,7 +212,7 @@
     videos: [], marcas: [], calendario: [], campanhas: [], visitas: [], marcados: new Set(), conteudo: [], textosEdit: {},
     pastas: [], referencias: [], ganchos: [], entregas: [], vendas: [], anexos: [], ajustes: [], roteiros: [],
     marcasUI: { busca: "", situacao: "todas", mes: "", data: "", status: "", estado: "todas", valorMin: "", ordem: "recentes" },
-    refUI: { busca: "", nicho: "", formato: "", assunto: "", abertos: new Set(), sub: "videos" },
+    refUI: { busca: "", nicho: "", cat: "", formato: "", assunto: "", abertos: new Set(), sub: "videos" },
     ganUI: { busca: "", tipo: "todos", nicho: "" },
     entUI: { inicio: null, formato: "todos", sub: "semana", buscaPlano: "", soMarcadas: false, planoPadrao: true },
     calUI: { ano: new Date().getFullYear(), mes: new Date().getMonth(), filtro: "todos" },
@@ -2244,38 +2244,55 @@
   const meuJeito = () => { const a = E.ajustes.find((x) => x.chave === "meu_jeito"); return a && typeof a.valor === "string" && a.valor.trim() ? a.valor : JEITO_PADRAO; };
   /* palavras que ajudam a sugerir a pasta (as pastas podem ser renomeadas; o nome da pasta também conta) */
   const PALAVRAS_NICHO = {
-    academia: ["academia", "treino", "treinar", "gym", "musculacao", "agachamento", "cardio", "personal"],
-    fitness: ["fitness", "suplemento", "whey", "creatina", "pre-treino", "pretreino", "pre treino", "legging", "top fitness", "conjunto fitness", "look academia", "dieta", "proteina"],
+    fitness: ["fitness", "academia", "treino", "treinar", "gym", "musculacao", "agachamento", "cardio", "personal", "suplemento", "whey", "creatina", "pre-treino", "pretreino", "pre treino", "legging", "top fitness", "conjunto fitness", "look academia", "dieta", "proteina"],
     maquiagem: ["maquiagem", "make", "makeup", "base", "batom", "rimel", "mascara de cilios", "corretivo", "blush", "sombra", "delineado", "po compacto", "gloss"],
     skincare: ["skincare", "skin care", "pele", "serum", "hidratante", "protetor solar", "acido", "espinha", "acne", "limpeza de pele", "vitamina c", "retinol", "olheira"],
     moda: ["moda", "look", "outfit", "tendencia", "estilo", "combinacao", "lookinho", "provador"],
     roupa: ["roupa", "vestido", "calca", "blusa", "jaqueta", "camisa", "saia", "jeans", "cropped", "short", "body", "macacao"],
     sapato: ["sapato", "bota", "tenis", "sandalia", "salto", "chinelo", "rasteirinha", "scarpin", "calcado", "sapatilha"],
     beleza: ["beleza", "cabelo", "unha", "perfume", "shampoo", "condicionador", "mascara capilar", "escova", "cacho", "manicure"],
-    country: ["country", "sertanejo", "rodeio", "cowboy", "cowgirl", "chapeu", "fivela", "bota texana", "berrante", "modao", "agro", "fazenda", "boiadeira"],
-    barretos: ["barretos", "festa do peao", "festa do peao de barretos"]
+    country: ["country", "sertanejo", "rodeio", "cowboy", "cowgirl", "chapeu", "fivela", "bota texana", "berrante", "modao", "agro", "boiadeira"],
+    barretos: ["barretos", "festa do peao", "festa do peao de barretos"],
+    lifestyle: ["lifestyle", "rotina", "dia a dia", "meu dia", "casa", "organizacao", "manha", "noite"],
+    roca: ["roca", "fazenda", "sitio", "horta", "cavalo", "galinha", "vaca", "curral", "interior", "mato"],
+    familia: ["familia", "mae", "pai", "filho", "filha", "irmao", "irma", "vo", "avo", "almoco de domingo"],
+    relacionamento: ["relacionamento", "namorado", "namorada", "noivo", "noiva", "marido", "esposa", "casal", "namoro", "percio"]
   };
   const PALAVRAS_FORMATO = {
     humor: ["humor", "engracado", "pov", "comedia", "kkk", "meme", "zoeira", "piada", "esquete"],
     "b-roll": ["b-roll", "broll", "b roll", "aesthetic", "sem fala", "cenas", "detalhes"],
     vlog: ["vlog", "rotina", "dia comigo", "arrume-se", "arruma comigo", "grwm", "get ready", "um dia", "acompanha"],
     review: ["review", "resenha", "testei", "vale a pena", "opiniao", "honesta", "avaliacao", "funciona mesmo", "teste"],
-    unboxing: ["unboxing", "recebidos", "abrindo", "chegou", "abri", "caixa", "recebi", "pacote"],
-    "look academia": ["look academia", "look de academia", "roupa de academia", "look pra treinar", "look do treino"],
-    "look fitness": ["look fitness", "legging", "top", "conjunto", "moda fitness", "short fitness"],
-    suplementos: ["suplemento", "whey", "creatina", "pre-treino", "pretreino", "pre treino", "proteina", "shot", "cupom"],
-    treino: ["treino", "treinar", "exercicio", "agachamento", "musculacao", "cardio"],
-    alimentacao: ["alimentacao", "dieta", "receita", "marmita", "lanche", "proteina"]
+    unboxing: ["unboxing", "recebidos", "abrindo", "chegou", "abri", "caixa", "recebi", "pacote"]
+  };
+  /* palavras das pastas do meio (Fitness: Academia, Profissionais...; Moda e Sapato: Country, Normal...) */
+  const PALAVRAS_CATEGORIA = {
+    academia: ["academia", "treino", "treinar", "gym", "musculacao", "agachamento", "cardio", "aparelho"],
+    profissionais: ["personal", "nutricionista", "nutri", "fisioterapeuta", "medico", "medica", "doutor", "doutora", "dra", "dr", "profissional", "consulta", "clinica"],
+    suplementos: ["suplemento", "whey", "creatina", "pre-treino", "pretreino", "pre treino", "proteina", "shot", "capsula", "colageno"],
+    roupas: ["roupa", "look", "legging", "top", "conjunto", "short", "moda fitness", "look academia"],
+    country: ["country", "bota texana", "chapeu", "fivela", "rodeio", "cowgirl", "cowboy", "boiadeira", "sertanejo"],
+    normal: ["look", "outfit", "dia a dia", "basico", "casual", "trabalho"],
+    masculina: ["masculino", "masculina", "homem", "namorado", "marido", "noivo", "ele"],
+    infantil: ["infantil", "crianca", "filho", "filha", "kids", "bebe", "menino", "menina"]
   };
   const nichos = () => E.pastas.filter((p) => !p.pai).sort((a, b) => num(a.ordem) - num(b.ordem) || compara(a.nome, b.nome));
   const formatosDe = (id) => E.pastas.filter((p) => p.pai === id).sort((a, b) => num(a.ordem) - num(b.ordem) || compara(a.nome, b.nome));
   const pasta = (id) => E.pastas.find((p) => p.id === id);
+  const temFilhos = (id) => E.pastas.some((p) => p.pai === id);
+  /* do nicho até a pasta: [Fitness, Suplementos, Humor] */
+  function cadeia(id) { const out = []; let p = id && pasta(id), g = 0; while (p && g++ < 6) { out.unshift(p); p = p.pai ? pasta(p.pai) : null; } return out; }
+  const categoriasDe = (id) => formatosDe(id).filter((c) => temFilhos(c.id));
+  const folhasDe = (id) => formatosDe(id).filter((c) => !temFilhos(c.id));
   function caminho(r) {
-    const p = r.pasta_id && pasta(r.pasta_id);
-    if (!p) return { nicho: null, formato: null };
-    if (!p.pai) return { nicho: p, formato: null };
-    return { nicho: pasta(p.pai) || null, formato: p };
+    const c = cadeia(r.pasta_id);
+    if (!c.length) return { nicho: null, categoria: null, formato: null };
+    const ult = c[c.length - 1];
+    const formato = c.length > 1 && !temFilhos(ult.id) ? ult : null;
+    const categoria = c.length >= 3 ? c[1] : (c.length === 2 && !formato ? c[1] : null);
+    return { nicho: c[0], categoria, formato };
   }
+  const nomeCaminho = (c) => [c.nicho, c.categoria, c.formato].filter(Boolean).map((p) => p.nome).join(" › ");
   function pontuar(texto, nome, lista) {
     const achadas = [];
     const t = " " + texto + " ";
@@ -2289,9 +2306,11 @@
     const peso = { barretos: 3, country: 2 };
     nichos().forEach((n) => { const a = pontuar(texto, n.nome, PALAVRAS_NICHO[norm(n.nome)]); const p = a.length * (peso[norm(n.nome)] || 1); if (a.length && (!melhor || p > melhor.pontos)) melhor = { nicho: n, palavras: a, pontos: p }; });
     if (!melhor) return null;
+    let ct = null;
+    categoriasDe(melhor.nicho.id).forEach((c) => { const a = pontuar(texto, c.nome, PALAVRAS_CATEGORIA[norm(c.nome)]); if (a.length && (!ct || a.length > ct.palavras.length)) ct = { categoria: c, palavras: a }; });
     let fm = null;
-    formatosDe(melhor.nicho.id).forEach((f) => { const a = pontuar(texto, f.nome, PALAVRAS_FORMATO[norm(f.nome)]); if (a.length && (!fm || a.length > fm.palavras.length)) fm = { formato: f, palavras: a }; });
-    return { nicho: melhor.nicho, formato: fm ? fm.formato : null, palavras: melhor.palavras.concat(fm ? fm.palavras : []) };
+    folhasDe(ct ? ct.categoria.id : melhor.nicho.id).forEach((f) => { const a = pontuar(texto, f.nome, PALAVRAS_FORMATO[norm(f.nome)]); if (a.length && (!fm || a.length > fm.palavras.length)) fm = { formato: f, palavras: a }; });
+    return { nicho: melhor.nicho, categoria: ct ? ct.categoria : null, formato: fm ? fm.formato : null, palavras: melhor.palavras.concat(ct ? ct.palavras : [], fm ? fm.palavras : []) };
   }
   function plataformaDe(link) {
     const l = String(link || "").toLowerCase();
@@ -2323,9 +2342,10 @@
       const c = caminho(r);
       if (u.nicho === "sem" && r.pasta_id && pasta(r.pasta_id)) return false;
       if (u.nicho && u.nicho !== "sem" && (!c.nicho || c.nicho.id !== u.nicho)) return false;
+      if (u.cat && (!c.categoria || c.categoria.id !== u.cat)) return false;
       if (u.formato && (!c.formato || norm(c.formato.nome) !== norm(u.formato))) return false;
       if (u.assunto && norm(r.assunto) !== norm(u.assunto)) return false;
-      if (termo && ![r.titulo, r.autor, r.assunto, r.link, r.transcricao, r.gancho, r.desenvolvimento, r.cta, r.expressoes, r.observacoes, r.minha_versao, c.nicho && c.nicho.nome, c.formato && c.formato.nome].some((t) => norm(t).includes(termo))) return false;
+      if (termo && ![r.titulo, r.autor, r.assunto, r.link, r.transcricao, r.gancho, r.desenvolvimento, r.cta, r.expressoes, r.observacoes, r.minha_versao, c.nicho && c.nicho.nome, c.categoria && c.categoria.nome, c.formato && c.formato.nome].some((t) => norm(t).includes(termo))) return false;
       return true;
     }).sort((a, b) => compara(b.criado_em, a.criado_em));
   }
@@ -2341,8 +2361,11 @@
   function telaRefVideos(el) {
     const u = E.refUI;
     const semPasta = E.referencias.filter((r) => !r.pasta_id || !pasta(r.pasta_id)).length;
-    const contaNicho = (n) => E.referencias.filter((r) => { const c = caminho(r); return c.nicho && c.nicho.id === n.id; }).length;
-    const contaPasta = (f) => E.referencias.filter((r) => r.pasta_id === f.id).length;
+    const contaNicho = (n) => E.referencias.filter((r) => cadeia(r.pasta_id).some((p) => p.id === n.id)).length;
+    const contaPasta = contaNicho;
+    const acoes = (p, comMais) => `<span class="acoes-no">${comMais ? `<button type="button" data-nova-sub="${esc(p.id)}" title="Nova pasta dentro de ${esc(p.nome)}" aria-label="Nova pasta dentro">${IC.mais}</button>` : ""}<button type="button" data-renomear="${esc(p.id)}" title="Renomear" aria-label="Renomear">${IC.editar}</button><button type="button" data-apagar-pasta="${esc(p.id)}" title="Apagar pasta" aria-label="Apagar pasta">${IC.apagar}</button></span>`;
+    const linhaFormato = (n, cat, f, classe) => `<div class="no ${classe} ${u.nicho === n.id && (u.cat || "") === (cat ? cat.id : "") && norm(u.formato) === norm(f.nome) ? "ativo" : ""}">
+                <button type="button" class="nome-no" data-filtro-nicho="${esc(n.id)}" data-filtro-cat="${cat ? esc(cat.id) : ""}" data-filtro-formato="${esc(f.nome)}"><span>${esc(f.nome)}</span><small>${contaPasta(f)}</small></button>${acoes(f, false)}</div>`;
     const nomesFormato = [...new Set(E.pastas.filter((p) => p.pai).map((p) => p.nome))].sort(compara);
     const assuntos = [...new Set(E.referencias.map((r) => String(r.assunto || "").trim()).filter(Boolean))].sort(compara);
     el.innerHTML = `
@@ -2360,15 +2383,19 @@
           ${nichos().map((n) => {
             const aberto = u.abertos.has(n.id) || u.nicho === n.id;
             return `<div class="grupo-no">
-              <div class="no nicho ${u.nicho === n.id && !u.formato ? "ativo" : ""}">
+              <div class="no nicho ${u.nicho === n.id && !u.formato && !u.cat ? "ativo" : ""}">
                 <button type="button" class="seta-no ${aberto ? "aberto" : ""}" data-abrir-no="${esc(n.id)}" aria-label="${aberto ? "Fechar" : "Abrir"} ${esc(n.nome)}">${IC.dir}</button>
                 <button type="button" class="nome-no" data-filtro-nicho="${esc(n.id)}"><span>${esc(n.nome)}</span><small>${contaNicho(n)}</small></button>
                 <span class="acoes-no"><button type="button" data-nova-sub="${esc(n.id)}" title="Nova pasta dentro de ${esc(n.nome)}" aria-label="Nova pasta dentro">${IC.mais}</button><button type="button" data-renomear="${esc(n.id)}" title="Renomear" aria-label="Renomear">${IC.editar}</button><button type="button" data-apagar-pasta="${esc(n.id)}" title="Apagar pasta" aria-label="Apagar pasta">${IC.apagar}</button></span>
               </div>
-              ${aberto ? formatosDe(n.id).map((f) => `<div class="no sub ${u.nicho === n.id && norm(u.formato) === norm(f.nome) ? "ativo" : ""}">
-                <button type="button" class="nome-no" data-filtro-nicho="${esc(n.id)}" data-filtro-formato="${esc(f.nome)}"><span>${esc(f.nome)}</span><small>${contaPasta(f)}</small></button>
-                <span class="acoes-no"><button type="button" data-renomear="${esc(f.id)}" title="Renomear" aria-label="Renomear">${IC.editar}</button><button type="button" data-apagar-pasta="${esc(f.id)}" title="Apagar pasta" aria-label="Apagar pasta">${IC.apagar}</button></span>
-              </div>`).join("") : ""}
+              ${aberto ? formatosDe(n.id).map((f) => {
+                if (!temFilhos(f.id)) return linhaFormato(n, null, f, "sub");
+                const abertoC = u.abertos.has(f.id) || u.cat === f.id;
+                return `<div class="no sub cat ${u.cat === f.id && !u.formato ? "ativo" : ""}">
+                  <button type="button" class="seta-no ${abertoC ? "aberto" : ""}" data-abrir-no="${esc(f.id)}" aria-label="${abertoC ? "Fechar" : "Abrir"} ${esc(f.nome)}">${IC.dir}</button>
+                  <button type="button" class="nome-no" data-filtro-nicho="${esc(n.id)}" data-filtro-cat="${esc(f.id)}"><span>${esc(f.nome)}</span><small>${contaPasta(f)}</small></button>${acoes(f, true)}</div>
+                  ${abertoC ? formatosDe(f.id).map((x) => linhaFormato(n, f, x, "sub2")).join("") : ""}`;
+              }).join("") : ""}
             </div>`;
           }).join("")}
           <button type="button" class="botao mini" id="novo-nicho" style="margin-top:10px;width:100%">${IC.mais} Novo nicho</button>
@@ -2385,7 +2412,7 @@
       </div>`;
     desenharRefs();
     $("#ref-busca", el).addEventListener("input", (e) => { u.busca = e.target.value; desenharRefs(); });
-    $("#ref-f-nicho", el).addEventListener("change", (e) => { u.nicho = e.target.value; desenhar(); });
+    $("#ref-f-nicho", el).addEventListener("change", (e) => { u.nicho = e.target.value; u.cat = ""; desenhar(); });
     $("#ref-f-formato", el).addEventListener("change", (e) => { u.formato = e.target.value; desenhar(); });
     $("#ref-f-assunto", el).addEventListener("change", (e) => { u.assunto = e.target.value; desenharRefs(); });
     $("#ref-jeito", el).addEventListener("click", formJeito);
@@ -2397,7 +2424,7 @@
       if (b.dataset.novaSub) { novaPasta(b.dataset.novaSub); return; }
       if (b.dataset.renomear) { renomearPasta(b.dataset.renomear); return; }
       if (b.dataset.apagarPasta) { apagarPasta(b.dataset.apagarPasta); return; }
-      if ("filtroNicho" in b.dataset) { u.nicho = b.dataset.filtroNicho; u.formato = b.dataset.filtroFormato || ""; if (u.nicho && u.nicho !== "sem") u.abertos.add(u.nicho); desenhar(); }
+      if ("filtroNicho" in b.dataset) { u.nicho = b.dataset.filtroNicho; u.cat = b.dataset.filtroCat || ""; u.formato = b.dataset.filtroFormato || ""; if (u.nicho && u.nicho !== "sem") u.abertos.add(u.nicho); if (u.cat) u.abertos.add(u.cat); desenhar(); }
     });
     $("#grade-refs", el).addEventListener("click", (e) => {
       /* play: toca a prévia dentro do próprio cartão, sem abrir a ficha */
@@ -2451,7 +2478,7 @@
           <button type="button" class="play-capa" data-play="${esc(emb)}" data-link="${esc(linkSeguro(r.link))}" aria-label="Assistir a prévia aqui" title="Assistir a prévia">${IC.assistir}</button>
           ${dur ? `<span class="dur">${dur}</span>` : ""}${v != null ? `<span class="est">${numCurto(v)} views</span>` : ""}</span>
         <span class="info"><b>${esc(r.titulo || NOME_PLAT[plat] || "Vídeo")}</b>
-          <small>${c.nicho ? esc(c.nicho.nome) + (c.formato ? " › " + esc(c.formato.nome) : "") : "Sem pasta"}${r.autor ? " · " + esc(r.autor) : ""}</small>
+          <small>${c.nicho ? esc(nomeCaminho(c)) : "Sem pasta"}${r.autor ? " · " + esc(r.autor) : ""}</small>
           ${r.assunto ? `<span class="pilula caramelo">${esc(r.assunto)}</span>` : ""}
           <span class="marcadores">${r.transcricao ? '<span title="Tem transcrição">transcrição</span>' : ""}${r.gancho ? '<span title="Roteiro separado">roteiro</span>' : ""}${r.o_que_prende || r.por_que_funciona ? '<span title="Tem análise">análise</span>' : ""}${r.minha_versao ? '<span title="Tem a sua versão">minha versão</span>' : ""}</span></span>
       </div>`;
@@ -2467,7 +2494,7 @@
       const plat = plataformaDe(l), autor = autorDe(l);
       const r = { link: l, plataforma: plat, autor, titulo: `${NOME_PLAT[plat]}${autor ? " " + autor : ""}`, transcricao: "", assunto: "", gancho: "", desenvolvimento: "", cta: "", observacoes: "" };
       const s = sugerirPasta(r);
-      r.pasta_id = s ? (s.formato || s.nicho).id : null;
+      r.pasta_id = s ? (s.formato || s.categoria || s.nicho).id : null;
       return r;
     });
     try {
@@ -2500,7 +2527,8 @@
   }
   async function apagarPasta(id) {
     const p = pasta(id); if (!p) return;
-    const filhas = E.pastas.filter((x) => x.pai === id);
+    const desc = (pid) => E.pastas.filter((x) => x.pai === pid).flatMap((f) => [f, ...desc(f.id)]);
+    const filhas = desc(id);
     const ids = [id, ...filhas.map((f) => f.id)];
     const dentro = E.referencias.filter((r) => ids.includes(r.pasta_id));
     if (!confirm(`Apagar a pasta "${p.nome}"${filhas.length ? ` e as ${filhas.length} pastas de dentro` : ""}?${dentro.length ? ` Os ${dentro.length} vídeos dela NÃO são apagados: vão pra "Sem pasta".` : ""}`)) return;
@@ -2512,7 +2540,7 @@
     const { error } = await sb.from("pastas").delete().in("id", ids);
     if (error) { recado(explicarErro(error, "pastas").texto, true); return; }
     E.pastas = E.pastas.filter((x) => !ids.includes(x.id));
-    if (ids.includes(E.refUI.nicho)) { E.refUI.nicho = ""; E.refUI.formato = ""; }
+    if (ids.includes(E.refUI.nicho) || ids.includes(E.refUI.cat)) { E.refUI.nicho = ""; E.refUI.cat = ""; E.refUI.formato = ""; }
     recado("Pasta apagada"); desenhar();
   }
 
@@ -2545,8 +2573,8 @@
     return nomes.map(([k, t]) => `${t}: ${metrica(r[k]) == null ? "não informado" : num(r[k]).toLocaleString("pt-BR")}`).join("; ");
   }
   function pedidoAnalise(r) {
-    const nomesN = nichos().map((n) => n.nome).join(", ");
-    const nomesF = [...new Set(E.pastas.filter((p) => p.pai).map((p) => p.nome))].join(", ");
+    const nomesN = nichos().map((n) => n.nome + (categoriasDe(n.id).length ? ` (categorias: ${categoriasDe(n.id).map((c) => c.nome).join(", ")})` : "")).join("; ");
+    const nomesF = [...new Set(E.pastas.filter((p) => p.pai && !temFilhos(p.id)).map((p) => p.nome))].join(", ");
     return `Sou criadora de conteúdo UGC. Analise este vídeo de referência pra eu aprender com ele.
 
 Regras:
@@ -2565,6 +2593,7 @@ POR QUE FUNCIONA:
 DIFERENCIAL:
 ASSUNTO: (duas ou três palavras)
 NICHO: (escolha um destes: ${nomesN})
+CATEGORIA: (só se o nicho tiver categorias)
 FORMATO: (escolha um destes: ${nomesF})
 
 Em GANCHO, DESENVOLVIMENTO e CTA, copie o trecho da fala original que corresponde a cada parte.
@@ -2605,7 +2634,7 @@ DURAÇÃO ESTIMADA:`;
   /* lê a resposta colada do Claude e separa pelos títulos */
   const ROTULOS = [["gancho", "gancho"], ["desenvolvimento", "desenvolvimento"], ["cta", "cta"], ["expressoes usadas", "expressoes"], ["expressoes", "expressoes"],
     ["o que prende", "o_que_prende"], ["por que provavelmente viralizou", "por_que_viralizou"], ["por que viralizou", "por_que_viralizou"], ["por que funciona", "por_que_funciona"],
-    ["diferencial", "diferencial"], ["assunto", "assunto"], ["nicho", "nicho"], ["formato", "formato"], ["duracao estimada", "duracao"]];
+    ["diferencial", "diferencial"], ["assunto", "assunto"], ["nicho", "nicho"], ["categoria", "categoria"], ["formato", "formato"], ["duracao estimada", "duracao"]];
   function lerResposta(texto) {
     const out = {}; let atual = null;
     String(texto || "").split(/\r?\n/).forEach((linha) => {
@@ -2648,6 +2677,7 @@ DURAÇÃO ESTIMADA:`;
 
       <div class="grade-form tres">
         <div class="campo"><label for="rf-nicho">Nicho</label><select id="rf-nicho"><option value="">Sem pasta</option>${nichos().map((n) => `<option value="${esc(n.id)}" ${c.nicho && c.nicho.id === n.id ? "selected" : ""}>${esc(n.nome)}</option>`).join("")}</select></div>
+        <div class="campo" id="rf-cat-campo"><label for="rf-cat">Categoria</label><select id="rf-cat"></select></div>
         <div class="campo"><label for="rf-formato">Formato</label><select id="rf-formato"></select></div>
         <div class="campo"><label for="rf-assunto">Assunto</label><input type="text" id="rf-assunto" data-campo="assunto" value="${esc(r.assunto)}" list="rf-assuntos" placeholder="ex: bota texana">
           <datalist id="rf-assuntos">${[...new Set(E.referencias.map((x) => x.assunto).filter(Boolean))].map((a) => `<option value="${esc(a)}">`).join("")}</datalist></div>
@@ -2684,18 +2714,25 @@ DURAÇÃO ESTIMADA:`;
 
     let sujo = false;
     const campo = (k) => $(`[data-campo="${k}"]`, janela);
-    const selN = $("#rf-nicho", janela), selF = $("#rf-formato", janela);
-    const encherFormatos = (formatoId) => {
-      const fs = selN.value ? formatosDe(selN.value) : [];
-      selF.innerHTML = `<option value="">${selN.value ? "Só o nicho" : "Escolha o nicho"}</option>` + fs.map((f) => `<option value="${esc(f.id)}" ${f.id === formatoId ? "selected" : ""}>${esc(f.nome)}</option>`).join("");
-      selF.disabled = !selN.value;
+    const selN = $("#rf-nicho", janela), selF = $("#rf-formato", janela), selC = $("#rf-cat", janela);
+    const encherCats = (catId) => {
+      const cs = selN.value ? categoriasDe(selN.value) : [];
+      selC.innerHTML = `<option value="">Escolha</option>` + cs.map((x) => `<option value="${esc(x.id)}" ${x.id === catId ? "selected" : ""}>${esc(x.nome)}</option>`).join("");
+      $("#rf-cat-campo", janela).hidden = !cs.length;
     };
+    const encherFormatos = (formatoId) => {
+      const base = selC.value || (selN.value && !categoriasDe(selN.value).length ? selN.value : "");
+      const fs = base ? folhasDe(base) : [];
+      selF.innerHTML = `<option value="">${base ? "Sem formato" : selN.value ? "Escolha a categoria" : "Escolha o nicho"}</option>` + fs.map((f) => `<option value="${esc(f.id)}" ${f.id === formatoId ? "selected" : ""}>${esc(f.nome)}</option>`).join("");
+      selF.disabled = !base;
+    };
+    encherCats(c.categoria && c.categoria.id);
     encherFormatos(c.formato && c.formato.id);
     const lerTela = () => {
       const o = {};
       $$("[data-campo]", janela).forEach((el) => { o[el.dataset.campo] = el.value; });
       ["views", "curtidas", "comentarios", "compartilhamentos", "salvamentos"].forEach((k) => { const s = String(o[k] || "").replace(/\D/g, ""); o[k] = s === "" ? null : Number(s); });
-      o.pasta_id = selF.value || selN.value || null;
+      o.pasta_id = selF.value || selC.value || selN.value || null;
       Object.keys(o).forEach((k) => { if (typeof o[k] === "string") o[k] = o[k].trim(); });
       return o;
     };
@@ -2708,10 +2745,10 @@ DURAÇÃO ESTIMADA:`;
       const s = sugerirPasta(Object.assign({}, r, lerTela()));
       const el = $("#rf-sugestao", janela);
       if (!s) { el.innerHTML = selN.value ? "" : `Sem sugestão ainda. Cole a transcrição que eu sugiro uma pasta.`; return; }
-      const igual = selN.value === s.nicho.id && (selF.value || "") === (s.formato ? s.formato.id : "");
+      const igual = selN.value === s.nicho.id && (selC.value || "") === (s.categoria ? s.categoria.id : "") && (selF.value || "") === (s.formato ? s.formato.id : "");
       el.innerHTML = igual ? `Pasta confere com as palavras: <i>${esc(s.palavras.slice(0, 5).join(", "))}</i>.`
-        : `Sugestão: <b>${esc(s.nicho.nome)}${s.formato ? " › " + esc(s.formato.nome) : ""}</b> (palavras: <i>${esc(s.palavras.slice(0, 5).join(", "))}</i>) <button type="button" class="link-texto" data-acao="usar-sugestao">usar</button>`;
-      el.dataset.n = s.nicho.id; el.dataset.f = s.formato ? s.formato.id : "";
+        : `Sugestão: <b>${esc(nomeCaminho(s))}</b> (palavras: <i>${esc(s.palavras.slice(0, 5).join(", "))}</i>) <button type="button" class="link-texto" data-acao="usar-sugestao">usar</button>`;
+      el.dataset.n = s.nicho.id; el.dataset.c = s.categoria ? s.categoria.id : ""; el.dataset.f = s.formato ? s.formato.id : "";
     };
     atualizarDuracoes(); mostrarSugestao();
     const salvar = async (fechar) => {
@@ -2728,7 +2765,8 @@ DURAÇÃO ESTIMADA:`;
     janela.addEventListener("close", aoFechar, { once: true, signal: sinalJanela() });
     janela.addEventListener("input", (e) => { if (e.target.closest("[data-campo]")) { sujo = true; atualizarDuracoes(); } }, sinal);
     janela.addEventListener("change", (e) => {
-      if (e.target === selN) { encherFormatos(""); sujo = true; mostrarSugestao(); }
+      if (e.target === selN) { encherCats(""); encherFormatos(""); sujo = true; mostrarSugestao(); }
+      else if (e.target === selC) { encherFormatos(""); sujo = true; mostrarSugestao(); }
       else if (e.target === selF) { sujo = true; mostrarSugestao(); }
       else if (e.target.id === "rf-transcricao") mostrarSugestao();
     }, sinal);
@@ -2760,7 +2798,7 @@ DURAÇÃO ESTIMADA:`;
         if (error) { recado(explicarErro(error, "ganchos").texto, true); return; }
         E.ganchos.push(...(data || [])); recado(`Guardado em Referências › Ganchos e CTAs`);
       } else if (acao === "usar-sugestao") {
-        const el = $("#rf-sugestao", janela); selN.value = el.dataset.n; encherFormatos(el.dataset.f); sujo = true; mostrarSugestao();
+        const el = $("#rf-sugestao", janela); selN.value = el.dataset.n; encherCats(el.dataset.c); encherFormatos(el.dataset.f); sujo = true; mostrarSugestao();
       } else if (acao === "analisar") {
         if (sujo) await salvar(false);
         abrirClaude(pedidoAnalise(Object.assign({}, r, o)));
@@ -2772,7 +2810,13 @@ DURAÇÃO ESTIMADA:`;
         ks.forEach((k) => { campo(k).value = resp[k]; });
         if (resp.nicho) {
           const n = nichos().find((x) => norm(resp.nicho).includes(norm(x.nome)));
-          if (n) { selN.value = n.id; const f = resp.formato && formatosDe(n.id).find((x) => norm(resp.formato).includes(norm(x.nome))); encherFormatos(f ? f.id : ""); }
+          if (n) {
+            selN.value = n.id;
+            const ct = resp.categoria && categoriasDe(n.id).find((x) => norm(resp.categoria).includes(norm(x.nome)));
+            encherCats(ct ? ct.id : "");
+            const f = resp.formato && folhasDe(ct ? ct.id : n.id).find((x) => norm(resp.formato).includes(norm(x.nome)));
+            encherFormatos(f ? f.id : "");
+          }
         }
         $("#rf-resposta", janela).value = ""; $(".colar-resposta", janela).open = false;
         sujo = true; atualizarDuracoes(); mostrarSugestao(); recado("Ficha preenchida. Confira e salve.");
@@ -2783,7 +2827,7 @@ DURAÇÃO ESTIMADA:`;
         setTimeout(() => campo("minha_versao").focus(), 300);
       } else if (acao === "copiar-tudo") {
         const cam = caminho(Object.assign({}, r, { pasta_id: o.pasta_id }));
-        copiar([`${o.titulo}\n${r.link}`, cam.nicho ? `Pasta: ${cam.nicho.nome}${cam.formato ? " › " + cam.formato.nome : ""}` : "", o.assunto && "Assunto: " + o.assunto,
+        copiar([`${o.titulo}\n${r.link}`, cam.nicho ? `Pasta: ${nomeCaminho(cam)}` : "", o.assunto && "Assunto: " + o.assunto,
           o.gancho && "GANCHO\n" + o.gancho, o.desenvolvimento && "DESENVOLVIMENTO\n" + o.desenvolvimento, o.cta && "CTA\n" + o.cta,
           o.expressoes && "EXPRESSÕES\n" + o.expressoes, "MÉTRICAS\n" + metricasTexto(o), o.o_que_prende && "O QUE PRENDE\n" + o.o_que_prende,
           o.por_que_viralizou && "POR QUE PROVAVELMENTE VIRALIZOU\n" + o.por_que_viralizou, o.por_que_funciona && "POR QUE FUNCIONA\n" + o.por_que_funciona,
