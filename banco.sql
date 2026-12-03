@@ -601,4 +601,13 @@ from (values
 ) as g(tipo, texto, nicho)
 where not exists (select 1 from public.ganchos);
 
+-- ---------------------------------------------------------------------
+-- BLOCO 19. Entregas também podem ser Feed (foto ou carrossel)
+-- Troca só a regra do formato. Nenhuma entrega salva é perdida.
+-- ---------------------------------------------------------------------
+alter table public.entregas drop constraint if exists entregas_formato_check;
+alter table public.entregas add constraint entregas_formato_check
+  check (formato in ('stories', 'reels', 'feed', 'tiktok'));
+
+
 -- Pronto. Se apareceu "Success. No rows returned", deu tudo certo.

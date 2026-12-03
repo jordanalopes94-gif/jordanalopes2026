@@ -211,7 +211,7 @@
     videos: [], marcas: [], calendario: [], campanhas: [], visitas: [], marcados: new Set(), conteudo: [], textosEdit: {},
     pastas: [], referencias: [], ganchos: [], entregas: [], vendas: [], anexos: [], ajustes: [],
     marcasUI: { busca: "", situacao: "todas", mes: "", data: "", status: "", estado: "todas", valorMin: "", ordem: "recentes" },
-    refUI: { busca: "", nicho: "", formato: "", assunto: "", abertos: new Set() },
+    refUI: { busca: "", nicho: "", formato: "", assunto: "", abertos: new Set(), sub: "videos" },
     ganUI: { busca: "", tipo: "todos", nicho: "" },
     entUI: { inicio: null, formato: "todos" },
     calUI: { ano: new Date().getFullYear(), mes: new Date().getMonth(), filtro: "todos" },
@@ -1611,7 +1611,7 @@
      INÍCIO: o resumo do dia
      ===================================================================== */
   const SIT_ENT = [["planejado", "Planejado", "cinza"], ["roteiro pronto", "Roteiro pronto", "azul"], ["gravado", "Gravado", "rosa"], ["editado", "Editado", "caramelo"], ["aprovado", "Aprovado", "amarelo"], ["postado", "Postado", "verde"]];
-  const FORMATOS_ENT = [["stories", "Stories"], ["reels", "Reels"], ["tiktok", "TikTok"]];
+  const FORMATOS_ENT = [["stories", "Stories"], ["reels", "Reels"], ["feed", "Feed"], ["tiktok", "TikTok"]];
   const sitEnt = (s) => SIT_ENT.find((x) => x[0] === s) || SIT_ENT[0];
   const formatoEnt = (f) => (FORMATOS_ENT.find((x) => x[0] === f) || [f, f || ""])[1];
   const horaAgora = () => { const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
@@ -1625,7 +1625,7 @@
   function linhaEntrega(e, comData) {
     const marca = e.marca_id ? nomeMarca(e.marca_id) : "";
     return `<li class="${entregaAtrasada(e) ? "atrasada" : ""}" data-ent="${esc(e.id)}">
-      <span class="pilula ${e.formato === "stories" ? "rosa" : e.formato === "tiktok" ? "azul" : "caramelo"}">${esc(formatoEnt(e.formato))}</span>
+      <span class="pilula ${e.formato === "stories" ? "rosa" : e.formato === "tiktok" ? "azul" : e.formato === "feed" ? "verde" : "caramelo"}">${esc(formatoEnt(e.formato))}</span>
       <span class="titulo"><b>${esc(e.titulo || "Sem título")}</b>${marca ? ` <span class="apagada">· ${esc(marca)}</span>` : ""}<br>
         <small class="apagada">${comData ? dataBR(e.data) + " " : ""}${e.hora ? String(e.hora).slice(0, 5) : ""}</small></span>
       ${selectSituacao(e)}</li>`;
@@ -1656,6 +1656,8 @@
     const recebidoMes = real(E.campanhas).filter((p) => p.pagamento === "pago" && !p.permuta && dataValida(p.data_pagamento) && p.data_pagamento.slice(0, 7) === mes).reduce((t, p) => t + num(p.valor), 0);
     const vendasMes = E.vendas.filter((v) => String(v.mes || "").slice(0, 7) === mes);
     const comMes = vendasMes.reduce((t, v) => t + num(v.comissao), 0);
+    const metaAj = E.ajustes.find((a) => a.chave === "meta_mes");
+    const meta = metaAj ? num(metaAj.valor) : 0;
     const calHoje = E.calendario.filter((c) => !c.exemplo && String(c.data).slice(0, 10) === h && c.status !== "feito");
     const proximas = E.entregas.filter((e) => { const d = String(e.data).slice(0, 10); return d > h && d <= somaDias(h, 7) && e.situacao !== "postado"; }).sort(ordemEntrega);
     const totalAtrasos = entAtras.length + prazosAtras.length + pagAtras.length;
@@ -1668,7 +1670,7 @@
         <div><span>Atrasos</span><strong class="${totalAtrasos ? "texto-vermelho" : ""}">${totalAtrasos}</strong><small>${totalAtrasos ? "entregas, prazos e pagamentos" : "tudo em dia"}</small></div>
         <div><span>A receber</span><strong>${reais(totalReceber)}</strong><small>${plural(aReceber.length, "campanha", "campanhas")}</small></div>
         <div><span>Comissões do mês</span><strong>${reais(comMes)}</strong><small>${plural(vendasMes.length, "lançamento", "lançamentos")}</small></div>
-        <div><span>Recebido no mês</span><strong>${reais(recebidoMes)}</strong></div>
+        <div><span>Recebido no mês</span><strong>${reais(recebidoMes)}</strong>${meta ? `<small>${recebidoMes + comMes >= meta ? "meta batida!" : `faltam ${reais(meta - recebidoMes - comMes)} pra meta de ${reais(meta)}`}</small>` : ""}</div>
       </div>
       <div class="duas-colunas iguais">
         <section class="cartao">
@@ -1879,7 +1881,15 @@
     }).sort((a, b) => compara(b.criado_em, a.criado_em));
   }
 
+  /* Referências tem duas partes: os vídeos e o banco de ganchos e CTAs */
   function telaReferencias(el) {
+    const u = E.refUI;
+    if (!u.sub) u.sub = "videos";
+    el.innerHTML = `<div class="sub-abas" role="tablist">${[["videos", "Vídeos"], ["ganchos", "Ganchos e CTAs"]].map(([v, t]) => `<button type="button" role="tab" aria-selected="${u.sub === v}" class="${u.sub === v ? "ativo" : ""}" data-sub-ref="${v}">${t}${v === "ganchos" ? ` <small class="apagada">${E.ganchos.length}</small>` : ` <small class="apagada">${E.referencias.length}</small>`}</button>`).join("")}</div><div></div>`;
+    $(".sub-abas", el).addEventListener("click", (e) => { const b = e.target.closest("[data-sub-ref]"); if (b) { u.sub = b.dataset.subRef; desenhar(); } });
+    (u.sub === "ganchos" ? telaGanchos : telaRefVideos)(el.lastElementChild);
+  }
+  function telaRefVideos(el) {
     const u = E.refUI;
     const semPasta = E.referencias.filter((r) => !r.pasta_id || !pasta(r.pasta_id)).length;
     const contaNicho = (n) => E.referencias.filter((r) => { const c = caminho(r); return c.nicho && c.nicho.id === n.id; }).length;
@@ -2264,7 +2274,7 @@ DURAÇÃO ESTIMADA:`;
         if (!novos.length) { recado(o.gancho || o.cta ? "Esse gancho e CTA já estão no banco." : "Preencha o gancho ou o CTA primeiro.", true); return; }
         const { data, error } = await sb.from("ganchos").insert(novos).select();
         if (error) { recado(explicarErro(error, "ganchos").texto, true); return; }
-        E.ganchos.push(...(data || [])); recado(`Guardado no banco de ganchos e CTAs`);
+        E.ganchos.push(...(data || [])); recado(`Guardado em Referências › Ganchos e CTAs`);
       } else if (acao === "usar-sugestao") {
         const el = $("#rf-sugestao", janela); selN.value = el.dataset.n; encherFormatos(el.dataset.f); sujo = true; mostrarSugestao();
       } else if (acao === "analisar") {
@@ -2304,34 +2314,116 @@ DURAÇÃO ESTIMADA:`;
   }
 
   /* =====================================================================
-     BANCO DE GANCHOS E CTAs
+     BANCO DE GANCHOS E CTAs (fica dentro de Referências)
      ===================================================================== */
+  const jaNoBanco = (t) => E.ganchos.some((g) => norm(g.texto) === norm(t));
+  /* o que dá pra tirar de cada referência e ainda não está no banco */
+  function pendentesDasRefs() {
+    const out = [];
+    E.referencias.forEach((r) => {
+      const c = caminho(r), nicho = c.nicho ? c.nicho.nome : "";
+      const origem = r.titulo || r.autor || NOME_PLAT[r.plataforma || plataformaDe(r.link)] || "referência";
+      if (String(r.gancho || "").trim() && !jaNoBanco(r.gancho)) out.push({ r, tipo: "gancho", texto: r.gancho.trim(), nicho, origem });
+      if (String(r.cta || "").trim() && !jaNoBanco(r.cta)) out.push({ r, tipo: "cta", texto: r.cta.trim(), nicho, origem });
+    });
+    return out;
+  }
+  function pedidoGanchos() {
+    const refs = E.referencias.filter((r) => r.gancho || r.cta || r.o_que_prende || r.transcricao);
+    return `Crie ganchos e CTAs NOVOS pro meu perfil, inspirados nas minhas referências, sem copiar frases.
+
+Meu jeito de falar:
+${meuJeito()}
+
+Minhas referências (o que funcionou nelas):
+${refs.map((r, i) => { const c = caminho(r); return `${i + 1}. ${r.titulo || r.link}${c.nicho ? ` (${c.nicho.nome}${c.formato ? " › " + c.formato.nome : ""})` : ""}
+   Gancho: ${r.gancho || "(sem)"}
+   CTA: ${r.cta || "(sem)"}${r.o_que_prende ? "\n   O que prende: " + r.o_que_prende : ""}`; }).join("\n") || "(ainda sem referências preenchidas)"}
+
+Ganchos e CTAs que já tenho (não repetir):
+${E.ganchos.map((g) => `- ${g.tipo === "cta" ? "CTA" : "Gancho"}: ${g.texto}`).join("\n")}
+
+Regras:
+- 10 ganchos e 6 CTAs.
+- Gancho com curiosidade, dor ou conflito nos primeiros 3 segundos. CTA com um motivo concreto ou uma pergunta que se responde em uma palavra.
+- Do meu jeito, sem cara de anúncio, sem travessão.
+- Responda EXATAMENTE assim, um por linha, sem numeração:
+GANCHO: texto
+CTA: texto`;
+  }
+  function lerSugestoes(texto) {
+    const out = [];
+    String(texto || "").split(/\r?\n/).forEach((l) => {
+      const limpa = l.replace(/^[\s*>#-]*\d*[.)]?\s*/, "").replace(/\*\*/g, "");
+      const m = limpa.match(/^(gancho|cta)\s*:\s*(.+)$/i);
+      if (m) { const t = m[2].trim().replace(/^["“]|["”]$/g, ""); if (t && !jaNoBanco(t) && !out.some((o) => norm(o.texto) === norm(t))) out.push({ tipo: m[1].toLowerCase() === "cta" ? "cta" : "gancho", texto: t }); }
+    });
+    return out;
+  }
+  async function guardarGanchos(lista) {
+    if (!lista.length) return 0;
+    const { data, error } = await sb.from("ganchos").insert(lista.map(({ tipo, texto, nicho, origem }) => ({ tipo, texto, nicho: nicho || "", origem: origem || "" }))).select();
+    if (error) { recado(explicarErro(error, "ganchos").texto, true); return 0; }
+    E.ganchos.push(...(data || []));
+    return (data || []).length;
+  }
+
   function telaGanchos(el) {
     const u = E.ganUI, termo = norm(u.busca);
     const nichosUsados = [...new Set(E.ganchos.map((g) => g.nicho).filter(Boolean).concat(nichos().map((n) => n.nome)))].sort(compara);
-    const lista = E.ganchos.filter((g) => (!u.nicho || norm(g.nicho) === norm(u.nicho)) && (!termo || norm(g.texto + " " + g.origem).includes(termo))).sort((a, b) => compara(b.criado_em, a.criado_em));
+    const origemDe = (g) => /sugest/i.test(g.origem) ? "sugestao" : g.origem === "para começar" || !g.origem ? "meus" : "refs";
+    const lista = E.ganchos.filter((g) => (!u.nicho || norm(g.nicho) === norm(u.nicho)) && (u.tipo === "todos" || origemDe(g) === u.tipo) && (!termo || norm(g.texto + " " + g.origem).includes(termo))).sort((a, b) => compara(b.criado_em, a.criado_em));
+    const pend = pendentesDasRefs();
     const coluna = (tipo, titulo) => {
       const itens = lista.filter((g) => g.tipo === tipo);
       return `<section class="cartao"><div class="cartao-topo"><h2>${titulo} <span class="pilula cinza">${itens.length}</span></h2><button type="button" class="botao mini" data-novo-gancho="${tipo}">${IC.mais} Adicionar</button></div>
         ${itens.length ? `<ul class="limpa lista-ganchos">${itens.map((g) => `<li data-gancho="${esc(g.id)}">
           <p>${esc(g.texto)}</p>
-          <div class="meta">${g.nicho ? `<span class="pilula caramelo">${esc(g.nicho)}</span>` : ""}${g.origem ? `<small class="apagada">${esc(g.origem)}</small>` : ""}<small class="apagada">${duracao(g.texto) || ""}</small>
+          <div class="meta">${origemDe(g) === "sugestao" ? '<span class="pilula azul">sugestão</span>' : origemDe(g) === "refs" ? '<span class="pilula verde">da referência</span>' : ""}${g.nicho ? `<span class="pilula caramelo">${esc(g.nicho)}</span>` : ""}${g.origem && origemDe(g) === "refs" ? `<small class="apagada">${esc(g.origem)}</small>` : ""}<small class="apagada">${duracao(g.texto) || ""}</small>
             <span class="espaco" style="flex:1"></span>
             <button type="button" class="botao mini" data-copiar-gancho>Copiar</button>
             <button type="button" class="icone-btn" data-editar-gancho aria-label="Editar" title="Editar">${IC.editar}</button></div></li>`).join("")}</ul>`
           : `<p class="vazio">${E.ganchos.length ? "Nada com esse filtro." : "Vazio ainda."}</p>`}</section>`;
     };
     el.innerHTML = `
+      <div class="duas-colunas iguais">
+        <section class="cartao">
+          <div class="cartao-topo"><h2>Tirar das referências <span class="pilula cinza">${pend.length}</span></h2>
+            ${pend.length ? `<button type="button" class="botao mini principal" id="gan-tirar-todos">Guardar todos</button>` : ""}</div>
+          ${pend.length ? `<ul class="limpa lista-ganchos" id="gan-pend">${pend.map((p, i) => `<li>
+              <p>${esc(p.texto)}</p>
+              <div class="meta"><span class="pilula ${p.tipo === "cta" ? "rosa" : "caramelo"}">${p.tipo === "cta" ? "CTA" : "Gancho"}</span><small class="apagada">${esc(p.origem)}</small>
+                <span class="espaco" style="flex:1"></span><button type="button" class="botao mini" data-guardar-pend="${i}">Guardar</button></div></li>`).join("")}</ul>`
+            : `<p class="vazio">Tudo que as referências têm de gancho e CTA já está no banco. Quando você preencher o roteiro de um vídeo novo, ele aparece aqui.</p>`}
+        </section>
+        <section class="cartao">
+          <div class="cartao-topo"><h2>Sugestões a partir das referências</h2><button type="button" class="botao mini principal" id="gan-pedir">Pedir ao Claude</button></div>
+          <p class="ajuda-p" style="margin-top:0">Monta o pedido com os ganchos e CTAs das suas referências e o seu jeito de falar, copia e abre o Claude. Cole a resposta aqui embaixo.</p>
+          <textarea id="gan-resposta" rows="5" placeholder="Cole aqui a resposta do Claude (linhas começando com GANCHO: e CTA:)"></textarea>
+          <div class="rodape-texto"><button type="button" class="botao mini" id="gan-guardar-resp">Guardar as sugestões no banco</button></div>
+        </section>
+      </div>
       <div class="ferramentas">
         <label class="busca">${IC.busca}<input type="search" id="gan-busca" placeholder="Buscar gancho ou CTA" value="${esc(u.busca)}" aria-label="Buscar"></label>
+        <div class="chips" id="gan-tipo">${[["todos", "Todos"], ["refs", "Das referências"], ["sugestao", "Sugestões"], ["meus", "Meus"]].map(([v, t]) => `<button type="button" class="chip ${u.tipo === v ? "ativo" : ""}" data-t="${v}">${t}</button>`).join("")}</div>
         <select id="gan-nicho" aria-label="Nicho"><option value="">Todos os nichos</option>${nichosUsados.map((n) => `<option ${u.nicho === n ? "selected" : ""}>${esc(n)}</option>`).join("")}</select>
-        <span class="espaco"></span>
-        <span class="ajuda-p" style="margin:0">Dica: na ficha de cada referência, o botão "Guardar gancho e CTA no banco" traz eles pra cá.</span>
       </div>
       <div class="duas-colunas iguais">${coluna("gancho", "Ganchos")}${coluna("cta", "CTAs")}</div>`;
     $("#gan-busca", el).addEventListener("input", (e) => { u.busca = e.target.value; const pos = e.target.selectionStart; desenhar(); const i = $("#gan-busca"); if (i) { i.focus(); i.setSelectionRange(pos, pos); } });
     $("#gan-nicho", el).addEventListener("change", (e) => { u.nicho = e.target.value; desenhar(); });
-    el.addEventListener("click", (e) => {
+    $("#gan-tipo", el).addEventListener("click", (e) => { const b = e.target.closest("[data-t]"); if (b) { u.tipo = b.dataset.t; desenhar(); } });
+    $("#gan-pedir", el).addEventListener("click", () => abrirClaude(pedidoGanchos()));
+    $("#gan-guardar-resp", el).addEventListener("click", async () => {
+      const novos = lerSugestoes($("#gan-resposta", el).value);
+      if (!novos.length) { recado("Não achei linhas começando com GANCHO: ou CTA: (ou já estão todas no banco).", true); return; }
+      const n = await guardarGanchos(novos.map((x) => Object.assign(x, { origem: "sugestão do Claude (das referências)" })));
+      if (n) { recado(`${n} sugestões guardadas`); desenhar(); }
+    });
+    const tirarTodos = $("#gan-tirar-todos", el);
+    if (tirarTodos) tirarTodos.addEventListener("click", async () => { const n = await guardarGanchos(pend); if (n) { recado(`${n} guardados no banco`); desenhar(); } });
+    el.addEventListener("click", async (e) => {
+      const gp = e.target.closest("[data-guardar-pend]");
+      if (gp) { const n = await guardarGanchos([pend[Number(gp.dataset.guardarPend)]]); if (n) { recado("Guardado"); desenhar(); } return; }
       const n = e.target.closest("[data-novo-gancho]"); if (n) { formGancho(null, n.dataset.novoGancho); return; }
       const li = e.target.closest("[data-gancho]"); if (!li) return;
       const g = E.ganchos.find((x) => x.id === li.dataset.gancho); if (!g) return;
@@ -2371,7 +2463,6 @@ DURAÇÃO ESTIMADA:`;
     entregas: ["Entregas da semana", telaEntregas],
     calendario: ["Calendário", telaCalendario],
     referencias: ["Referências", telaReferencias],
-    ganchos: ["Ganchos e CTAs", telaGanchos],
     checklist: ["Checklist do portfólio", telaChecklist]
   };
   function desenhar() {
@@ -2388,7 +2479,8 @@ DURAÇÃO ESTIMADA:`;
     }
   }
   function irPara() {
-    const pedida = location.hash.replace("#", "");
+    let pedida = location.hash.replace("#", "");
+    if (pedida === "ganchos") { E.refUI.sub = "ganchos"; pedida = "referencias"; history.replaceState(null, "", "#referencias"); }
     E.aba = ABAS[pedida] ? pedida : "inicio";
     $$(".menu-lateral nav a").forEach((a) => { const on = a.dataset.aba === E.aba; a.classList.toggle("ativo", on); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
     $("#titulo-aba").textContent = ABAS[E.aba][0];
