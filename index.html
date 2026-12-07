@@ -1630,9 +1630,11 @@ await (async function lerVideosDoPainel() {
   if (!sb) return;
   try {
     const espera = new Promise((ok) => setTimeout(() => ok([{ demorou: true }, { demorou: true }, { demorou: true }]), 2500));
-    const [resposta, textosBanco, marcasBanco] = await Promise.race([Promise.all([sb.rpc("videos_do_site"), sb.rpc("conteudo_do_site"), sb.rpc("marcas_do_site")]), espera]);
+    const pedidoMarcas = sb.rpc("marcas_do_site");
+    window.__marcasDoBanco = pedidoMarcas;
+    const [resposta, textosBanco, marcasBanco] = await Promise.race([Promise.all([sb.rpc("videos_do_site"), sb.rpc("conteudo_do_site"), pedidoMarcas]), espera]);
     if (textosBanco && !textosBanco.error && Array.isArray(textosBanco.data)) { try { aplicarTextos(textosBanco.data); } catch (e) { /* fica o fixo */ } }
-    if (marcasBanco && !marcasBanco.error && marcasBanco.data) { try { aplicarMarcas(marcasBanco.data); } catch (e) { /* fica o fixo */ } }
+    if (marcasBanco && !marcasBanco.error && marcasBanco.data) { try { aplicarMarcas(marcasBanco.data); window.__marcasDoBanco = null; } catch (e) { /* fica o fixo */ } }
     if (!resposta || resposta.demorou || resposta.error || !Array.isArray(resposta.data) || !resposta.data.length) return;
     montarComBanco(resposta.data);
   } catch (e) { /* sem banco: fica a lista fixa */ }
@@ -1659,6 +1661,16 @@ const listaMarcas = logos.length
   : marcas.map(m => `<span>${esc(m)}</span>`).join("");
 if (logos.length) $("#faixa-trilho").classList.add("com-logos");
 $("#faixa-trilho").innerHTML = listaMarcas + listaMarcas.replace(/<span class="logo-marca">|<span>/g, (s) => s.replace("<span", '<span aria-hidden="true"'));
+/* se as marcas do banco chegarem depois que a página já montou, atualiza a faixa e o número */
+if (window.__marcasDoBanco) window.__marcasDoBanco.then((r) => {
+  if (!r || r.error || !r.data) return;
+  aplicarMarcas(r.data);
+  $("#numeros-capa").innerHTML = numerosCapa.map(n => `<li><strong>${esc(n.valor)}</strong><span>${esc(n.rotulo)}</span></li>`).join("");
+  if (!logos.length) return;
+  const lista = logos.map(l => `<span class="logo-marca"><img src="${esc(l)}" alt="Logo de marca parceira" loading="lazy" width="64" height="64"></span>`).join("");
+  $("#faixa-trilho").classList.add("com-logos");
+  $("#faixa-trilho").innerHTML = lista + lista.replace(/<span class="logo-marca">/g, '<span class="logo-marca" aria-hidden="true">');
+}).catch(() => {});
 
 /* Duração de cada vídeo em segundos (medida automaticamente; não precisa mexer) */
 const duracoes = {"cuidados-cabelo-01":48,"cuidados-cabelo-02":46,"cuidados-cabelo-03":38,"cuidados-cabelo-04":31,"cuidados-cabelo-05":50,"cuidados-cabelo-06":22,"cuidados-cabelo-07":53,"cuidados-skincare-01":51,"cuidados-skincare-02":43,"destaques-organico-01":67,"destaques-trafego-01":59,"estetica-humor-01":13,"estetica-humor-02":8,"estetica-storytelling-01":13,"estetica-vlog-01":65,"estetica-vlog-02":54,"estetica-vlog-03":58,"estetica-vlog-04":54,"fitness-bebida-proteica-01":49,"fitness-estabelecimentos-01":41,"fitness-estabelecimentos-02":42,"fitness-estabelecimentos-03":60,"fitness-estabelecimentos-04":28,"fitness-estabelecimentos-05":19,"fitness-estabelecimentos-06":8,"fitness-estabelecimentos-07":12,"fitness-estabelecimentos-08":25,"fitness-estabelecimentos-09":16,"fitness-moda-fitness-01":24,"fitness-moda-fitness-02":43,"fitness-profissionais-01":72,"fitness-profissionais-02":51,"fitness-suplementos-01":44,"fitness-suplementos-02":33,"fitness-suplementos-03":32,"fitness-suplementos-04":35,"gastronomia-experiencia-01":47,"gastronomia-experiencia-02":38,"gastronomia-experiencia-03":90,"gastronomia-experiencia-04":65,"gastronomia-producao-01":44,"gastronomia-producao-02":53,"gastronomia-sensorial-01":106,"gastronomia-sensorial-02":57,"moda-country-01":106,"moda-country-02":50,"moda-country-03":59,"moda-country-04":55,"moda-grwm-01":73,"moda-grwm-02":52,"moda-grwm-03":48,"moda-grwm-04":64,"moda-grwm-05":55,"moda-recebidos-01":49,"moda-recebidos-02":54,"moda-recebidos-03":120,"moda-recebidos-04":99,"moda-transicao-01":23,"moda-transicao-02":12,"moda-transicao-03":23,"moda-transicao-04":26,"moda-transicao-05":34,"moda-transicao-06":26,"outros-variados-01":50,"outros-variados-02":68,"outros-variados-03":35,"outros-variados-04":41,"outros-variados-05":63,"outros-variados-06":86,"outros-variados-07":11,"outros-variados-08":98,"outros-variados-09":55,"outros-variados-10":54,"outros-variados-11":127,"outros-variados-12":20,"outros-variados-13":94,"tecnologia-dia-a-dia-01":102,"tecnologia-dia-a-dia-02":63,"tecnologia-dia-a-dia-03":56};
