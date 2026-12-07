@@ -614,6 +614,7 @@
   const TIPOS_ITEM = [["promocao", "Cupons e promoções"], ["marca", "Marcas parceiras"], ["achadinho", "Achadinhos"]];
   const NOME_TIPO = { promocao: "Cupom ou promoção", marca: "Marca parceira", achadinho: "Achadinho" };
   const CATEGORIAS_LINKS = ["autocuidado", "cabelo", "fitness", "suplementos", "casa", "country"];
+  const LOJAS_ACHADOS = [["tiktokshop", "Loja: TikTok Shop"], ["shein", "Loja: Shein"], ["shopee", "Loja: Shopee"]];
   const tipoItem = (c) => c.tipo || "promocao";
   const tituloItem = (c) => tipoItem(c) === "marca" ? (c.marca || "Sem nome") : (c.produto || "Sem nome");
   const venceu = (c) => !!c.validade && String(c.validade).slice(0, 10) < hoje();
@@ -651,7 +652,7 @@
         { nome: "desconto", rotulo: "Descrição curta", inteiro: true, placeholder: "ex.: o desconto do jeito que a marca falou" },
         { nome: "cupom", rotulo: "Cupom (código)", placeholder: "vazio se não tiver cupom" },
         { nome: "validade", rotulo: "Válido até", tipo: "date", ajuda: "Vazio = não vence. Depois do dia, some sozinho da página." },
-        { nome: "categoria", rotulo: "Categoria", tipo: "select", opcoes: [["", "Sem categoria"], ...CATEGORIAS_LINKS.map((x) => [x, x])], ajuda: "Usada no filtro das marcas parceiras." },
+        { nome: "categoria", rotulo: "Categoria ou loja", tipo: "select", opcoes: [["", "Sem categoria"], ...LOJAS_ACHADOS, ...CATEGORIAS_LINKS.map((x) => [x, x])], ajuda: "Achadinho: escolha a loja (TikTok Shop, Shein ou Shopee). Marca parceira: a categoria do filtro." },
         { nome: "preco", rotulo: "Preço aproximado", placeholder: "ex.: R$ 89", ajuda: "Só aparece nos achadinhos." },
         { nome: "link", rotulo: "Link (de afiliada ou de compra)", obrigatorio: true, inteiro: true, placeholder: "https://...", ajuda: "Tem que começar com https://. Sem link o item não aparece na página." },
         { nome: "foto", rotulo: "Imagem ou logo (opcional)", inteiro: true, placeholder: "https://... endereço da imagem", ajuda: "Na loja, toque e segure na foto e copie o endereço da imagem." },

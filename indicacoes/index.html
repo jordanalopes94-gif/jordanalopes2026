@@ -91,6 +91,7 @@
   /* marcas parceiras */
   .filtros{display:flex;gap:7px;overflow-x:auto;padding:2px 2px 10px;margin:0 -2px;scrollbar-width:none}
   .filtros::-webkit-scrollbar{display:none}
+  .filtros[hidden]{display:none}
   .filtros button{flex:0 0 auto;font:inherit;font-size:.78rem;font-weight:800;padding:7px 13px;border-radius:999px;border:1.5px solid var(--linha);background:var(--papel);color:var(--tinta);cursor:pointer;text-transform:capitalize}
   .filtros button[aria-pressed="true"]{background:var(--cafe);border-color:var(--cafe);color:#fff}
   .grade{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
@@ -107,6 +108,13 @@
   .achado h3{font-family:var(--serifa);font-weight:600;font-size:1rem;line-height:1.25}
   .achado .preco{font-size:.8rem;color:var(--tinta-suave);margin:2px 0 8px}
   .achado .comprar{min-height:38px;display:inline-flex;font-size:.82rem}
+  .achado .desc{font-size:.8rem;color:var(--tinta-suave);margin:2px 0 4px}
+  .lojas{display:grid;gap:10px}
+  .loja .link{width:100%}
+  .loja .link .seta{transition:transform .2s}
+  .loja .link[aria-expanded="true"] .seta{transform:rotate(90deg)}
+  .loja .itens{display:grid;gap:10px;padding:10px 0 4px}
+  .loja .itens[hidden]{display:none}
 
   .rodape{text-align:center;font-size:.76rem;color:var(--tinta-suave);margin-top:34px;line-height:1.5}
   .rodape a{color:var(--caramelo);font-weight:700}
@@ -193,7 +201,8 @@
   <!-- ================= ACHADINHOS ================= -->
   <section class="secao" id="achadinhos" aria-labelledby="t-achados">
     <h2 id="t-achados">achadinhos</h2>
-    <div class="lista" id="lista-achados"></div>
+    <p class="apoio">Escolhe a loja e vê o que eu achei, meu povo.</p>
+    <div class="lojas" id="lista-achados"></div>
   </section>
 
   <!-- ================= TIKTOK ================= -->
@@ -345,19 +354,50 @@
     }).join("");
   }
 
-  function desenharAchados() {
-    const achados = itens.filter(i => i.tipo === "achadinho");
-    const el = $("#lista-achados");
-    if (!achados.length) { el.innerHTML = '<p class="vazio">Os achadinhos que eu recomendo aparecem aqui.</p>'; return; }
-    el.innerHTML = achados.map(a => `<article class="achado">
+  const LOJAS = [
+    { id: "tiktokshop", nome: "TikTok Shop", sub: "meus achadinhos do TikTok", ic: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 3c.4 2.2 1.8 3.7 4 3.9v3.2a7.4 7.4 0 0 1-4-1.2v6.4a6 6 0 1 1-6-6c.3 0 .7 0 1 .1v3.3a2.8 2.8 0 1 0 1.8 2.6V3h3.2z"/></svg>' },
+    { id: "shein", nome: "Shein", sub: "meus achadinhos da Shein", ic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4a2 2 0 1 1 2 2c-1 0-2 .8-2 2l9 6.5a1.5 1.5 0 0 1-.9 2.7H3.9A1.5 1.5 0 0 1 3 14.5L12 8"/></svg>' },
+    { id: "shopee", nome: "Shopee", sub: "meus achadinhos da Shopee", ic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16l-1.2 12.2a2 2 0 0 1-2 1.8H7.2a2 2 0 0 1-2-1.8z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>' }
+  ];
+  const lojaAberta = new Set();
+  function cartaoAchado(a) {
+    return `<article class="achado">
         <div class="img">${a.foto ? `<img src="${esc(a.foto)}" alt="" loading="lazy">` : "✦"}</div>
         <div>
           <h3>${esc(a.titulo)}${selo(a)}</h3>
-          <p class="preco">${a.preco ? `por volta de ${esc(a.preco)}` : esc(a.marca || "")}</p>
+          ${a.descricao ? `<p class="desc">${esc(a.descricao)}</p>` : ""}
+          ${a.preco ? `<p class="preco">por volta de ${esc(a.preco)}</p>` : '<p class="preco"></p>'}
           <a class="comprar" href="${esc(linkOk(a.link) || "#")}" target="_blank" rel="noopener sponsored" data-clique="comprar" data-item="${esc(a.id || "")}">Quero esse</a>
         </div>
-      </article>`).join("");
+      </article>`;
   }
+  function desenharAchados() {
+    const achados = itens.filter(i => i.tipo === "achadinho");
+    const grupos = LOJAS.map(l => ({ ...l, lista: achados.filter(a => a.categoria === l.id) }));
+    const outros = achados.filter(a => !LOJAS.some(l => l.id === a.categoria));
+    if (outros.length) grupos.push({ id: "outros", nome: "Outros achadinhos", sub: "de outras lojas", ic: "✦", lista: outros });
+    $("#lista-achados").innerHTML = grupos.map(g => {
+      const aberto = lojaAberta.has(g.id);
+      return `<div class="loja">
+        <button class="link" type="button" data-loja="${g.id}" aria-expanded="${aberto}" aria-controls="loja-${g.id}">
+          <span class="ic" aria-hidden="true">${g.ic}</span>
+          <span><b>${esc(g.nome)}</b><small>${esc(g.sub)}</small></span>
+          <span class="seta" aria-hidden="true">›</span>
+        </button>
+        <div class="itens" id="loja-${g.id}"${aberto ? "" : " hidden"}>${g.lista.length ? g.lista.map(cartaoAchado).join("") : '<p class="vazio">Logo tem achadinho aqui, meu povo.</p>'}</div>
+      </div>`;
+    }).join("");
+  }
+  $("#lista-achados").addEventListener("click", e => {
+    const b = e.target.closest("[data-loja]");
+    if (!b) return;
+    const id = b.dataset.loja;
+    const abrir = !lojaAberta.has(id);
+    abrir ? lojaAberta.add(id) : lojaAberta.delete(id);
+    b.setAttribute("aria-expanded", abrir);
+    document.getElementById("loja-" + id).hidden = !abrir;
+    if (abrir) registrarClique("loja-" + id);
+  });
 
   function usar(lista) {
     itens = (lista || []).filter(i => i && linkOk(i.link) && valeAinda(i) && (i.tipo === "marca" ? i.marca : i.titulo) && (!i.exemplo || verExemplos));
