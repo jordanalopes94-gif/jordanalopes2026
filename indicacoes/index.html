@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jordana Lopes | cupons e achadinhos</title>
+<meta name="description" content="Cupons, promoções, marcas parceiras e achadinhos da Jordana Lopes. Country, Barretos e lifestyle.">
+<meta name="theme-color" content="#f6f1eb">
+<meta property="og:title" content="Jordana Lopes">
+<meta property="og:description" content="Meus cupons, promoções e achadinhos, meu povo">
+<meta property="og:image" content="https://jordanalopes94-gif.github.io/jordanalopes2026/fotos/foto-capa.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Manrope:wght@400;500;700;800&family=Parisienne&family=Playfair+Display:ital,wght@0,600;1,500;1,600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --fundo:#f6f1eb; --fundo-2:#efe6db; --papel:#fffdfa; --tinta:#211b17; --tinta-suave:#5e544c;
+    --cafe:#3a2e27; --caramelo:#b8612b; --caramelo-claro:#e9c7a8; --linha:#e2d7ca;
+    --sombra:0 1px 2px rgba(33,27,23,.05), 0 14px 40px rgba(33,27,23,.10);
+    --display:"Bricolage Grotesque","Arial Black",system-ui,sans-serif;
+    --serifa:"Playfair Display",Georgia,serif;
+    --script:"Parisienne","Segoe Script",cursive;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+  body{margin:0;font-family:"Manrope",system-ui,sans-serif;font-size:16px;line-height:1.55;color:var(--tinta);background:var(--fundo);overflow-x:hidden;
+    background-image:radial-gradient(circle at 20% 0%, rgba(233,199,168,.45), transparent 55%), radial-gradient(circle at 100% 60%, rgba(184,97,43,.08), transparent 50%)}
+  body.travado{overflow:hidden}
+  img{max-width:100%;display:block}
+  a{color:inherit}
+  h1,h2,h3,p{margin:0}
+  :focus-visible{outline:3px solid var(--caramelo);outline-offset:3px;border-radius:8px}
+  .pagina{width:min(480px,100%);margin-inline:auto;padding:30px 20px 60px}
+
+  /* ===== TOPO ===== */
+  .topo{text-align:center}
+  .foto{width:128px;height:128px;margin:6px auto 0;border-radius:50%;padding:5px;background:var(--papel);box-shadow:0 0 0 1.5px var(--caramelo),var(--sombra);position:relative}
+  .foto img{width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:50% 20%}
+  .foto::after{content:"✦";position:absolute;right:-4px;top:8px;color:var(--caramelo);font-size:1rem}
+  .nome{font-family:var(--script);font-weight:400;font-size:3rem;line-height:1;margin:16px 0 14px;transform:rotate(-3deg)}
+  .frase{font-size:1rem;font-weight:400;line-height:1.45;color:var(--tinta-suave);max-width:28ch;margin:6px auto 0;text-wrap:balance}
+  .frase b{font-weight:800;color:var(--tinta)}
+  .redes{display:flex;justify-content:center;gap:10px;margin-top:14px}
+  .redes a{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--papel);border:1.5px solid var(--linha);color:var(--cafe)}
+  .redes svg{width:19px;height:19px}
+  .numeros{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:16px}
+  .numeros span{font-size:.74rem;font-weight:700;color:var(--tinta-suave);background:var(--papel);border:1px solid var(--linha);border-radius:999px;padding:5px 11px}
+  .numeros b{color:var(--caramelo);font-weight:800}
+
+  /* ===== BOTÕES ===== */
+  .botoes{display:grid;gap:12px;margin-top:24px}
+  .link{display:flex;align-items:center;gap:14px;width:100%;padding:16px 18px;border-radius:22px;text-decoration:none;text-align:left;font:inherit;cursor:pointer;
+    background:var(--papel);color:var(--tinta);border:1.5px solid var(--linha);box-shadow:var(--sombra);transition:transform .18s}
+  .link:active{transform:scale(.98)}
+  @media (hover:hover){.link:hover{transform:translateY(-2px)}}
+  .link .ic{flex:0 0 44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--fundo-2);color:var(--cafe)}
+  .link .ic svg{width:22px;height:22px}
+  .link b{display:block;font-weight:800;font-size:1.02rem;line-height:1.25}
+  .link small{display:block;font-size:.8rem;color:var(--tinta-suave);margin-top:2px}
+  .link .seta{margin-left:auto;color:var(--caramelo);font-size:1.2rem}
+  .link.destaque{background:var(--caramelo);color:#fff;border-color:var(--caramelo)}
+  .link.destaque .ic{background:rgba(255,255,255,.16);color:#fff}
+  .link.destaque small{color:#fbe6d6}
+  .link.destaque .seta{color:#fff}
+
+  /* ===== SEÇÕES ===== */
+  .secao{margin-top:34px;scroll-margin-top:16px}
+  .secao h2{display:flex;align-items:center;gap:12px;color:var(--caramelo);font-family:var(--script);font-weight:400;font-size:2rem;line-height:1;margin-bottom:6px}
+  .secao h2::before,.secao h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--caramelo-claro),transparent)}
+  .apoio{text-align:center;color:var(--tinta-suave);font-size:.86rem;margin-bottom:14px;text-wrap:balance}
+  .vazio{text-align:center;padding:18px 10px;color:var(--tinta-suave);font-size:.88rem;background:var(--papel);border:1px dashed var(--linha);border-radius:18px}
+  .exemplo{display:inline-block;font-size:.62rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;background:#fff3c4;color:#7a5a00;border-radius:6px;padding:2px 6px;vertical-align:2px;margin-left:4px}
+
+  /* cupons e promoções */
+  .lista{display:grid;gap:12px}
+  .promo{background:var(--papel);border:1px solid var(--linha);border-radius:20px;padding:14px;box-shadow:var(--sombra);display:grid;grid-template-columns:auto 1fr;gap:12px}
+  .promo .img{width:64px;height:64px;border-radius:14px;overflow:hidden;background:var(--fundo-2);display:grid;place-items:center;color:var(--caramelo);font-family:var(--script);font-size:1.6rem}
+  .promo .img img{width:100%;height:100%;object-fit:cover}
+  .promo .marca{font-size:.66rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--caramelo)}
+  .promo h3{font-family:var(--serifa);font-weight:600;font-size:1.06rem;line-height:1.25;margin:2px 0}
+  .promo .desc{font-size:.82rem;color:var(--tinta-suave)}
+  .promo .validade{font-size:.74rem;font-weight:700;color:var(--cafe);margin-top:3px}
+  .promo .acoes{grid-column:1/-1;display:grid;grid-template-columns:1fr;gap:8px}
+  .promo .acoes.sem-cupom{grid-template-columns:1fr}
+  .codigo{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1.5px dashed var(--caramelo);border-radius:12px;padding:7px 7px 7px 12px;background:#fff8f1;font:inherit;cursor:pointer;color:var(--tinta);min-width:0;min-height:44px}
+  .codigo code{font-family:ui-monospace,Consolas,monospace;font-weight:700;font-size:.95rem;letter-spacing:.06em;overflow:hidden;text-overflow:ellipsis}
+  .codigo span{flex:0 0 auto;font-size:.72rem;font-weight:800;background:var(--cafe);color:#fff;border-radius:8px;padding:6px 9px}
+  .codigo.copiado span{background:#3f7a4f}
+  .comprar{display:flex;align-items:center;justify-content:center;padding:0 18px;border-radius:12px;background:var(--cafe);color:#fff;font-weight:800;font-size:.88rem;text-decoration:none;min-height:44px}
+
+  /* marcas parceiras */
+  .filtros{display:flex;gap:7px;overflow-x:auto;padding:2px 2px 10px;margin:0 -2px;scrollbar-width:none}
+  .filtros::-webkit-scrollbar{display:none}
+  .filtros button{flex:0 0 auto;font:inherit;font-size:.78rem;font-weight:800;padding:7px 13px;border-radius:999px;border:1.5px solid var(--linha);background:var(--papel);color:var(--tinta);cursor:pointer;text-transform:capitalize}
+  .filtros button[aria-pressed="true"]{background:var(--cafe);border-color:var(--cafe);color:#fff}
+  .grade{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .parceira{display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none;text-align:center;padding:12px 6px;background:var(--papel);border:1px solid var(--linha);border-radius:18px;box-shadow:0 1px 2px rgba(33,27,23,.04)}
+  .parceira .logo{width:58px;height:58px;border-radius:50%;overflow:hidden;background:var(--fundo-2);display:grid;place-items:center;font-family:var(--serifa);font-weight:600;font-size:1.3rem;color:var(--caramelo)}
+  .parceira .logo img{width:100%;height:100%;object-fit:contain;background:#fff}
+  .parceira b{font-size:.76rem;line-height:1.2;font-weight:800}
+  .parceira .exemplo{margin:0}
+
+  /* achadinhos */
+  .achado{display:grid;grid-template-columns:76px 1fr;gap:12px;align-items:center;background:var(--papel);border:1px solid var(--linha);border-radius:20px;padding:12px;box-shadow:var(--sombra)}
+  .achado .img{width:76px;height:76px;border-radius:14px;overflow:hidden;background:var(--fundo-2);display:grid;place-items:center;color:var(--caramelo);font-size:1.4rem}
+  .achado .img img{width:100%;height:100%;object-fit:cover}
+  .achado h3{font-family:var(--serifa);font-weight:600;font-size:1rem;line-height:1.25}
+  .achado .preco{font-size:.8rem;color:var(--tinta-suave);margin:2px 0 8px}
+  .achado .comprar{min-height:38px;display:inline-flex;font-size:.82rem}
+
+  .rodape{text-align:center;font-size:.76rem;color:var(--tinta-suave);margin-top:34px;line-height:1.5}
+  .rodape a{color:var(--caramelo);font-weight:700}
+
+  /* ===== FORMULÁRIO (folha que sobe) ===== */
+  .painel{position:fixed;inset:0;z-index:50;display:none;background:rgba(33,27,23,.45);backdrop-filter:blur(3px)}
+  .painel.aberto{display:block}
+  .folha{position:absolute;left:0;right:0;bottom:0;margin-inline:auto;width:min(480px,100%);max-height:92vh;max-height:92dvh;overflow:auto;background:var(--fundo);
+    border-radius:26px 26px 0 0;padding:14px 20px 30px;animation:subir .28s ease-out;-webkit-overflow-scrolling:touch}
+  @keyframes subir{from{transform:translateY(40px);opacity:0}}
+  .alca{width:44px;height:5px;border-radius:9px;background:var(--linha);margin:0 auto 12px}
+  .folha-topo{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+  .folha-topo h2{font-family:var(--script);font-weight:400;font-size:2.3rem;line-height:1.1;flex:1}
+  .fechar{flex:0 0 42px;height:42px;border-radius:50%;border:1.5px solid var(--linha);background:var(--papel);font-size:1.3rem;cursor:pointer;color:var(--tinta)}
+  .folha .apoio{text-align:left;font-size:.92rem;margin-bottom:16px}
+  .campo{margin-bottom:12px}
+  .campo label{display:block;font-size:.8rem;font-weight:800;margin-bottom:5px}
+  .campo input,.campo textarea{width:100%;font:inherit;font-size:16px;padding:13px 14px;border-radius:14px;border:1.5px solid var(--linha);background:var(--papel);color:var(--tinta)}
+  .campo textarea{min-height:110px;resize:vertical}
+  .campo input:focus,.campo textarea:focus{outline:none;border-color:var(--caramelo)}
+  .campo .erro{display:none;color:#a33a1c;font-size:.78rem;margin-top:4px}
+  .campo.invalido input,.campo.invalido textarea{border-color:#c4542e}
+  .campo.invalido .erro{display:block}
+  .isca{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+  .botao{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:15px 20px;border-radius:16px;font:inherit;font-weight:800;font-size:1rem;cursor:pointer;border:0;background:var(--cafe);color:#fff;text-decoration:none}
+  .botao[disabled]{opacity:.6;cursor:wait}
+  .botao.claro{background:transparent;color:var(--tinta);border:1.5px solid var(--tinta);margin-top:10px}
+  .aviso-erro{display:none;background:#fbe9e1;color:#7a2a12;border-radius:12px;padding:10px 12px;font-size:.86rem;margin-bottom:12px}
+  .aviso-erro.ativo{display:block}
+  .confirmado{display:none;text-align:center;padding:26px 6px 10px}
+  .confirmado.ativo{display:block}
+  .confirmado .grande{font-family:var(--script);font-size:2.6rem;color:var(--caramelo);line-height:1.1;margin-bottom:8px}
+  .confirmado .apoio{text-align:center}
+  .letra-miuda{font-size:.74rem;color:var(--tinta-suave);text-align:center;margin-top:10px}
+  .toast{position:fixed;z-index:60;left:50%;top:18px;transform:translate(-50%,-160%);transition:transform .25s;background:var(--cafe);color:#fff;font-size:.86rem;font-weight:700;padding:10px 16px;border-radius:12px}
+  .toast.ativo{transform:translate(-50%,0)}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.folha{animation:none}}
+</style>
+</head>
+<body>
+<main class="pagina">
+
+  <!-- ================= TOPO ================= -->
+  <header class="topo">
+    <div class="foto"><img src="../fotos/foto-capa.webp" alt="Jordana Lopes sorrindo de chapéu em uma festa country" width="450" height="800"></div>
+    <h1 class="nome">Jordana Lopes</h1>
+    <p class="frase">Oi, <b>meu povo</b>! Meus cupons, achadinhos e as marcas que eu amo.</p>
+    <nav class="redes" aria-label="Redes sociais">
+      <a href="https://www.instagram.com/jordanalopes2/" target="_blank" rel="noopener" aria-label="Instagram @jordanalopes2" data-clique="instagram">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg></a>
+      <a href="https://www.tiktok.com/@jordana_lopes2" target="_blank" rel="noopener" aria-label="TikTok @jordana_lopes2" data-clique="tiktok-icone">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 3c.4 2.2 1.8 3.7 4 3.9v3.2a7.4 7.4 0 0 1-4-1.2v6.4a6 6 0 1 1-6-6c.3 0 .7 0 1 .1v3.3a2.8 2.8 0 1 0 1.8 2.6V3h3.2z"/></svg></a>
+    </nav>
+    <div class="numeros">
+      <span><b>+3,4M</b> views na série Missão Barretos</span>
+      <span><b>16,5M</b> views no mês</span>
+      <span><b>+56 mil</b> vendas pela Gocase em novembro</span>
+    </div>
+  </header>
+
+  <!-- ================= SOU MARCA ================= -->
+  <div class="botoes">
+    <button class="link destaque" type="button" data-abrir="painel-marca" data-clique="sou-marca">
+      <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18v12H3z"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 12h18"/></svg></span>
+      <span><b>Sou marca e quero divulgar</b><small>me conta da sua marca e recebe meu portfólio</small></span>
+      <span class="seta" aria-hidden="true">→</span>
+    </button>
+  </div>
+
+  <!-- ================= CUPONS E PROMOÇÕES ================= -->
+  <section class="secao" id="cupons" aria-labelledby="t-cupons">
+    <h2 id="t-cupons">cupons e promoções</h2>
+    <p class="apoio">Toca no cupom pra copiar e depois em Comprar.</p>
+    <div class="lista" id="lista-promos"></div>
+  </section>
+
+  <!-- ================= MARCAS PARCEIRAS ================= -->
+  <section class="secao" id="marcas" aria-labelledby="t-marcas">
+    <h2 id="t-marcas">marcas parceiras</h2>
+    <div class="filtros" id="filtros" role="group" aria-label="Filtrar marcas por categoria" hidden></div>
+    <div class="grade" id="grade-marcas"></div>
+  </section>
+
+  <!-- ================= ACHADINHOS ================= -->
+  <section class="secao" id="achadinhos" aria-labelledby="t-achados">
+    <h2 id="t-achados">achadinhos</h2>
+    <div class="lista" id="lista-achados"></div>
+  </section>
+
+  <!-- ================= TIKTOK ================= -->
+  <div class="botoes" style="margin-top:34px">
+    <a class="link" href="https://www.tiktok.com/@jordana_lopes2" target="_blank" rel="noopener" data-clique="tiktok">
+      <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 3c.4 2.2 1.8 3.7 4 3.9v3.2a7.4 7.4 0 0 1-4-1.2v6.4a6 6 0 1 1-6-6c.3 0 .7 0 1 .1v3.3a2.8 2.8 0 1 0 1.8 2.6V3h3.2z"/></svg></span>
+      <span><b>Me segue no TikTok</b><small>@jordana_lopes2</small></span>
+      <span class="seta" aria-hidden="true">↗</span>
+    </a>
+  </div>
+
+  <p class="rodape">Alguns links são de afiliada. Pra mim é comissão, pra você é o mesmo preço.<br><a href="../">ver meu portfólio</a></p>
+</main>
+
+<!-- ================= FORMULÁRIO: SOU MARCA ================= -->
+<div class="painel" id="painel-marca" role="dialog" aria-modal="true" aria-labelledby="titulo-marca">
+  <div class="folha">
+    <div class="alca" aria-hidden="true"></div>
+    <div class="folha-topo">
+      <h2 id="titulo-marca">bora divulgar junto?</h2>
+      <button class="fechar" type="button" data-fechar aria-label="Fechar">×</button>
+    </div>
+    <form id="form-marca" novalidate>
+      <p class="apoio">Me conta da sua marca. Eu leio tudo e te mando meu portfólio por e-mail.</p>
+      <div class="aviso-erro" id="aviso-erro" role="alert"></div>
+      <div class="campo">
+        <label for="f-nome">Seu nome</label>
+        <input id="f-nome" name="nome" type="text" autocomplete="name" maxlength="120" required>
+        <p class="erro">Escreve seu nome, por favor.</p>
+      </div>
+      <div class="campo">
+        <label for="f-empresa">Empresa ou marca</label>
+        <input id="f-empresa" name="empresa" type="text" autocomplete="organization" maxlength="120" required>
+        <p class="erro">Escreve o nome da empresa.</p>
+      </div>
+      <div class="campo">
+        <label for="f-email">E-mail</label>
+        <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="160" placeholder="voce@marca.com.br" required>
+        <p class="erro">Confere o e-mail? É pra ele que vai o portfólio.</p>
+      </div>
+      <div class="campo">
+        <label for="f-whats">WhatsApp</label>
+        <input id="f-whats" name="whatsapp" type="tel" autocomplete="tel" inputmode="tel" maxlength="30" placeholder="(00) 00000-0000" required>
+        <p class="erro">Coloca o WhatsApp com DDD.</p>
+      </div>
+      <div class="campo">
+        <label for="f-msg">Mensagem</label>
+        <textarea id="f-msg" name="mensagem" maxlength="3000" placeholder="Produto, ideia de campanha, prazo..." required></textarea>
+        <p class="erro">Escreve uma mensagem curtinha.</p>
+      </div>
+      <div class="isca" aria-hidden="true"><label>Não preencha <input name="site" tabindex="-1" autocomplete="off"></label></div>
+      <button class="botao" type="submit">Enviar</button>
+      <p class="letra-miuda">Seus dados ficam só comigo e servem pra eu te responder.</p>
+    </form>
+    <div class="confirmado" id="confirmado" role="status" tabindex="-1">
+      <p class="grande">recebi, obrigada!</p>
+      <p class="apoio">Vou ler com carinho e te mando o portfólio no e-mail que você deixou.</p>
+      <button class="botao claro" type="button" data-fechar>Voltar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="../links/ajustes.js?v=20261207"></script>
+<script src="../links/cupons.js?v=20261207"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../js/banco.js"></script>
+<script>
+(function () {
+  const $ = (s, r = document) => r.querySelector(s);
+  const esc = (t) => String(t == null ? "" : t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const WHATS = "https://wa.me/5535984346588";
+  const linkOk = (u) => /^https?:\/\//i.test(String(u || "")) ? u : "";
+  const CATEGORIAS = ["autocuidado", "cabelo", "fitness", "suplementos", "casa", "country"];
+
+  function toast(texto) {
+    const t = $("#toast");
+    t.textContent = texto; t.classList.add("ativo");
+    clearTimeout(toast.timer); toast.timer = setTimeout(() => t.classList.remove("ativo"), 1800);
+  }
+
+  /* você logada no painel neste navegador não conta visita nem clique */
+  let souEu = false;
+  try { souEu = Object.keys(localStorage).some(k => /^sb-.*-auth-token$/.test(k)); } catch (e) {}
+
+  /* os cartões de exemplo só aparecem pra você (logada no painel neste navegador) ou com ?exemplos no link */
+  const verExemplos = souEu || new URLSearchParams(location.search).has("exemplos");
+
+  /* ---------- contador de cliques (só aparece no painel) ---------- */
+  function registrarClique(botao, itemId) {
+    if (souEu) return;
+    const sb = window.banco ? window.banco() : null;
+    if (!sb) return;
+    const linha = { botao: String(botao).slice(0, 40) };
+    if (itemId) linha.item_id = itemId;
+    sb.from("cliques").insert(linha).then(() => {}, () => {});
+  }
+  document.addEventListener("click", e => {
+    const a = e.target.closest("[data-clique]");
+    if (a) registrarClique(a.dataset.clique, a.dataset.item || null);
+  });
+
+  /* ---------- validade: "válido até" e some sozinha depois do dia ---------- */
+  const hoje = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; })();
+  const valeAinda = (it) => !it.validade || String(it.validade).slice(0, 10) >= hoje;
+  const dataBR = (v) => { const [a, m, d] = String(v).slice(0, 10).split("-"); return `${d}/${m}`; };
+  const selo = (it) => it.exemplo ? '<span class="exemplo">exemplo</span>' : "";
+
+  /* ---------- desenho das seções ---------- */
+  let itens = [], filtro = "todas";
+
+  function desenharPromos() {
+    const promos = itens.filter(i => i.tipo === "promocao");
+    const el = $("#lista-promos");
+    if (!promos.length) { el.innerHTML = '<p class="vazio">Logo tem cupom novo aqui, meu povo.</p>'; return; }
+    el.innerHTML = promos.map(p => {
+      const foto = p.foto ? `<img src="${esc(p.foto)}" alt="" loading="lazy">` : "✦";
+      const codigo = p.cupom
+        ? `<button class="codigo" type="button" data-cupom="${esc(p.cupom)}" data-clique="copiar" data-item="${esc(p.id || "")}" aria-label="Copiar cupom ${esc(p.cupom)}"><code>${esc(p.cupom)}</code><span>copiar cupom</span></button>`
+        : "";
+      return `<article class="promo">
+        <div class="img">${foto}</div>
+        <div>
+          ${p.marca ? `<p class="marca">${esc(p.marca)}${selo(p)}</p>` : selo(p)}
+          <h3>${esc(p.titulo)}</h3>
+          ${p.descricao ? `<p class="desc">${esc(p.descricao)}</p>` : ""}
+          ${p.validade ? `<p class="validade">válido até ${dataBR(p.validade)}</p>` : ""}
+        </div>
+        <div class="acoes${p.cupom ? "" : " sem-cupom"}">${codigo}<a class="comprar" href="${esc(linkOk(p.link) || "#")}" target="_blank" rel="noopener sponsored" data-clique="comprar" data-item="${esc(p.id || "")}">Comprar</a></div>
+      </article>`;
+    }).join("");
+  }
+
+  function desenharMarcas() {
+    const marcas = itens.filter(i => i.tipo === "marca");
+    const cats = CATEGORIAS.filter(c => marcas.some(m => m.categoria === c));
+    const f = $("#filtros");
+    f.hidden = cats.length < 2;
+    if (!cats.includes(filtro)) filtro = "todas";
+    f.innerHTML = ["todas"].concat(cats).map(c => `<button type="button" data-filtro="${c}" aria-pressed="${c === filtro}">${c}</button>`).join("");
+    const el = $("#grade-marcas");
+    if (!marcas.length) { el.style.display = "block"; el.innerHTML = '<p class="vazio">As marcas que eu amo aparecem aqui.</p>'; return; }
+    el.style.display = "";
+    el.innerHTML = marcas.filter(m => filtro === "todas" || m.categoria === filtro).map(m => {
+      const logo = m.foto ? `<img src="${esc(m.foto)}" alt="" loading="lazy">` : esc((m.marca || "?").trim().charAt(0).toUpperCase());
+      return `<a class="parceira" href="${esc(linkOk(m.link) || "#")}" target="_blank" rel="noopener sponsored" data-clique="marca" data-item="${esc(m.id || "")}">
+        <span class="logo">${logo}</span><b>${esc(m.marca)}</b>${selo(m)}</a>`;
+    }).join("");
+  }
+
+  function desenharAchados() {
+    const achados = itens.filter(i => i.tipo === "achadinho");
+    const el = $("#lista-achados");
+    if (!achados.length) { el.innerHTML = '<p class="vazio">Os achadinhos que eu recomendo aparecem aqui.</p>'; return; }
+    el.innerHTML = achados.map(a => `<article class="achado">
+        <div class="img">${a.foto ? `<img src="${esc(a.foto)}" alt="" loading="lazy">` : "✦"}</div>
+        <div>
+          <h3>${esc(a.titulo)}${selo(a)}</h3>
+          <p class="preco">${a.preco ? `por volta de ${esc(a.preco)}` : esc(a.marca || "")}</p>
+          <a class="comprar" href="${esc(linkOk(a.link) || "#")}" target="_blank" rel="noopener sponsored" data-clique="comprar" data-item="${esc(a.id || "")}">Quero esse</a>
+        </div>
+      </article>`).join("");
+  }
+
+  function usar(lista) {
+    itens = (lista || []).filter(i => i && linkOk(i.link) && valeAinda(i) && (i.tipo === "marca" ? i.marca : i.titulo) && (!i.exemplo || verExemplos));
+    desenharPromos(); desenharMarcas(); desenharAchados();
+  }
+
+  $("#filtros").addEventListener("click", e => {
+    const b = e.target.closest("[data-filtro]");
+    if (!b) return;
+    filtro = b.dataset.filtro;
+    desenharMarcas();
+  });
+
+  /* os cupons antigos do arquivo cupons.js entram como promoções */
+  const doArquivo = (window.CUPONS || []).map(c => ({ tipo: "promocao", marca: c.marca, titulo: c.produto, descricao: c.desconto, cupom: c.cupom, link: c.link, foto: c.foto }));
+  usar(doArquivo);
+  (async () => {
+    const sb = window.banco ? window.banco() : null;
+    if (!sb) return;
+    try {
+      const { data, error } = await sb.rpc("itens_do_site");
+      if (!error && data) usar(data.concat(doArquivo));
+    } catch (e) { /* fica com os do arquivo */ }
+  })();
+  /* se a página ficar aberta e virar o dia, a promoção vencida some */
+  setInterval(() => usar(itens), 60 * 60 * 1000);
+
+  /* ---------- copiar cupom ---------- */
+  document.addEventListener("click", async e => {
+    const b = e.target.closest("[data-cupom]");
+    if (!b) return;
+    const txt = b.dataset.cupom;
+    let ok = false;
+    try { await navigator.clipboard.writeText(txt); ok = true; } catch (err) {
+      const t = document.createElement("textarea"); t.value = txt; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.opacity = "0";
+      document.body.appendChild(t); t.select(); try { ok = document.execCommand("copy"); } catch (e2) {} t.remove();
+    }
+    if (ok) {
+      b.classList.add("copiado"); b.querySelector("span").textContent = "copiado!";
+      setTimeout(() => { b.classList.remove("copiado"); b.querySelector("span").textContent = "copiar cupom"; }, 1800);
+      toast("cupom copiado!");
+    } else toast("Segura o dedo no cupom pra copiar");
+  });
+
+  /* ---------- folha do formulário ---------- */
+  let focoAntes = null;
+  function abrir(id) {
+    focoAntes = document.activeElement;
+    const p = document.getElementById(id);
+    p.classList.add("aberto");
+    document.body.classList.add("travado");
+    setTimeout(() => { const f = p.querySelector("input, .fechar"); if (f) f.focus({ preventScroll: true }); }, 60);
+  }
+  function fechar(p) {
+    p.classList.remove("aberto");
+    document.body.classList.remove("travado");
+    if (location.hash === "#marca") history.replaceState(null, "", location.pathname);
+    if (focoAntes && focoAntes.focus) focoAntes.focus();
+  }
+  document.querySelectorAll("[data-abrir]").forEach(b => b.addEventListener("click", () => abrir(b.dataset.abrir)));
+  document.querySelectorAll(".painel").forEach(p => {
+    p.addEventListener("click", e => { if (e.target === p || e.target.closest("[data-fechar]")) fechar(p); });
+  });
+  document.addEventListener("keydown", e => { const a = $(".painel.aberto"); if (a && e.key === "Escape") fechar(a); });
+  if (location.hash === "#marca") abrir("painel-marca");
+
+  /* ---------- registro de visita (aba Página de links do painel) ---------- */
+  (function registrarVisita() {
+    try {
+      if (sessionStorage.getItem("visitaLinks") === "sim" || souEu) return;
+      sessionStorage.setItem("visitaLinks", "sim");
+    } catch (e) {}
+    const sb = window.banco ? window.banco() : null;
+    if (!sb) return;
+    const p = new URLSearchParams(location.search);
+    let origem = p.get("origem") || p.get("utm_source") || "";
+    if (!origem && document.referrer) {
+      try { const h = new URL(document.referrer).hostname.replace(/^www\./, ""); if (h !== location.hostname) origem = h; } catch (e) {}
+    }
+    const x = origem.toLowerCase();
+    const nome = /instagram|^ig$/.test(x) ? "Instagram" : /tiktok/.test(x) ? "TikTok" : /whatsapp|wa\.me|^zap$/.test(x) ? "WhatsApp"
+      : /facebook|fb\./.test(x) ? "Facebook" : /google/.test(x) ? "Google" : origem ? origem.slice(0, 60) : "Direto";
+    sb.from("visitas").insert({ pagina: (location.pathname || "/links/").slice(0, 200), origem: nome }).then(() => {}, () => {});
+  })();
+
+  /* ---------- formulário "Sou marca" ---------- */
+  const form = $("#form-marca");
+  const regras = {
+    nome: v => v.trim().length >= 2,
+    empresa: v => v.trim().length >= 2,
+    email: v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()),
+    whatsapp: v => v.replace(/\D/g, "").length >= 10,
+    mensagem: v => v.trim().length >= 3
+  };
+  function validar() {
+    let primeiro = null;
+    Object.keys(regras).forEach(n => {
+      const el = form.elements[n];
+      const ok = regras[n](el.value);
+      el.closest(".campo").classList.toggle("invalido", !ok);
+      el.setAttribute("aria-invalid", ok ? "false" : "true");
+      if (!ok && !primeiro) primeiro = el;
+    });
+    if (primeiro) primeiro.focus();
+    return !primeiro;
+  }
+  form.addEventListener("input", e => {
+    const c = e.target.closest(".campo");
+    if (c && c.classList.contains("invalido") && regras[e.target.name] && regras[e.target.name](e.target.value)) c.classList.remove("invalido");
+  });
+  function mostrarErro(html) { const a = $("#aviso-erro"); a.innerHTML = html; a.classList.toggle("ativo", !!html); }
+
+  /* também guarda o contato na aba Marcas do painel, como "Lead" */
+  async function guardarNoPainel(d) {
+    const sb = window.banco ? window.banco() : null;
+    if (!sb) return;
+    const h = new Date();
+    const hoje = `${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, "0")}-${String(h.getDate()).padStart(2, "0")}`;
+    try {
+      await sb.from("marcas").insert({
+        nome: d.empresa.slice(0, 120), email: d.email.slice(0, 160), telefone: d.whatsapp.slice(0, 40),
+        obs: (`Pedido pela página de links. Contato: ${d.nome}. Mensagem: ${d.mensagem}`).slice(0, 2000),
+        situacao: "lead", ultimo_contato: hoje
+      });
+    } catch (e) {}
+  }
+
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    mostrarErro("");
+    if (!validar()) return;
+    const f = form.elements;
+    const dados = { nome: f.nome.value.trim(), empresa: f.empresa.value.trim(), email: f.email.value.trim(), whatsapp: f.whatsapp.value.trim(), mensagem: f.mensagem.value.trim(), site: f.site.value };
+    if (!window.ENDERECO_FORMULARIO) {
+      mostrarErro(`O formulário ainda está sendo ligado. Me chama no <a href="${WHATS}" target="_blank" rel="noopener">WhatsApp</a> enquanto isso.`);
+      return;
+    }
+    const botao = form.querySelector("button[type=submit]");
+    botao.disabled = true; botao.textContent = "Enviando...";
+    let deu = false;
+    try {
+      const r = await fetch(window.ENDERECO_FORMULARIO, { method: "POST", body: new URLSearchParams(dados) });
+      const j = await r.json();
+      deu = !!(j && j.ok);
+    } catch (err) { deu = false; }
+    botao.disabled = false; botao.textContent = "Enviar";
+    if (!deu) {
+      mostrarErro(`Não consegui enviar agora. Tenta de novo ou me chama no <a href="${WHATS}" target="_blank" rel="noopener">WhatsApp</a>.`);
+      return;
+    }
+    guardarNoPainel(dados);
+    form.style.display = "none";
+    const c = $("#confirmado"); c.classList.add("ativo"); c.focus();
+  });
+
+})();
+</script>
+</body>
+</html>
