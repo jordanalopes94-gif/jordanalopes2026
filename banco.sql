@@ -889,4 +889,30 @@ $$;
 revoke all on function public.cupons_do_site() from public;
 grant execute on function public.cupons_do_site() to anon, authenticated;
 
+-- ---------------------------------------------------------------------
+-- BLOCO 24. Logos ligados às marcas
+-- A vitrine passa a mandar também os logos que você TIROU do portfólio
+-- ("ocultos"), pra o site esconder até os logos que já estavam fixos.
+-- ---------------------------------------------------------------------
+create or replace function public.marcas_do_site()
+returns jsonb
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select jsonb_build_object(
+    'total', coalesce((select (valor ->> 'base')::int from conteudo where chave = 'contador_marcas'), 0)
+             + (select count(*) from marcas where situacao = 'cliente' and soma_contador and not exemplo),
+    'logos', coalesce((select jsonb_agg(jsonb_build_object('nome', nome, 'logo', logo) order by criado_em)
+                       from marcas
+                       where no_site and not exemplo and situacao = 'cliente' and logo like 'https://%'), '[]'::jsonb),
+    'ocultos', coalesce((select jsonb_agg(logo)
+                         from marcas
+                         where not no_site and not exemplo and logo like 'https://%'), '[]'::jsonb)
+  )
+$$;
+revoke all on function public.marcas_do_site() from public;
+grant execute on function public.marcas_do_site() to anon, authenticated;
+
 -- Pronto. Se apareceu "Success. No rows returned", deu tudo certo.

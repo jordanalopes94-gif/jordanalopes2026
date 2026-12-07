@@ -1613,8 +1613,15 @@ function aplicarMarcas(d) {
     document.querySelectorAll(".selo b").forEach((b) => { if (/^\+\d+$/.test(b.textContent.trim()) && /marca/i.test(b.parentNode.textContent)) b.textContent = "+" + total; });
     document.querySelectorAll("p").forEach((p) => { if (/mais de \d+ marcas/.test(p.textContent)) p.innerHTML = p.innerHTML.replace(/mais de \d+ marcas/, "mais de " + total + " marcas"); });
   }
+  /* o mesmo logo nunca aparece duas vezes: compara pelo nome do arquivo */
+  const arquivo = (u) => String(u || "").split("?")[0].split("/").pop().toLowerCase();
+  if (Array.isArray(d.ocultos) && d.ocultos.length) {
+    const fora = d.ocultos.map(arquivo);
+    logos = logos.filter((l) => !fora.includes(arquivo(l)));
+  }
   if (Array.isArray(d.logos)) {
-    const novos = d.logos.map((l) => l && l.logo).filter((u) => typeof u === "string" && /^https:\/\//.test(u) && !logos.includes(u));
+    const ja = logos.map(arquivo);
+    const novos = d.logos.map((l) => l && l.logo).filter((u) => typeof u === "string" && /^https:\/\//.test(u) && !ja.includes(arquivo(u)));
     logos = logos.concat(novos);
   }
 }
