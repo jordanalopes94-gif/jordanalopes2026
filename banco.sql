@@ -800,4 +800,93 @@ $$;
 revoke all on function public.cupons_do_site() from public;
 grant execute on function public.cupons_do_site() to anon, authenticated;
 
+-- ---------------------------------------------------------------------
+-- BLOCO PÁGINA DE LINKS 2. Promoções, marcas parceiras e achadinhos
+-- A tabela "cupons" vira a lista de tudo que aparece na página de links:
+--   tipo: promocao (cupons e promoções), marca (marcas parceiras) ou
+--         achadinho (produtos que você recomenda)
+--   produto = título, desconto = descrição curta, categoria (filtro das
+--   marcas), validade (some sozinha depois do dia), preco (aproximado,
+--   só nos achadinhos) e exemplo (cartão de exemplo pra trocar).
+-- A tabela "cliques" conta os toques em cada botão. Quem visita só
+-- consegue registrar o clique; ver os números, só você no painel.
+-- ---------------------------------------------------------------------
+alter table public.cupons add column if not exists tipo      text not null default 'promocao';
+alter table public.cupons add column if not exists categoria text not null default '';
+alter table public.cupons add column if not exists validade  date;
+alter table public.cupons add column if not exists preco     text not null default '';
+alter table public.cupons add column if not exists exemplo   boolean not null default false;
+do $$
+begin
+  if not exists (select 1 from pg_constraint where conname = 'cupons_tipo_ok') then
+    alter table public.cupons add constraint cupons_tipo_ok check (tipo in ('promocao', 'marca', 'achadinho'));
+  end if;
+end
+$$;
+
+create table if not exists public.cliques (
+  id        bigint generated always as identity primary key,
+  item_id   uuid references public.cupons(id) on delete cascade,
+  botao     text not null,
+  criado_em timestamptz not null default now()
+);
+create index if not exists cliques_item on public.cliques (item_id);
+alter table public.cliques enable row level security;
+revoke all on public.cliques from anon;
+grant insert on public.cliques to anon, authenticated;
+grant select, delete on public.cliques to authenticated;
+do $$
+begin
+  if not exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'cliques' and policyname = 'registro de clique') then
+    create policy "registro de clique" on public.cliques for insert to anon, authenticated
+      with check (char_length(botao) between 1 and 40);
+  end if;
+  if not exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'cliques' and policyname = 'so eu') then
+    create policy "so eu" on public.cliques for select to authenticated using (public.sou_eu());
+  end if;
+  if not exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'cliques' and policyname = 'so eu apaga') then
+    create policy "so eu apaga" on public.cliques for delete to authenticated using (public.sou_eu());
+  end if;
+end
+$$;
+
+-- o que a página de links enxerga: só o que está ativo e dentro da validade
+create or replace function public.itens_do_site()
+returns table (id uuid, tipo text, marca text, titulo text, descricao text, cupom text, link text,
+               foto text, categoria text, validade date, preco text, exemplo boolean, ordem integer)
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select c.id, c.tipo, c.marca, c.produto, c.desconto, c.cupom, c.link, c.foto, c.categoria,
+         c.validade, c.preco, c.exemplo, c.ordem
+  from public.cupons c
+  where c.visivel
+    and c.link ~* '^https?://'
+    and (case when c.tipo = 'marca' then c.marca <> '' else c.produto <> '' end)
+    and (c.validade is null or c.validade >= (now() at time zone 'America/Sao_Paulo')::date)
+  order by c.ordem, c.criado_em
+$$;
+revoke all on function public.itens_do_site() from public;
+grant execute on function public.itens_do_site() to anon, authenticated;
+
+-- a página só de cupons continua vendo só as promoções de verdade
+create or replace function public.cupons_do_site()
+returns table (produto text, marca text, cupom text, desconto text, link text, foto text, ordem integer)
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select c.produto, c.marca, c.cupom, c.desconto, c.link, c.foto, c.ordem
+  from public.cupons c
+  where c.visivel and c.tipo = 'promocao' and not c.exemplo
+    and c.produto <> '' and c.link ~* '^https?://'
+    and (c.validade is null or c.validade >= (now() at time zone 'America/Sao_Paulo')::date)
+  order by c.ordem, c.criado_em
+$$;
+revoke all on function public.cupons_do_site() from public;
+grant execute on function public.cupons_do_site() to anon, authenticated;
+
 -- Pronto. Se apareceu "Success. No rows returned", deu tudo certo.

@@ -150,7 +150,8 @@
     anexos: ["marca_id", "campanha_id", "entrega_id", "tipo", "nome", "caminho", "link", "tamanho"],
     ajustes: ["chave", "valor"],
     lancamentos: ["data", "tipo", "categoria", "descricao", "marca_id", "valor", "situacao", "recorrente", "ate", "obs"],
-    cupons: ["produto", "marca", "cupom", "desconto", "link", "foto", "ordem", "visivel"]
+    cupons: ["produto", "marca", "cupom", "desconto", "link", "foto", "ordem", "visivel", "tipo", "categoria", "validade", "preco", "exemplo"],
+    cliques: ["item_id", "botao"]
   };
   const tabelaOk = {};
 
@@ -212,7 +213,7 @@
   /* ---------- ESTADO ---------- */
   const E = {
     videos: [], marcas: [], calendario: [], campanhas: [], visitas: [], marcados: new Set(), conteudo: [], textosEdit: {},
-    pastas: [], referencias: [], ganchos: [], entregas: [], vendas: [], anexos: [], ajustes: [], roteiros: [], lancamentos: [], cupons: [],
+    pastas: [], referencias: [], ganchos: [], entregas: [], vendas: [], anexos: [], ajustes: [], roteiros: [], lancamentos: [], cupons: [], cliques: [], linksUI: { tipo: "todos" },
     marcasUI: { busca: "", situacao: "todas", mes: "", data: "", status: "", estado: "todas", valorMin: "", ordem: "recentes" },
     refUI: { busca: "", nicho: "", cat: "", formato: "", assunto: "", abertos: new Set(), sub: "videos" },
     ganUI: { busca: "", tipo: "todos", nicho: "" },
@@ -225,13 +226,14 @@
 
   async function carregarTudo() {
     const desde = somaDias(hoje(), -13);
-    const [v, m, c, p, mk, vi, ct, pa, rf, ga, en, ve, an, aj, ro, la, cu] = await Promise.all([
+    const [v, m, c, p, mk, vi, ct, pa, rf, ga, en, ve, an, aj, ro, la, cu, cl] = await Promise.all([
       ler("videos"), ler("marcas"), ler("calendario"), ler("campanhas"), ler("marcados"),
       ler("visitas", (q) => q.gte("data", desde)), ler("conteudo"),
       ler("pastas"), ler("referencias"), ler("ganchos"), ler("entregas"), ler("vendas"), ler("anexos"), ler("ajustes"), ler("roteiros"), ler("lancamentos"),
-      ler("cupons")
+      ler("cupons"), ler("cliques", (q) => q.select("item_id, botao"))
     ]);
     E.roteiros = ro; E.lancamentos = la; E.cupons = cu; ordenarCupons();
+    E.cliques = cl;
     E.conteudo = ct;
     E.pastas = pa; E.referencias = rf; E.ganchos = ga; E.entregas = en; E.vendas = ve; E.anexos = an; E.ajustes = aj;
     E.videos = v; E.marcas = m; E.calendario = c; E.campanhas = p; E.visitas = vi;
@@ -461,7 +463,15 @@
     const listaOrigens = Object.entries(origens).sort((a, b) => b[1] - a[1]);
     const foiPortfolio = E.visitas.filter((v) => !ehLinks(v) && v.origem === "Página de links").length;
     const pedidos = real(E.marcas).filter(doLinks).sort((a, b) => compara(b.criado_em, a.criado_em));
-    const noAr = E.cupons.filter((c) => c.visivel !== false && c.produto && linkSeguro(c.link));
+    const noAr = E.cupons.filter(itemNoAr);
+    const cliquesPorItem = {}, cliquesFixos = {};
+    E.cliques.forEach((k) => {
+      if (k.item_id) { const x = cliquesPorItem[k.item_id] || (cliquesPorItem[k.item_id] = { total: 0 }); x.total++; x[k.botao] = (x[k.botao] || 0) + 1; }
+      else cliquesFixos[k.botao] = (cliquesFixos[k.botao] || 0) + 1;
+    });
+    const filtroTipo = E.linksUI.tipo;
+    const listaItens = E.cupons.filter((c) => filtroTipo === "todos" || tipoItem(c) === filtroTipo);
+    const maisClicados = E.cupons.map((c) => [c, (cliquesPorItem[c.id] || {}).total || 0]).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 5);
 
     el.innerHTML = `
       <div class="faixa-numeros">
@@ -469,7 +479,8 @@
         <div><span>Visitas hoje</span><strong>${hojeN}</strong></div>
         <div><span>Foram pro portfólio</span><strong>${foiPortfolio}</strong><small>saindo da página de links</small></div>
         <div><span>Pedidos de marcas</span><strong>${pedidos.length}</strong><small>pelo botão "Sou marca"</small></div>
-        <div><span>Cupons no ar</span><strong>${noAr.length}</strong></div>
+        <div><span>Itens no ar</span><strong>${noAr.length}</strong><small>cupons, marcas e achadinhos</small></div>
+        <div><span>Cliques</span><strong>${E.cliques.length}</strong><small>em todos os botões</small></div>
       </div>
       <section class="cartao">
         <div class="cartao-topo">
@@ -501,16 +512,43 @@
         </section>
       </div>
       <section class="cartao">
+        <h2>Cupom rápido</h2>
+        <p class="ajuda" style="font-size:12px;color:var(--apagado);margin-bottom:10px">Cole o link e o cupom e toque em "Pôr na página". Ele entra em Cupons e promoções, no topo da lista. Pra completar depois (foto, descrição, validade), é só abrir ele na lista.</p>
+        <form id="cupom-rapido" class="grade-form" novalidate>
+          <div class="campo inteiro"><label for="cr-link">Link de compra</label><input id="cr-link" name="link" type="url" inputmode="url" placeholder="https://..." required></div>
+          <div class="campo"><label for="cr-cupom">Cupom</label><input id="cr-cupom" name="cupom" placeholder="vazio se não tiver" autocapitalize="characters"></div>
+          <div class="campo"><label for="cr-marca">Marca</label><input id="cr-marca" name="marca" list="cr-marcas" placeholder="nome da marca"><datalist id="cr-marcas">${E.marcas.map((x) => `<option value="${esc(x.nome)}">`).join("")}</datalist></div>
+          <div class="campo"><label for="cr-titulo">O que está em promoção</label><input id="cr-titulo" name="produto" placeholder="ex.: 15% em todo o site"></div>
+          <div class="campo"><label for="cr-validade">Válido até (opcional)</label><input id="cr-validade" name="validade" type="date"></div>
+          <div class="campo inteiro"><button type="submit" class="botao principal">${IC.mais} Pôr na página</button></div>
+        </form>
+      </section>
+      <section class="cartao">
         <div class="cartao-topo">
-          <h2>Cupons e achadinhos <span class="pilula cinza">${E.cupons.length}</span></h2>
-          <button type="button" class="botao principal" id="add-cupom">${IC.mais} Adicionar cupom</button>
+          <h2>O que aparece na página <span class="pilula cinza">${E.cupons.length}</span></h2>
+          <button type="button" class="botao principal" id="add-cupom">${IC.mais} Adicionar</button>
         </div>
-        <p class="ajuda" style="font-size:12px;color:var(--apagado);margin-bottom:10px">A ordem desta lista é a ordem da página. Arraste pela alcinha pra mudar. O olhinho mostra ou esconde da página na hora.</p>
+        <div class="filtros-tipo" id="filtro-tipo" role="group" aria-label="Mostrar só um tipo" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+          ${[["todos", "Tudo"], ...TIPOS_ITEM].map(([v, t]) => `<button type="button" class="botao ${filtroTipo === v ? "principal" : ""}" data-tipo="${v}" style="padding:6px 12px;font-size:13px">${t} <span class="pilula cinza">${v === "todos" ? E.cupons.length : E.cupons.filter((c) => tipoItem(c) === v).length}</span></button>`).join("")}
+        </div>
+        <p class="ajuda" style="font-size:12px;color:var(--apagado);margin-bottom:10px">A ordem desta lista é a ordem da página. Arraste pela alcinha pra mudar. O olhinho mostra ou esconde da página na hora. Promoção com validade some sozinha depois do dia. Os itens com a etiqueta "exemplo" estão aí pra você trocar pelos de verdade: é só abrir, trocar os dados e salvar.</p>
         ${tabelaOk.cupons === false ? `<p class="vazio">A tabela de cupons ainda não existe no banco. Veja o aviso lá em cima.</p>` : `
         <div class="tabela-wrap"><table class="tabela" id="tabela-cupons">
-          <thead><tr><th style="width:34px"></th><th>Produto</th><th>Marca</th><th>Cupom</th><th>Desconto</th><th class="acoes"></th></tr></thead>
-          <tbody>${E.cupons.length ? E.cupons.map(linhaCupom).join("") : `<tr><td colspan="6" class="vazio">Nenhum cupom ainda. Clique em "Adicionar cupom". Enquanto a lista estiver vazia, a página mostra "em breve".</td></tr>`}</tbody>
+          <thead><tr><th style="width:34px"></th><th>Item</th><th>Tipo</th><th>Cupom</th><th>Validade</th><th>Cliques</th><th class="acoes"></th></tr></thead>
+          <tbody>${listaItens.length ? listaItens.map((c) => linhaCupom(c, cliquesPorItem[c.id])).join("") : `<tr><td colspan="7" class="vazio">Nada aqui ainda. Clique em "Adicionar".</td></tr>`}</tbody>
         </table></div>`}
+      </section>
+      <section class="cartao">
+        <h2>Onde mais clicaram</h2>
+        <p class="ajuda" style="font-size:12px;color:var(--apagado);margin-bottom:10px">Conta cada toque desde que o contador foi ligado. Os seus cliques, com o painel aberto neste navegador, não contam.</p>
+        <div class="duas-colunas">
+          <ul class="limpa lista-origem">
+            ${[["sou-marca", "Botão Sou marca"], ["tiktok", "Botão do TikTok"], ["tiktok-icone", "Ícone do TikTok"], ["instagram", "Ícone do Instagram"]].map(([k, t]) => `<li><span>${t}</span><b>${cliquesFixos[k] || 0}</b></li>`).join("")}
+          </ul>
+          ${maisClicados.length
+            ? `<ul class="limpa lista-origem">${maisClicados.map(([c, n]) => `<li><span>${esc(tituloItem(c))}</span><b>${n}</b><span class="trilho"><i style="width:${Math.round((n / maisClicados[0][1]) * 100)}%"></i></span></li>`).join("")}</ul>`
+            : `<p class="vazio">Quando alguém tocar num cupom, numa marca ou num achadinho, os mais clicados aparecem aqui.</p>`}
+        </div>
       </section>
       <section class="cartao">
         <div class="cartao-topo"><h2>Pedidos pelo botão "Sou marca" <span class="pilula cinza">${pedidos.length}</span></h2></div>
@@ -527,7 +565,25 @@
       </section>`;
 
     $("#copiar-link-bio", el).addEventListener("click", () => copiar(URL_LINKS, "Link copiado. É só colar na bio."));
-    $("#add-cupom", el).addEventListener("click", () => formCupom());
+    $("#add-cupom", el).addEventListener("click", () => formCupom(null, filtroTipo === "todos" ? "promocao" : filtroTipo));
+    $("#cupom-rapido", el).addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const f = e.currentTarget, d = Object.fromEntries(new FormData(f));
+      const link = String(d.link || "").trim(), marca = String(d.marca || "").trim(), cupom = String(d.cupom || "").trim().toUpperCase();
+      if (!linkSeguro(link)) { recado("Cole o link de compra (começa com https://).", true); f.link.focus(); return; }
+      if (!marca && !String(d.produto || "").trim()) { recado("Escreva a marca ou o que está em promoção.", true); f.marca.focus(); return; }
+      const produto = String(d.produto || "").trim() || (cupom ? `Cupom ${marca}` : `Promoção ${marca}`);
+      const menor = E.cupons.reduce((m, x) => Math.min(m, num(x.ordem)), 10);
+      const botao = f.querySelector("button[type=submit]"); botao.disabled = true;
+      const salvo = await gravar("cupons", { tipo: "promocao", link, cupom, marca, produto, validade: d.validade || null, visivel: true, exemplo: false, ordem: menor - 10 });
+      botao.disabled = false;
+      if (!salvo) return;
+      E.cupons.push(salvo); ordenarCupons(); recado("Pronto, já está na página."); desenhar();
+    });
+    $("#filtro-tipo", el).addEventListener("click", (e) => {
+      const b = e.target.closest("[data-tipo]"); if (!b) return;
+      E.linksUI.tipo = b.dataset.tipo; desenhar();
+    });
     const tp = $("#tabela-pedidos-links tbody", el);
     if (tp) tp.addEventListener("click", (e) => {
       const tr = e.target.closest("tr[data-id]"); if (!tr) return;
@@ -545,7 +601,7 @@
           return;
         }
         if (e.target.closest("[data-apagar]")) {
-          if (!confirm(`Apagar o cupom de "${c.produto}"? Isso não dá pra desfazer.`)) return;
+          if (!confirm(`Apagar "${tituloItem(c)}"? Isso não dá pra desfazer.`)) return;
           if (await apagar("cupons", c.id)) { E.cupons = E.cupons.filter((x) => x !== c); recado("Apagado"); desenhar(); }
           return;
         }
@@ -555,15 +611,27 @@
     }
   }
 
-  function linhaCupom(c) {
+  const TIPOS_ITEM = [["promocao", "Cupons e promoções"], ["marca", "Marcas parceiras"], ["achadinho", "Achadinhos"]];
+  const NOME_TIPO = { promocao: "Cupom ou promoção", marca: "Marca parceira", achadinho: "Achadinho" };
+  const CATEGORIAS_LINKS = ["autocuidado", "cabelo", "fitness", "suplementos", "casa", "country"];
+  const tipoItem = (c) => c.tipo || "promocao";
+  const tituloItem = (c) => tipoItem(c) === "marca" ? (c.marca || "Sem nome") : (c.produto || "Sem nome");
+  const venceu = (c) => !!c.validade && String(c.validade).slice(0, 10) < hoje();
+  const itemNoAr = (c) => c.visivel !== false && linkSeguro(c.link) && !venceu(c) && (tipoItem(c) === "marca" ? !!c.marca : !!c.produto);
+
+  function linhaCupom(c, cl) {
     const visivel = c.visivel !== false;
     const semLink = !linkSeguro(c.link);
-    return `<tr data-id="${esc(c.id)}" class="clicavel ${visivel ? "" : "escondido"}">
-      <td><button type="button" class="alca" aria-label="Arrastar pra mudar a ordem de ${esc(c.produto)}" title="Arraste pra mudar a ordem">${IC.alca}</button></td>
-      <td class="corta" title="${esc(c.link)}"><b>${esc(c.produto || "Sem nome")}</b>${semLink ? ' <span class="pilula exemplo">sem link de compra</span>' : ""}<br><small class="apagada">${esc(c.link)}</small></td>
-      <td>${esc(c.marca)}</td>
+    const tipo = tipoItem(c);
+    const sub = tipo === "marca" ? (c.categoria || "") : [c.marca, tipo === "achadinho" && c.preco ? "por volta de " + c.preco : c.desconto].filter(Boolean).join(" · ");
+    const detalhe = cl ? Object.entries(cl).filter(([k]) => k !== "total").map(([k, n]) => `${k}: ${n}`).join(", ") : "";
+    return `<tr data-id="${esc(c.id)}" class="clicavel ${visivel && !venceu(c) ? "" : "escondido"}">
+      <td><button type="button" class="alca" aria-label="Arrastar pra mudar a ordem de ${esc(tituloItem(c))}" title="Arraste pra mudar a ordem">${IC.alca}</button></td>
+      <td class="corta" title="${esc(c.link)}"><b>${esc(tituloItem(c))}</b>${c.exemplo ? ' <span class="pilula exemplo">exemplo</span>' : ""}${semLink ? ' <span class="pilula exemplo">sem link</span>' : ""}<br><small class="apagada">${esc(sub)}</small></td>
+      <td><span class="pilula cinza">${NOME_TIPO[tipo] || tipo}</span></td>
       <td>${c.cupom ? `<span class="pilula caramelo">${esc(c.cupom)}</span>` : ""}</td>
-      <td>${esc(c.desconto)}</td>
+      <td>${c.validade ? (venceu(c) ? `<span class="pilula exemplo">venceu ${dataBR(String(c.validade).slice(0, 10))}</span>` : `até ${dataBR(String(c.validade).slice(0, 10))}`) : ""}</td>
+      <td title="${esc(detalhe)}"><b>${(cl && cl.total) || 0}</b></td>
       <td class="acoes">
         <button type="button" class="icone-btn" data-olho aria-label="${visivel ? "Esconder da página" : "Mostrar na página"}" title="${visivel ? "Aparece na página. Clique pra esconder" : "Escondido. Clique pra mostrar na página"}">${visivel ? IC.olho : IC.olhoFechado}</button>
         <button type="button" class="icone-btn" aria-label="Editar" title="Editar">${IC.editar}</button>
@@ -571,22 +639,29 @@
       </td></tr>`;
   }
 
-  function formCupom(c) {
+  function formCupom(c, tipoNovo) {
+    const tipo = c ? tipoItem(c) : (tipoNovo || "promocao");
     abrirFormulario({
-      titulo: c ? "Editar cupom" : "Adicionar cupom",
-      valores: c || { visivel: true },
+      titulo: (c ? "Editar " : "Adicionar ") + (NOME_TIPO[tipo] || "item").toLowerCase(),
+      valores: c || { visivel: true, tipo },
       campos: [
-        { nome: "produto", rotulo: "Produto", obrigatorio: true, inteiro: true },
-        { nome: "marca", rotulo: "Marca", sugestoes: E.marcas.map((x) => x.nome) },
-        { nome: "cupom", rotulo: "Cupom (código)", placeholder: "Deixe vazio se não tiver cupom" },
-        { nome: "desconto", rotulo: "O que o cupom dá", placeholder: "do jeito que a marca falou", inteiro: true },
-        { nome: "link", rotulo: "Link de compra", obrigatorio: true, inteiro: true, placeholder: "https://...", ajuda: "Tem que começar com https://. Sem link de compra o cupom não aparece na página." },
-        { nome: "foto", rotulo: "Foto do produto (opcional)", inteiro: true, placeholder: "https://... endereço da imagem", ajuda: "Na loja, toque e segure na foto do produto e copie o endereço da imagem." },
-        { nome: "visivel", rotulo: "Aparece na página", tipo: "checkbox", inteiro: true }
+        { nome: "tipo", rotulo: "Onde aparece", tipo: "select", opcoes: TIPOS_ITEM, inteiro: true },
+        { nome: "marca", rotulo: "Marca", sugestoes: E.marcas.map((x) => x.nome), ajuda: "Nas marcas parceiras, é o nome que aparece." },
+        { nome: "produto", rotulo: "Título", placeholder: "o que está em promoção ou o nome do produto", ajuda: "Obrigatório em cupons e achadinhos." },
+        { nome: "desconto", rotulo: "Descrição curta", inteiro: true, placeholder: "ex.: o desconto do jeito que a marca falou" },
+        { nome: "cupom", rotulo: "Cupom (código)", placeholder: "vazio se não tiver cupom" },
+        { nome: "validade", rotulo: "Válido até", tipo: "date", ajuda: "Vazio = não vence. Depois do dia, some sozinho da página." },
+        { nome: "categoria", rotulo: "Categoria", tipo: "select", opcoes: [["", "Sem categoria"], ...CATEGORIAS_LINKS.map((x) => [x, x])], ajuda: "Usada no filtro das marcas parceiras." },
+        { nome: "preco", rotulo: "Preço aproximado", placeholder: "ex.: R$ 89", ajuda: "Só aparece nos achadinhos." },
+        { nome: "link", rotulo: "Link (de afiliada ou de compra)", obrigatorio: true, inteiro: true, placeholder: "https://...", ajuda: "Tem que começar com https://. Sem link o item não aparece na página." },
+        { nome: "foto", rotulo: "Imagem ou logo (opcional)", inteiro: true, placeholder: "https://... endereço da imagem", ajuda: "Na loja, toque e segure na foto e copie o endereço da imagem." },
+        { nome: "visivel", rotulo: "Ativo (aparece na página)", tipo: "checkbox", inteiro: true }
       ],
       aoSalvar: async (obj) => {
-        if (!linkSeguro(obj.link)) { recado("O link de compra tem que começar com https://", true); return false; }
-        if (obj.foto && !linkSeguro(obj.foto)) { recado("O endereço da foto tem que começar com https://", true); return false; }
+        if (obj.tipo === "marca" ? !obj.marca : !obj.produto) { recado(obj.tipo === "marca" ? "Escreva o nome da marca." : "Escreva o título.", true); return false; }
+        if (!linkSeguro(obj.link)) { recado("O link tem que começar com https://", true); return false; }
+        if (obj.foto && !linkSeguro(obj.foto)) { recado("O endereço da imagem tem que começar com https://", true); return false; }
+        obj.exemplo = false; /* salvou com os seus dados: deixa de ser exemplo */
         if (!c) obj.ordem = E.cupons.reduce((m, x) => Math.max(m, num(x.ordem)), 0) + 10;
         const salvo = await gravar("cupons", obj, c && c.id);
         if (!salvo) return false;
