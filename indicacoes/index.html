@@ -110,6 +110,11 @@
   .achado .comprar{min-height:38px;display:inline-flex;font-size:.82rem}
   .achado .desc{font-size:.8rem;color:var(--tinta-suave);margin:2px 0 4px}
   .lojas{display:grid;gap:10px}
+  .colunas{display:flex;flex-direction:column}
+  .col-achados{order:-1}
+  .so-celular{display:flex}
+  .col{min-width:0}
+  @media (min-width:860px){.pagina{width:min(1000px,100%)}.pagina > :not(.colunas){max-width:480px;margin-left:auto;margin-right:auto}.colunas{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}.col-achados{order:0}.so-celular{display:none}}
   .loja .link{width:100%}
   .loja .link .seta{transition:transform .2s}
   .loja .link[aria-expanded="true"] .seta{transform:rotate(90deg)}
@@ -182,20 +187,20 @@
       <span><b>Sou marca e quero divulgar</b><small>me conta da sua marca e recebe meu portfólio</small></span>
       <span class="seta" aria-hidden="true">→</span>
     </button>
+    <a class="link so-celular" href="#cupons" data-clique="ir-cupons">
+      <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v8H4v-8"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg></span>
+      <span><b>Cupons e promoções</b><small>todos os meus cupons de desconto</small></span>
+      <span class="seta" aria-hidden="true">↓</span>
+    </a>
   </div>
 
+<div class="colunas">
+<div class="col">
   <!-- ================= CUPONS E PROMOÇÕES ================= -->
   <section class="secao" id="cupons" aria-labelledby="t-cupons">
     <h2 id="t-cupons">cupons e promoções</h2>
     <p class="apoio">Toca no cupom pra copiar e depois em Comprar.</p>
     <div class="lista" id="lista-promos"></div>
-  </section>
-
-  <!-- ================= ACHADINHOS ================= -->
-  <section class="secao" id="achadinhos" aria-labelledby="t-achados">
-    <h2 id="t-achados">achadinhos</h2>
-    <div class="lista" id="lista-produtos"></div>
-    <div class="lojas" id="lista-achados" style="margin-top:12px"></div>
   </section>
 
   <!-- ================= MARCAS PARCEIRAS ================= -->
@@ -204,6 +209,18 @@
     <div class="filtros" id="filtros" role="group" aria-label="Filtrar marcas por categoria" hidden></div>
     <div class="grade" id="grade-marcas"></div>
   </section>
+
+</div>
+<div class="col col-achados">
+  <!-- ================= ACHADINHOS ================= -->
+  <section class="secao" id="achadinhos" aria-labelledby="t-achados">
+    <h2 id="t-achados">achadinhos</h2>
+    <div class="lista" id="lista-produtos"></div>
+    <div class="lojas" id="lista-achados" style="margin-top:14px"></div>
+  </section>
+
+</div>
+</div>
 
   <!-- ================= TIKTOK ================= -->
   <div class="botoes" style="margin-top:34px">
@@ -361,15 +378,16 @@
   ];
   const lojaAberta = new Set();
   function cartaoAchado(a) {
-    return `<article class="achado">
+    /* mesmo visual dos cartões de cupons e promoções */
+    return `<article class="promo">
         <div class="img">${a.foto ? `<img src="${esc(a.foto)}" alt="" loading="lazy">` : "✦"}</div>
         <div>
-          <h3>${esc(a.titulo)}${selo(a)}</h3>
+          ${a.marca ? `<p class="marca">${esc(a.marca)}${selo(a)}</p>` : selo(a)}
+          <h3>${esc(a.titulo)}</h3>
           ${a.descricao ? `<p class="desc">${esc(a.descricao)}</p>` : ""}
-          ${a.preco ? `<p class="preco">por volta de ${esc(a.preco)}</p>` : '<p class="preco"></p>'}
-          ${a.cupom ? `<button class="codigo" type="button" data-cupom="${esc(a.cupom)}" data-clique="copiar" data-item="${esc(a.id || "")}" aria-label="Copiar cupom ${esc(a.cupom)}" style="margin-bottom:8px"><code>${esc(a.cupom)}</code><span>copiar cupom</span></button>` : ""}
-          <a class="comprar" href="${esc(linkOk(a.link) || "#")}" target="_blank" rel="noopener sponsored" data-clique="comprar" data-item="${esc(a.id || "")}">Quero esse</a>
+          ${a.preco ? `<p class="validade">por volta de ${esc(a.preco)}</p>` : ""}
         </div>
+        <div class="acoes">${a.cupom ? `<button class="codigo" type="button" data-cupom="${esc(a.cupom)}" data-clique="copiar" data-item="${esc(a.id || "")}" aria-label="Copiar cupom ${esc(a.cupom)}"><code>${esc(a.cupom)}</code><span>copiar cupom</span></button>` : ""}<a class="comprar" href="${esc(linkOk(a.link) || "#")}" target="_blank" rel="noopener sponsored" data-clique="comprar" data-item="${esc(a.id || "")}">Quero esse</a></div>
       </article>`;
   }
   function desenharAchados() {
