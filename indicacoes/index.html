@@ -110,6 +110,26 @@
   .achado .comprar{min-height:38px;display:inline-flex;font-size:.82rem}
   .achado .desc{font-size:.8rem;color:var(--tinta-suave);margin:2px 0 4px}
   .lojas{display:grid;gap:10px}
+  .achado .marca{font-size:.64rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--caramelo)}
+  .achado .acoes{display:grid;gap:8px;margin-top:6px}
+  .achado .codigo{min-height:40px}
+  .achado .comprar{width:100%;justify-content:center}
+  .sub{font-family:var(--serifa);font-weight:600;font-size:1rem;text-align:center;margin:26px 0 10px;color:var(--cafe)}
+
+  /* duas colunas: cupons das marcas | produtos */
+  .abas{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:30px;padding:5px;background:var(--papel);border:1px solid var(--linha);border-radius:999px;position:sticky;top:10px;z-index:5;box-shadow:var(--sombra)}
+  .abas button{font:inherit;font-size:.84rem;font-weight:800;border:0;border-radius:999px;padding:10px 8px;background:transparent;color:var(--tinta);cursor:pointer}
+  .abas button[aria-selected="true"]{background:var(--cafe);color:#fff}
+  .colunas > .secao{margin-top:22px}
+  .colunas[data-aba="cupons"] #produtos,.colunas[data-aba="produtos"] #cupons{display:none}
+  @media (min-width:860px){
+    .pagina{width:min(1000px,100%)}
+    .pagina > :not(.colunas){max-width:480px;margin-left:auto;margin-right:auto}
+    .abas{display:none}
+    .colunas{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start;margin-top:10px}
+    .colunas > .secao{margin-top:24px}
+    .colunas[data-aba] #produtos,.colunas[data-aba] #cupons{display:block}
+  }
   .loja .link{width:100%}
   .loja .link .seta{transition:transform .2s}
   .loja .link[aria-expanded="true"] .seta{transform:rotate(90deg)}
@@ -184,25 +204,32 @@
     </button>
   </div>
 
-  <!-- ================= CUPONS E PROMOÇÕES ================= -->
+  <!-- ================= DUAS COLUNAS ================= -->
+  <div class="abas" role="tablist" aria-label="O que ver">
+    <button type="button" role="tab" data-aba="cupons" aria-selected="true">Cupons das marcas</button>
+    <button type="button" role="tab" data-aba="produtos" aria-selected="false">Produtos</button>
+  </div>
+  <div class="colunas" data-aba="cupons">
   <section class="secao" id="cupons" aria-labelledby="t-cupons">
-    <h2 id="t-cupons">cupons e promoções</h2>
+    <h2 id="t-cupons">cupons das marcas</h2>
     <p class="apoio">Toca no cupom pra copiar e depois em Comprar.</p>
     <div class="lista" id="lista-promos"></div>
   </section>
+
+  <section class="secao" id="produtos" aria-labelledby="t-produtos">
+    <h2 id="t-produtos">produtos que eu indico</h2>
+    <p class="apoio">Cada um com o link e o cupom, meu povo.</p>
+    <div class="lista" id="lista-produtos"></div>
+    <p class="sub">achadinhos por loja</p>
+    <div class="lojas" id="lista-achados"></div>
+  </section>
+  </div>
 
   <!-- ================= MARCAS PARCEIRAS ================= -->
   <section class="secao" id="marcas" aria-labelledby="t-marcas">
     <h2 id="t-marcas">marcas parceiras</h2>
     <div class="filtros" id="filtros" role="group" aria-label="Filtrar marcas por categoria" hidden></div>
     <div class="grade" id="grade-marcas"></div>
-  </section>
-
-  <!-- ================= ACHADINHOS ================= -->
-  <section class="secao" id="achadinhos" aria-labelledby="t-achados">
-    <h2 id="t-achados">achadinhos</h2>
-    <p class="apoio">Escolhe a loja e vê o que eu achei, meu povo.</p>
-    <div class="lojas" id="lista-achados"></div>
   </section>
 
   <!-- ================= TIKTOK ================= -->
@@ -361,21 +388,25 @@
   ];
   const lojaAberta = new Set();
   function cartaoAchado(a) {
+    const codigo = a.cupom
+      ? `<button class="codigo" type="button" data-cupom="${esc(a.cupom)}" data-clique="copiar" data-item="${esc(a.id || "")}" aria-label="Copiar cupom ${esc(a.cupom)}"><code>${esc(a.cupom)}</code><span>copiar cupom</span></button>`
+      : "";
     return `<article class="achado">
         <div class="img">${a.foto ? `<img src="${esc(a.foto)}" alt="" loading="lazy">` : "✦"}</div>
         <div>
+          ${a.marca ? `<p class="marca">${esc(a.marca)}</p>` : ""}
           <h3>${esc(a.titulo)}${selo(a)}</h3>
           ${a.descricao ? `<p class="desc">${esc(a.descricao)}</p>` : ""}
-          ${a.preco ? `<p class="preco">por volta de ${esc(a.preco)}</p>` : '<p class="preco"></p>'}
-          <a class="comprar" href="${esc(linkOk(a.link) || "#")}" target="_blank" rel="noopener sponsored" data-clique="comprar" data-item="${esc(a.id || "")}">Quero esse</a>
+          ${a.preco ? `<p class="preco">por volta de ${esc(a.preco)}</p>` : ""}
         </div>
+        <div class="acoes" style="grid-column:1/-1">${codigo}<a class="comprar" href="${esc(linkOk(a.link) || "#")}" target="_blank" rel="noopener sponsored" data-clique="comprar" data-item="${esc(a.id || "")}">Comprar</a></div>
       </article>`;
   }
   function desenharAchados() {
     const achados = itens.filter(i => i.tipo === "achadinho");
     const grupos = LOJAS.map(l => ({ ...l, lista: achados.filter(a => a.categoria === l.id) }));
-    const outros = achados.filter(a => !LOJAS.some(l => l.id === a.categoria));
-    if (outros.length) grupos.push({ id: "outros", nome: "Outros achadinhos", sub: "de outras lojas", ic: "✦", lista: outros });
+    const produtos = achados.filter(a => !LOJAS.some(l => l.id === a.categoria));
+    $("#lista-produtos").innerHTML = produtos.length ? produtos.map(cartaoAchado).join("") : '<p class="vazio">Logo tem produto aqui, meu povo.</p>';
     $("#lista-achados").innerHTML = grupos.map(g => {
       const aberto = lojaAberta.has(g.id);
       return `<div class="loja">
@@ -388,6 +419,12 @@
       </div>`;
     }).join("");
   }
+  document.querySelector(".abas").addEventListener("click", e => {
+    const b = e.target.closest("[data-aba]");
+    if (!b) return;
+    document.querySelector(".colunas").dataset.aba = b.dataset.aba;
+    document.querySelectorAll(".abas button").forEach(x => x.setAttribute("aria-selected", x === b));
+  });
   $("#lista-achados").addEventListener("click", e => {
     const b = e.target.closest("[data-loja]");
     if (!b) return;
