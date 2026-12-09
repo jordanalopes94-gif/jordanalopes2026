@@ -110,44 +110,6 @@
   .achado .comprar{min-height:38px;display:inline-flex;font-size:.82rem}
   .achado .desc{font-size:.8rem;color:var(--tinta-suave);margin:2px 0 4px}
   .lojas{display:grid;gap:10px}
-  .achado .marca{font-size:.64rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--caramelo)}
-  .achado .acoes{display:grid;gap:8px;margin-top:6px}
-  .achado .codigo{min-height:40px}
-  .achado .comprar{width:100%;justify-content:center}
-  .sub{font-family:var(--serifa);font-weight:600;font-size:1rem;text-align:center;margin:26px 0 10px;color:var(--cafe)}
-
-  /* duas colunas lado a lado: cupons das marcas | produtos (lista longa) */
-  .colunas{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start;margin-top:8px}
-  .colunas > .secao{margin-top:26px;min-width:0}
-  @media (max-width:859px){
-    .colunas .secao h2{display:block;text-align:center;font-size:1.3rem;line-height:1.1;min-height:2.2em}
-    .colunas .secao h2::before,.colunas .secao h2::after{display:none}
-    .colunas .apoio{font-size:.72rem;margin-bottom:10px}
-    .colunas .lista{gap:10px}
-    .colunas .promo,.colunas .achado{grid-template-columns:1fr;gap:8px;padding:10px;border-radius:16px;align-items:start}
-    .colunas .promo .img{width:46px;height:46px;border-radius:12px;font-size:1.2rem}
-    .colunas .achado .img{width:100%;height:auto;aspect-ratio:1;border-radius:12px}
-    .colunas .promo h3,.colunas .achado h3{font-size:.86rem}
-    .colunas .promo .desc,.colunas .achado .desc{font-size:.72rem}
-    .colunas .promo .marca,.colunas .achado .marca{font-size:.58rem;letter-spacing:.12em}
-    .colunas .promo .acoes,.colunas .achado .acoes{grid-column:auto;gap:6px;margin-top:0}
-    .colunas .codigo{flex-direction:column;align-items:stretch;gap:5px;padding:6px;min-height:0;text-align:center}
-    .colunas .codigo code{font-size:.78rem;letter-spacing:.03em}
-    .colunas .codigo span{font-size:.64rem;padding:5px 6px}
-    .colunas .comprar{min-height:38px;font-size:.8rem;padding:0 8px}
-    .colunas .sub{font-size:.86rem;margin-top:20px}
-    .colunas .loja .link{padding:10px;gap:8px;border-radius:16px}
-    .colunas .loja .link .ic{flex-basis:32px;height:32px;border-radius:10px}
-    .colunas .loja .link .ic svg{width:17px;height:17px}
-    .colunas .loja .link b{font-size:.84rem}
-    .colunas .loja .link small{display:none}
-    .colunas .vazio{font-size:.76rem;padding:14px 8px}
-  }
-  @media (min-width:860px){
-    .pagina{width:min(1000px,100%)}
-    .pagina > :not(.colunas){max-width:480px;margin-left:auto;margin-right:auto}
-    .colunas{gap:28px;margin-top:10px}
-  }
   .loja .link{width:100%}
   .loja .link .seta{transition:transform .2s}
   .loja .link[aria-expanded="true"] .seta{transform:rotate(90deg)}
@@ -222,22 +184,19 @@
     </button>
   </div>
 
-  <!-- ================= DUAS COLUNAS ================= -->
-  <div class="colunas">
+  <!-- ================= CUPONS E PROMOÇÕES ================= -->
   <section class="secao" id="cupons" aria-labelledby="t-cupons">
-    <h2 id="t-cupons">cupons das marcas</h2>
+    <h2 id="t-cupons">cupons e promoções</h2>
     <p class="apoio">Toca no cupom pra copiar e depois em Comprar.</p>
     <div class="lista" id="lista-promos"></div>
   </section>
 
-  <section class="secao" id="produtos" aria-labelledby="t-produtos">
-    <h2 id="t-produtos">produtos que eu indico</h2>
-    <p class="apoio">Cada um com o link e o cupom, meu povo.</p>
+  <!-- ================= ACHADINHOS ================= -->
+  <section class="secao" id="achadinhos" aria-labelledby="t-achados">
+    <h2 id="t-achados">achadinhos</h2>
     <div class="lista" id="lista-produtos"></div>
-    <p class="sub">achadinhos por loja</p>
-    <div class="lojas" id="lista-achados"></div>
+    <div class="lojas" id="lista-achados" style="margin-top:12px"></div>
   </section>
-  </div>
 
   <!-- ================= MARCAS PARCEIRAS ================= -->
   <section class="secao" id="marcas" aria-labelledby="t-marcas">
@@ -402,25 +361,22 @@
   ];
   const lojaAberta = new Set();
   function cartaoAchado(a) {
-    const codigo = a.cupom
-      ? `<button class="codigo" type="button" data-cupom="${esc(a.cupom)}" data-clique="copiar" data-item="${esc(a.id || "")}" aria-label="Copiar cupom ${esc(a.cupom)}"><code>${esc(a.cupom)}</code><span>copiar cupom</span></button>`
-      : "";
     return `<article class="achado">
         <div class="img">${a.foto ? `<img src="${esc(a.foto)}" alt="" loading="lazy">` : "✦"}</div>
         <div>
-          ${a.marca ? `<p class="marca">${esc(a.marca)}</p>` : ""}
           <h3>${esc(a.titulo)}${selo(a)}</h3>
           ${a.descricao ? `<p class="desc">${esc(a.descricao)}</p>` : ""}
-          ${a.preco ? `<p class="preco">por volta de ${esc(a.preco)}</p>` : ""}
+          ${a.preco ? `<p class="preco">por volta de ${esc(a.preco)}</p>` : '<p class="preco"></p>'}
+          ${a.cupom ? `<button class="codigo" type="button" data-cupom="${esc(a.cupom)}" data-clique="copiar" data-item="${esc(a.id || "")}" aria-label="Copiar cupom ${esc(a.cupom)}" style="margin-bottom:8px"><code>${esc(a.cupom)}</code><span>copiar cupom</span></button>` : ""}
+          <a class="comprar" href="${esc(linkOk(a.link) || "#")}" target="_blank" rel="noopener sponsored" data-clique="comprar" data-item="${esc(a.id || "")}">Quero esse</a>
         </div>
-        <div class="acoes" style="grid-column:1/-1">${codigo}<a class="comprar" href="${esc(linkOk(a.link) || "#")}" target="_blank" rel="noopener sponsored" data-clique="comprar" data-item="${esc(a.id || "")}">Comprar</a></div>
       </article>`;
   }
   function desenharAchados() {
     const achados = itens.filter(i => i.tipo === "achadinho");
     const grupos = LOJAS.map(l => ({ ...l, lista: achados.filter(a => a.categoria === l.id) }));
     const produtos = achados.filter(a => !LOJAS.some(l => l.id === a.categoria));
-    $("#lista-produtos").innerHTML = produtos.length ? produtos.map(cartaoAchado).join("") : '<p class="vazio">Logo tem produto aqui, meu povo.</p>';
+    $("#lista-produtos").innerHTML = produtos.map(cartaoAchado).join("");
     $("#lista-achados").innerHTML = grupos.map(g => {
       const aberto = lojaAberta.has(g.id);
       return `<div class="loja">
