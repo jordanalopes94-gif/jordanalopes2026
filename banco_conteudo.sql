@@ -103,3 +103,10 @@ $$;
 alter table public.concorrentes add column if not exists situacao text not null default 'aprovado';
 alter table public.concorrentes drop constraint if exists concorrentes_situacao_check;
 alter table public.concorrentes add constraint concorrentes_situacao_check check (situacao in ('sugestao', 'aprovado', 'recusado'));
+
+-- Lista "A encaixar" (14/12/2026): entrega sem dia (data vazia) fica na lista
+-- do mês (coluna mes) até ela escolher o dia. data_antes guarda a data que o
+-- plano automático tinha sorteado, caso precise voltar.
+alter table public.entregas alter column data drop not null;
+alter table public.entregas add column if not exists mes date;
+alter table public.entregas add column if not exists data_antes date;

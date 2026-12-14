@@ -144,7 +144,7 @@
       "expressoes", "observacoes", "o_que_prende", "por_que_viralizou", "por_que_funciona", "diferencial",
       "views", "curtidas", "comentarios", "compartilhamentos", "salvamentos", "minha_versao"],
     ganchos: ["tipo", "texto", "nicho", "origem"],
-    entregas: ["titulo", "formato", "data", "hora", "marca_id", "campanha_id", "situacao", "obs", "origem", "referencia_id", "referencia_link", "roteiro_id", "roteiro", "narracao", "video_link"],
+    entregas: ["titulo", "formato", "data", "hora", "marca_id", "campanha_id", "situacao", "obs", "origem", "mes", "data_antes", "referencia_id", "referencia_link", "roteiro_id", "roteiro", "narracao", "video_link"],
     roteiros: ["titulo", "marca_id", "campanha_id", "formato", "gancho", "desenvolvimento", "cta", "texto", "narracao", "legenda", "obs", "situacao", "origem"],
     vendas: ["marca_id", "mes", "qtd_vendas", "valor_vendido", "comissao", "obs"],
     anexos: ["marca_id", "campanha_id", "entrega_id", "tipo", "nome", "caminho", "link", "tamanho"],
@@ -241,7 +241,7 @@
     E.roteiros = ro; E.lancamentos = la; E.cupons = cu; ordenarCupons();
     E.cliques = cl;
     E.conteudo = ct;
-    E.pastas = pa; E.referencias = rf; E.ganchos = ga; E.entregas = en; E.vendas = ve; E.anexos = an; E.ajustes = aj;
+    E.pastas = pa; E.referencias = rf; E.ganchos = ga; E.entregas = en.filter((e) => e.data); E.aEncaixar = en.filter((e) => !e.data); E.vendas = ve; E.anexos = an; E.ajustes = aj;
     E.videos = v; E.marcas = m; E.calendario = c; E.campanhas = p; E.visitas = vi;
     E.marcados = new Set(mk.filter((x) => x.marcado !== false).map((x) => x.chave));
     ordenarVideos();
@@ -2047,6 +2047,7 @@
         ${FORMATOS_ENT.map(([v, t]) => `<div><span>${t}</span><strong>${daSemana.filter((e) => e.formato === v).length}</strong></div>`).join("")}
         <div><span>Atrasadas</span><strong class="${atrasadas.length ? "texto-vermelho" : ""}">${atrasadas.length}</strong></div>
       </div>
+      ${listaEncaixar(dias, passa)}
       ${atrasadas.length ? `<section class="cartao destaque-atraso"><h2>Atrasadas</h2><ul class="limpa lista-ent">${atrasadas.map((e) => linhaEntrega(e, true)).join("")}</ul></section>` : ""}
       <div class="semana-grade" id="semana-grade">${dias.map((d) => {
         const doDia = daSemana.filter((e) => String(e.data).slice(0, 10) === d).sort(ordemEntrega);
@@ -2058,11 +2059,11 @@
             const marca = e.marca_id ? nomeMarca(e.marca_id) : "";
             /* stories do plano automático ficam numa linha só, com um quadradinho de "postado" */
             if (e.formato === "stories" && e.origem === "plano") return `<div class="mini-ent ${entregaAtrasada(e) ? "atrasada" : ""} ${e.situacao === "postado" ? "feito" : ""}" data-ent="${esc(e.id)}">
-              <input type="checkbox" data-postado="${esc(e.id)}" ${e.situacao === "postado" ? "checked" : ""} aria-label="Postado: ${esc(e.titulo)}"><span>${esc(e.titulo)}</span></div>`;
+              <input type="checkbox" data-postado="${esc(e.id)}" ${e.situacao === "postado" ? "checked" : ""} aria-label="Postado: ${esc(e.titulo)}"><span>${esc(e.titulo)}</span>${e.situacao !== "postado" ? `<button type="button" class="link-texto" data-devolver="${esc(e.id)}" title="Voltar pra lista A encaixar" aria-label="Voltar pra lista">↩</button>` : ""}</div>`;
             return `<div class="cartao-ent ${entregaAtrasada(e) ? "atrasada" : ""} ${e.situacao === "postado" ? "feito" : ""} f-${esc(e.formato)}" data-ent="${esc(e.id)}">
               <div class="linha1"><span class="hora">${e.hora ? String(e.hora).slice(0, 5) : "sem hora"}</span><span class="fmt">${esc(formatoEnt(e.formato))}</span></div>
               <b>${esc(e.titulo || "Sem título")}</b>${marca ? `<small>${esc(marca)}</small>` : ""}
-              ${etiquetasMateriais(e)}${selectSituacao(e)}</div>`;
+              ${etiquetasMateriais(e)}${selectSituacao(e)}${e.situacao !== "postado" ? `<button type="button" class="link-texto" data-devolver="${esc(e.id)}" style="font-size:12px">↩ voltar pra lista</button>` : ""}</div>`;
           }).join("") || `<p class="sem-vazio">Livre</p>`}
         </div>`;
       }).join("")}</div>`;
@@ -2073,7 +2074,55 @@
     $("#filtro-ent", el).addEventListener("click", (e) => { const b = e.target.closest("[data-f]"); if (b) { u.formato = b.dataset.f; desenhar(); } });
     $("#add-ent", el).addEventListener("click", () => formEntrega(null, dias.includes(hoje()) ? hoje() : dias[0]));
     el.addEventListener("click", (e) => { const n = e.target.closest("[data-novo-ent]"); if (n) formEntrega(null, n.dataset.novoEnt); });
+    el.addEventListener("change", async (ev) => {
+      const s = ev.target.closest("[data-encaixar]"); if (!s || !s.value) return;
+      ev.stopPropagation();
+      const x = E.aEncaixar.find((y) => y.id === s.dataset.encaixar); if (!x) return;
+      s.disabled = true;
+      const salvo = await gravar("entregas", { data: s.value, hora: HORA_PADRAO[x.formato] || null }, x.id);
+      if (!salvo) { s.disabled = false; s.value = ""; return; }
+      E.aEncaixar = E.aEncaixar.filter((y) => y !== x); E.entregas.push(Object.assign(x, salvo));
+      recado(`Encaixado em ${dataBR(salvo.data)}. Saiu da lista.`); desenhar();
+    }, true);
+    el.addEventListener("click", async (ev) => {
+      const b = ev.target.closest("[data-devolver]"); if (!b) return;
+      ev.stopPropagation();
+      const x = E.entregas.find((y) => y.id === b.dataset.devolver); if (!x) return;
+      const salvo = await gravar("entregas", { data: null, hora: null, mes: (x.data ? String(x.data).slice(0, 7) : mesAtual()) + "-01" }, x.id);
+      if (!salvo) return;
+      E.entregas = E.entregas.filter((y) => y !== x); E.aEncaixar.push(Object.assign(x, salvo));
+      recado("Voltou pra lista A encaixar"); desenhar();
+    }, true);
     ligarListaEntregas(el);
+  }
+  /* lista do mês: tudo que precisa ser postado e ainda não tem dia.
+     Ela escolhe o dia e o item sai da lista (vai pro calendário). */
+  function listaEncaixar(dias, passa) {
+    const E2 = E.encUI = E.encUI || { abertas: new Set() };
+    const itens = (E.aEncaixar || []).filter(passa);
+    if (!(E.aEncaixar || []).length) return `<section class="cartao"><div class="cartao-topo"><h2>A encaixar</h2></div><p class="vazio">Tudo encaixado! Nada esperando dia.</p></section>`;
+    const fmtDia = (d) => { const dt = paraData(d); return `${dt.toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", "")} ${dt.getDate()}/${dt.getMonth() + 1}`; };
+    const opcoesDia = `<option value="">Encaixar em...</option>${dias.filter((d) => d >= hoje()).map((d) => `<option value="${d}">${esc(fmtDia(d))}</option>`).join("")}`;
+    const porMarca = {};
+    itens.forEach((x) => { const k = x.marca_id ? nomeMarca(x.marca_id) || "Sem marca" : "Sem marca"; (porMarca[k] = porMarca[k] || []).push(x); });
+    const ordemF = { reels: 0, tiktok: 1, video: 2, feed: 3, stories: 4 };
+    const conta = (f) => itens.filter((x) => x.formato === f).length;
+    const meses = [...new Set(itens.map((x) => String(x.mes || "").slice(0, 7)).filter(Boolean))].sort();
+    return `<section class="cartao" id="a-encaixar">
+      <div class="cartao-topo"><h2>A encaixar${meses.length ? " em " + esc(meses.map((m) => nomeDoMes(m).split(" ")[0].toLowerCase()).join(" e ")) : ""} <span class="pilula amarelo">${itens.length}</span></h2>
+        <small class="apagada">${FORMATOS_ENT.filter(([v]) => conta(v)).map(([v, t]) => `${conta(v)} ${t.toLowerCase()}`).join(" · ")}</small></div>
+      <p class="ajuda-p" style="margin-top:0">Tudo que você precisa postar e ainda não tem dia. Escolha o dia de cada um: ele sai da lista e vai pra semana. Pra outra semana, use as setas lá em cima.</p>
+      ${!dias.some((d) => d >= hoje()) ? `<p class="vazio">Esta semana já passou. Vá pra semana atual pra encaixar.</p>` : ""}
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px">
+      ${Object.keys(porMarca).sort(compara).map((m) => { const xs = porMarca[m].sort((a, b) => (ordemF[a.formato] ?? 9) - (ordemF[b.formato] ?? 9) || compara(a.data_antes, b.data_antes));
+        return `<div style="border:1px solid var(--linha);border-radius:var(--raio-p, 10px);padding:10px;background:var(--papel)">
+          <p style="margin:0 0 6px"><b>${esc(m)}</b> <span class="pilula cinza">${xs.length}</span></p>
+          <ul class="limpa" style="display:grid;gap:6px">${xs.map((x) => `<li style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+            <span class="pilula ${x.formato === "stories" ? "rosa" : x.formato === "tiktok" ? "azul" : x.formato === "feed" ? "verde" : x.formato === "video" ? "cinza" : "caramelo"}">${esc(formatoEnt(x.formato))}</span>
+            ${x.roteiro || x.roteiro_id ? '<span class="pilula verde" title="Já tem roteiro escrito">roteiro</span>' : ""}
+            <span style="flex:1"></span>
+            <select data-encaixar="${esc(x.id)}" aria-label="Encaixar ${esc(x.titulo)}" style="max-width:140px">${opcoesDia}</select></li>`).join("")}</ul></div>`; }).join("")}
+      </div></section>`;
   }
   /* =====================================================================
      PLANEJAR A SEMANA: escolhe as marcas, quanto de cada coisa e quando,
