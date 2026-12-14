@@ -2041,14 +2041,6 @@
         <div class="chips" id="filtro-ent">${[["todos", "Todos"], ...FORMATOS_ENT].map(([v, t]) => `<button type="button" class="chip ${u.formato === v ? "ativo" : ""}" data-f="${v}">${t}</button>`).join("")}</div>
         <button type="button" class="botao principal" id="add-ent">${IC.mais} Adicionar entrega</button>
       </div>
-      <div class="faixa-numeros">
-        <div><span>Nesta semana</span><strong>${daSemana.length}</strong></div>
-        <div><span>Postadas</span><strong>${daSemana.filter((e) => e.situacao === "postado").length}</strong></div>
-        ${FORMATOS_ENT.map(([v, t]) => `<div><span>${t}</span><strong>${daSemana.filter((e) => e.formato === v).length}</strong></div>`).join("")}
-        <div><span>Atrasadas</span><strong class="${atrasadas.length ? "texto-vermelho" : ""}">${atrasadas.length}</strong></div>
-      </div>
-      ${listaEncaixar(dias, passa)}
-      ${atrasadas.length ? `<section class="cartao destaque-atraso"><h2>Atrasadas</h2><ul class="limpa lista-ent">${atrasadas.map((e) => linhaEntrega(e, true)).join("")}</ul></section>` : ""}
       <div class="semana-grade" id="semana-grade">${dias.map((d) => {
         const doDia = daSemana.filter((e) => String(e.data).slice(0, 10) === d).sort(ordemEntrega);
         const dt = paraData(d);
@@ -2066,7 +2058,15 @@
               ${etiquetasMateriais(e)}${selectSituacao(e)}${e.situacao !== "postado" ? `<button type="button" class="link-texto" data-devolver="${esc(e.id)}" style="font-size:12px">↩ voltar pra lista</button>` : ""}</div>`;
           }).join("") || `<p class="sem-vazio">Livre</p>`}
         </div>`;
-      }).join("")}</div>`;
+      }).join("")}</div>
+      <div class="faixa-numeros">
+        <div><span>Nesta semana</span><strong>${daSemana.length}</strong></div>
+        <div><span>Postadas</span><strong>${daSemana.filter((e) => e.situacao === "postado").length}</strong></div>
+        ${FORMATOS_ENT.map(([v, t]) => `<div><span>${t}</span><strong>${daSemana.filter((e) => e.formato === v).length}</strong></div>`).join("")}
+        <div><span>Atrasadas</span><strong class="${atrasadas.length ? "texto-vermelho" : ""}">${atrasadas.length}</strong></div>
+      </div>
+      ${listaEncaixar(dias, passa)}
+      ${atrasadas.length ? `<section class="cartao destaque-atraso"><h2>Atrasadas</h2><ul class="limpa lista-ent">${atrasadas.map((e) => linhaEntrega(e, true)).join("")}</ul></section>` : ""}`;
     const mudar = (n) => { u.inicio = somaDias(u.inicio, n * 7); desenhar(); };
     $("#sem-ant", el).addEventListener("click", () => mudar(-1));
     $("#sem-prox", el).addEventListener("click", () => mudar(1));
