@@ -151,7 +151,13 @@
     ajustes: ["chave", "valor"],
     lancamentos: ["data", "tipo", "categoria", "descricao", "marca_id", "valor", "situacao", "recorrente", "ate", "obs"],
     cupons: ["produto", "marca", "cupom", "desconto", "link", "foto", "ordem", "visivel", "tipo", "categoria", "validade", "preco", "exemplo"],
-    cliques: ["item_id", "botao"]
+    cliques: ["item_id", "botao"],
+    posts: ["ig_id", "perfil", "link", "tipo", "legenda", "data", "comentarios", "views", "salvamentos", "compartilhamentos", "seguidores", "obs"],
+    metricas_semana: ["semana", "perfil", "views", "salvamentos", "seguidores", "compartilhamentos", "alcance"],
+    concorrentes: ["arroba", "nicho", "link", "porque", "situacao"],
+    refazer: ["titulo", "nicho", "link", "criador", "ideia", "situacao", "prioridade", "referencia_id"],
+    proprio: ["ideia", "categoria", "formato", "situacao", "data", "notas"],
+    agendados: ["tema", "legenda", "plataformas", "quando", "situacao", "video"]
   };
   const tabelaOk = {};
 
@@ -239,6 +245,7 @@
     E.videos = v; E.marcas = m; E.calendario = c; E.campanhas = p; E.visitas = vi;
     E.marcados = new Set(mk.filter((x) => x.marcado !== false).map((x) => x.chave));
     ordenarVideos();
+    await carregarConteudo();
   }
   const ordenarVideos = () => E.videos.sort((a, b) => num(a.ordem) - num(b.ordem) || compara(a.criado_em, b.criado_em));
   const ordenarCupons = () => E.cupons.sort((a, b) => num(a.ordem) - num(b.ordem) || compara(a.criado_em, b.criado_em));
@@ -3569,6 +3576,385 @@ CTA: texto`;
     });
   }
 
+
+  /* =====================================================================
+     ÁREA "CONTEÚDO" (14/12/2026)
+     Métricas, Concorrentes, Reels pra refazer, Conteúdo próprio,
+     Agendador e Tendências de IA. Tabelas em banco_conteudo.sql.
+     ===================================================================== */
+  E.posts = []; E.metricasSemana = []; E.concorrentes = []; E.refazer = []; E.proprio = []; E.agendados = [];
+  E.metUI = { aba: "posts" }; E.refzUI = { situacao: "", busca: "" }; E.tendUI = { dados: null, carregando: false, minimo: 3, salvos: new Set() };
+
+  async function carregarConteudo() {
+    const [po, ms, co, rz, pr, ag] = await Promise.all([
+      ler("posts"), ler("metricas_semana"), ler("concorrentes"), ler("refazer"), ler("proprio"), ler("agendados")
+    ]);
+    E.posts = po; E.metricasSemana = ms; E.concorrentes = co; E.refazer = rz; E.proprio = pr; E.agendados = ag;
+  }
+
+  /* formulário genérico que grava numa tabela e atualiza a lista do estado */
+  function formTabela(tabela, lista, item, titulo, campos, padrao) {
+    abrirFormulario({
+      titulo: item ? "Editar " + titulo : "Novo " + titulo,
+      valores: item || padrao || {},
+      campos,
+      aoSalvar: async (obj) => {
+        const s = await gravar(tabela, obj, item && item.id);
+        if (!s) return false;
+        if (item) Object.assign(item, s); else E[lista].push(s);
+        desenhar(); return true;
+      },
+      aoApagar: item ? async () => { const ok = await apagar(tabela, item.id); if (ok) { E[lista] = E[lista].filter((x) => x !== item); desenhar(); } return ok; } : null
+    });
+  }
+  const curto = (n) => { n = num(n); return n >= 1e6 ? (n / 1e6).toFixed(1).replace(".", ",") + " mi" : n >= 1e4 ? (n / 1e3).toFixed(1).replace(".", ",") + " mil" : n.toLocaleString("pt-BR"); };
+  const legendaCurta = (t) => { const s = String(t || "").split("\n")[0].trim(); return s.length > 70 ? s.slice(0, 70) + "…" : s || "(sem legenda)"; };
+
+  /* ---------- MÉTRICAS ---------- */
+  function telaMetricas(el) {
+    const u = E.metUI;
+    const posts = E.posts.slice().sort((a, b) => compara(b.data, a.data) || compara(b.criado_em, a.criado_em));
+    const comViews = posts.filter((p) => p.views != null && num(p.views) > 0);
+    const media = comViews.length ? comViews.reduce((t, p) => t + num(p.views), 0) / comViews.length : 0;
+    const bombou = (p) => media > 0 && num(p.views) >= media * 2;
+    const ini = somaDias(hoje(), -6);
+    const daSemana = posts.filter((p) => dataValida(p.data) && p.data >= ini);
+    const semanas = E.metricasSemana.slice().sort((a, b) => compara(a.semana, b.semana));
+    const ult = semanas[semanas.length - 1], pen = semanas[semanas.length - 2];
+    const varia = (c) => ult && pen && num(pen[c]) ? `${num(ult[c]) >= num(pen[c]) ? "+" : ""}${Math.round((num(ult[c]) - num(pen[c])) / num(pen[c]) * 100)}% vs semana anterior` : "";
+    const maxV = Math.max(1, ...semanas.slice(-8).map((s) => num(s.views)));
+    el.innerHTML = `
+      <div class="faixa-aviso info"><span>Os posts vêm do seu Instagram (o Claude puxa quando você pedir "atualiza meus posts no painel"). Views, salvamentos e seguidores o Instagram não libera pelo conector: clique no post pra completar.</span></div>
+      <div class="faixa-numeros">
+        <div><span>Posts nos últimos 7 dias</span><strong>${daSemana.length}</strong><small>${plural(daSemana.reduce((t, p) => t + num(p.comentarios), 0), "comentário", "comentários")}</small></div>
+        <div><span>Views da semana</span><strong>${ult ? curto(ult.views) : "-"}</strong><small>${varia("views")}</small></div>
+        <div><span>Salvamentos</span><strong>${ult ? curto(ult.salvamentos) : "-"}</strong><small>${varia("salvamentos")}</small></div>
+        <div><span>Novos seguidores</span><strong>${ult ? curto(ult.seguidores) : "-"}</strong><small>${varia("seguidores")}</small></div>
+        <div><span>Bombaram</span><strong>${posts.filter(bombou).length}</strong><small>${media ? "o dobro da média de " + curto(Math.round(media)) : "complete as views pra saber"}</small></div>
+      </div>
+      <div class="duas-colunas iguais">
+        <section class="cartao">
+          <div class="cartao-topo"><h2>Views por semana</h2><button type="button" class="botao mini" id="met-nova-sem">${IC.mais} Números da semana</button></div>
+          ${semanas.length ? `<div style="display:flex;align-items:flex-end;gap:8px;height:160px">${semanas.slice(-8).map((s, i, a) => `<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px" title="${esc(dataBR(s.semana))}: ${esc(curto(s.views))}">
+              <small class="apagada">${esc(curto(s.views))}</small>
+              <div style="width:100%;max-width:36px;border-radius:4px 4px 0 0;background:var(--caramelo, #b8763e);opacity:${i === a.length - 1 ? 1 : .5};height:${Math.max(2, num(s.views) / maxV * 100)}%"></div>
+              <small class="apagada">${esc(dataBR(s.semana).slice(0, 5))}</small></div>`).join("")}</div>
+            <ul class="limpa lista-ent" style="margin-top:12px">${semanas.slice().reverse().map((s) => `<li data-sem="${esc(s.id)}"><span class="titulo"><b>Semana de ${esc(dataBR(s.semana))}</b><br><small class="apagada">${esc(s.perfil)} · ${curto(s.salvamentos)} salvamentos · ${curto(s.seguidores)} seguidores</small></span><b class="valor-lista">${curto(s.views)}</b></li>`).join("")}</ul>`
+            : `<p class="vazio">Toda segunda, coloque os números da semana (Instagram › Painel profissional). O gráfico aparece aqui.</p>`}
+        </section>
+        <section class="cartao">
+          <div class="cartao-topo"><h2>Bombaram</h2></div>
+          ${posts.filter(bombou).length ? `<ul class="limpa lista-ent">${posts.filter(bombou).slice(0, 8).map((p) => `<li data-post="${esc(p.id)}"><span class="titulo"><b>${esc(legendaCurta(p.legenda))}</b><br><small class="apagada">${esc(dataBR(p.data))}</small></span><span class="pilula caramelo">bombou</span><b class="valor-lista">${curto(p.views)}</b></li>`).join("")}</ul>`
+            : `<p class="vazio">Um post "bombou" quando tem o dobro da sua média de views. Complete as views dos posts pra ver quais foram.</p>`}
+        </section>
+      </div>
+      <section class="cartao">
+        <div class="cartao-topo"><h2>Meus posts <span class="pilula cinza">${posts.length}</span></h2></div>
+        ${posts.length ? `<div class="tabela-wrap"><table class="tabela"><thead><tr><th>Data</th><th>Post</th><th>Tipo</th><th class="num">Coment.</th><th class="num">Views</th><th class="num">Salv.</th><th class="num">Seguid.</th><th></th></tr></thead><tbody>
+          ${posts.map((p) => `<tr data-post="${esc(p.id)}" style="cursor:pointer"><td>${esc(dataBR(p.data))}</td><td>${esc(legendaCurta(p.legenda))}${bombou(p) ? ' <span class="pilula caramelo">bombou</span>' : ""}</td><td>${esc(p.tipo)}</td>
+            <td class="num">${num(p.comentarios)}</td><td class="num">${p.views != null ? curto(p.views) : "-"}</td><td class="num">${p.salvamentos != null ? curto(p.salvamentos) : "-"}</td><td class="num">${p.seguidores != null ? curto(p.seguidores) : "-"}</td>
+            <td>${linkSeguro(p.link) ? `<a href="${esc(linkSeguro(p.link))}" target="_blank" rel="noopener" class="link-texto" data-nao-abrir>abrir</a>` : ""}</td></tr>`).join("")}
+          </tbody></table></div>` : `<p class="vazio">Nenhum post ainda. Peça no chat: "atualiza meus posts no painel".</p>`}
+      </section>`;
+    $("#met-nova-sem", el).addEventListener("click", () => formSemana(null));
+    el.addEventListener("click", (e) => {
+      if (e.target.closest("[data-nao-abrir]")) return;
+      const s = e.target.closest("[data-sem]"); if (s) { formSemana(E.metricasSemana.find((x) => x.id === s.dataset.sem)); return; }
+      const p = e.target.closest("[data-post]"); if (p) { const x = E.posts.find((y) => y.id === p.dataset.post); if (x) formPost(x); }
+    });
+  }
+  function formSemana(s) {
+    formTabela("metricas_semana", "metricasSemana", s, "semana", [
+      { nome: "semana", rotulo: "Semana que começa na segunda", tipo: "date", obrigatorio: true },
+      { nome: "perfil", rotulo: "Perfil", sugestoes: ["@jordanalopes2", "@eujordanalopes"] },
+      { nome: "views", rotulo: "Views", tipo: "number" },
+      { nome: "salvamentos", rotulo: "Salvamentos", tipo: "number" },
+      { nome: "seguidores", rotulo: "Novos seguidores", tipo: "number" },
+      { nome: "compartilhamentos", rotulo: "Compartilhamentos", tipo: "number" },
+      { nome: "alcance", rotulo: "Contas alcançadas", tipo: "number" }
+    ], { semana: segundaDe(somaDias(hoje(), -7)), perfil: "@jordanalopes2" });
+  }
+  function formPost(p) {
+    formTabela("posts", "posts", p, "post", [
+      { nome: "legenda", rotulo: "Legenda", tipo: "textarea" },
+      { nome: "data", rotulo: "Postado em", tipo: "date" },
+      { nome: "views", rotulo: "Views", tipo: "number" },
+      { nome: "salvamentos", rotulo: "Salvamentos", tipo: "number" },
+      { nome: "compartilhamentos", rotulo: "Compartilhamentos", tipo: "number" },
+      { nome: "seguidores", rotulo: "Seguidores que trouxe", tipo: "number" },
+      { nome: "obs", rotulo: "Observação", tipo: "textarea" }
+    ]);
+  }
+
+  /* ---------- CONCORRENTES ---------- */
+  function telaConcorrentes(el) {
+    const u = E.concUI = E.concUI || { verRecusados: false };
+    const refsDe = (c) => E.referencias.filter((r) => norm(r.autor) === norm(c.arroba));
+    const ordem = (a, b) => refsDe(b).length - refsDe(a).length || compara(a.arroba, b.arroba);
+    const aprovados = E.concorrentes.filter((c) => c.situacao === "aprovado").sort(ordem);
+    const sugestoes = E.concorrentes.filter((c) => c.situacao === "sugestao").sort(ordem);
+    const recusados = E.concorrentes.filter((c) => c.situacao === "recusado").sort(ordem);
+    const desde = segundaDe(hoje());
+    const nomesOk = new Set(aprovados.map((c) => norm(c.arroba)));
+    const refsAprov = E.referencias.filter((r) => nomesOk.has(norm(r.autor)));
+    const daSemana = refsAprov.filter((r) => String(r.criado_em || "").slice(0, 10) >= desde).length;
+    const cartao = (c, modo) => {
+      const rs = refsDe(c);
+      const nome = linkSeguro(c.link) ? `<a href="${esc(linkSeguro(c.link))}" target="_blank" rel="noopener" class="link-texto" data-nao-abrir>${esc(c.arroba)}</a>` : esc(c.arroba);
+      return `<section class="cartao" data-conc="${esc(c.id)}" style="margin:0${modo === "recusado" ? ";opacity:.6" : ""}">
+        <div class="cartao-topo"><h2>${nome}</h2><button type="button" class="icone-btn" data-editar-conc aria-label="Editar">${IC.editar}</button></div>
+        ${c.nicho ? `<p style="margin:0 0 6px">${c.nicho.split(",").map((n) => n.trim()).filter(Boolean).map((n) => `<span class="pilula caramelo">${esc(n)}</span>`).join(" ")}</p>` : ""}
+        ${c.porque ? `<p class="apagada" style="margin:0 0 8px;font-size:13px">${esc(c.porque)}</p>` : ""}
+        ${rs.length ? `<ul class="limpa" style="font-size:13px;margin-bottom:8px">${rs.map((r) => `<li>• ${linkSeguro(r.link) ? `<a href="${esc(linkSeguro(r.link))}" target="_blank" rel="noopener" class="link-texto" data-nao-abrir>${esc(r.titulo || r.assunto || "Reels")}</a>` : esc(r.titulo || r.assunto)}</li>`).join("")}</ul>` : modo === "aprovado" ? `<p class="vazio" style="margin:0 0 8px">Nenhum Reels coletado ainda.</p>` : ""}
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          ${modo === "sugestao" ? `<button type="button" class="botao mini principal" data-sit-conc="aprovado">É concorrente</button><button type="button" class="botao mini" data-sit-conc="recusado">Não é</button>`
+            : modo === "recusado" ? `<button type="button" class="botao mini" data-sit-conc="sugestao">Voltar pra sugestões</button>`
+            : `<button type="button" class="botao mini" data-sit-conc="recusado">Tirar dos concorrentes</button>`}
+        </div></section>`;
+    };
+    const grade = (lista, modo) => `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-bottom:20px">${lista.map((c) => cartao(c, modo)).join("")}</div>`;
+    el.innerHTML = `
+      <div class="faixa-numeros">
+        <div><span>Concorrentes aprovados</span><strong>${aprovados.length}</strong></div>
+        <div><span>Esperando você aprovar</span><strong>${sugestoes.length}</strong></div>
+        <div><span>Reels deles coletados</span><strong>${refsAprov.length}</strong><small>em Referências</small></div>
+        <div><span>Coletados esta semana</span><strong>${daSemana}</strong><small>${aprovados.length && !daSemana ? "falta a coleta da semana" : ""}</small></div>
+      </div>
+      ${sugestoes.length ? `<div class="cartao-topo"><h2>Pra você aprovar <span class="pilula amarelo">${sugestoes.length}</span></h2></div>
+        <p class="ajuda-p" style="margin-top:0">O Claude sugeriu estes porque aparecem nas suas referências. Diga quais são concorrentes de verdade.</p>${grade(sugestoes, "sugestao")}` : ""}
+      <div class="cartao-topo"><h2>Meus concorrentes <span class="pilula verde">${aprovados.length}</span></h2><button type="button" class="botao principal" id="conc-novo">${IC.mais} Concorrente</button></div>
+      ${aprovados.length ? grade(aprovados, "aprovado") : `<p class="vazio">${sugestoes.length ? "Aprove as sugestões acima ou cadastre um concorrente." : "Nenhum concorrente ainda."}</p>`}
+      ${recusados.length ? `<p><button type="button" class="link-texto" id="conc-ver-rec">${u.verRecusados ? "Esconder" : "Ver"} os que você disse que não são (${recusados.length})</button></p>${u.verRecusados ? grade(recusados, "recusado") : ""}` : ""}
+      <div class="faixa-aviso info"><span>Toda semana, peça no chat "coleta os melhores Reels dos meus concorrentes". O Claude só coleta dos aprovados.</span></div>`;
+    $("#conc-novo", el).addEventListener("click", () => formConc(null));
+    const ver = $("#conc-ver-rec", el); if (ver) ver.addEventListener("click", () => { u.verRecusados = !u.verRecusados; desenhar(); });
+    el.addEventListener("click", async (e) => {
+      if (e.target.closest("[data-nao-abrir]")) return;
+      const card = e.target.closest("[data-conc]"); if (!card) return;
+      const c = E.concorrentes.find((x) => x.id === card.dataset.conc); if (!c) return;
+      const b = e.target.closest("[data-sit-conc]");
+      if (b) {
+        const s = await gravar("concorrentes", { situacao: b.dataset.sitConc }, c.id);
+        if (s) { Object.assign(c, s); recado(s.situacao === "aprovado" ? "Aprovado como concorrente" : s.situacao === "recusado" ? "Tirado dos concorrentes" : "Voltou pras sugestões"); desenhar(); }
+      } else if (e.target.closest("[data-editar-conc]")) formConc(c);
+    });
+  }
+  function formConc(c) {
+    formTabela("concorrentes", "concorrentes", c, "concorrente", [
+      { nome: "arroba", rotulo: "Perfil (@)", obrigatorio: true, placeholder: "@criadora" },
+      { nome: "nicho", rotulo: "Nicho", sugestoes: nichos().map((n) => n.nome) },
+      { nome: "link", rotulo: "Link do perfil", inteiro: true },
+      { nome: "situacao", rotulo: "Situação", tipo: "select", opcoes: [["aprovado", "É concorrente"], ["sugestao", "Ainda vou decidir"], ["recusado", "Não é concorrente"]] },
+      { nome: "porque", rotulo: "Por que eu acompanho", tipo: "textarea" }
+    ], { situacao: "aprovado" });
+  }
+
+  /* ---------- REELS PRA REFAZER ---------- */
+  const SIT_REFZ = ["quero refazer", "roteirizado", "gravado", "postado"];
+  function telaRefazer(el) {
+    const u = E.refzUI, termo = norm(u.busca);
+    const ordemP = { alta: 0, "média": 1, baixa: 2 };
+    const lista = E.refazer.filter((r) => (!u.situacao || r.situacao === u.situacao) && (!termo || norm(r.titulo + " " + r.ideia + " " + r.criador).includes(termo)))
+      .sort((a, b) => (ordemP[a.prioridade] ?? 1) - (ordemP[b.prioridade] ?? 1) || compara(b.criado_em, a.criado_em));
+    const grupos = {};
+    lista.forEach((r) => { const k = r.nicho || "Sem nicho"; (grupos[k] = grupos[k] || []).push(r); });
+    el.innerHTML = `
+      <div class="faixa-numeros">${SIT_REFZ.map((s) => `<div><span>${esc(s[0].toUpperCase() + s.slice(1))}</span><strong>${E.refazer.filter((r) => r.situacao === s).length}</strong></div>`).join("")}</div>
+      <div class="ferramentas">
+        <label class="busca">${IC.busca}<input type="search" id="refz-busca" placeholder="Buscar" value="${esc(u.busca)}" aria-label="Buscar"></label>
+        <div class="chips" id="refz-sit">${[["", "Todos"]].concat(SIT_REFZ.map((s) => [s, s])).map(([v, t]) => `<button type="button" class="chip ${u.situacao === v ? "ativo" : ""}" data-s="${esc(v)}">${esc(t)}</button>`).join("")}</div>
+        <span style="flex:1"></span><button type="button" class="botao principal" id="refz-novo">${IC.mais} Reels</button>
+      </div>
+      ${Object.keys(grupos).sort(compara).map((n) => `<section class="cartao"><div class="cartao-topo"><h2>${esc(n)} <span class="pilula cinza">${grupos[n].length}</span></h2></div>
+        <ul class="limpa lista-ganchos">${grupos[n].map((r) => `<li data-refz="${esc(r.id)}">
+          <p><b>${esc(r.titulo)}</b>${r.criador ? ` <small class="apagada">${esc(r.criador)}</small>` : ""}</p>
+          ${r.ideia ? `<p class="apagada" style="font-size:13px;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${esc(r.ideia)}</p>` : ""}
+          <div class="meta"><span class="pilula ${r.prioridade === "alta" ? "vermelho" : r.prioridade === "baixa" ? "cinza" : "amarelo"}">${esc(r.prioridade)}</span>
+            <select data-sit-refz aria-label="Etapa">${SIT_REFZ.map((s) => `<option ${r.situacao === s ? "selected" : ""}>${esc(s)}</option>`).join("")}</select>
+            <span style="flex:1"></span>
+            ${linkSeguro(r.link) ? `<a href="${esc(linkSeguro(r.link))}" target="_blank" rel="noopener" class="botao mini">Ver original</a>` : ""}
+            <button type="button" class="icone-btn" data-editar-refz aria-label="Editar">${IC.editar}</button></div></li>`).join("")}</ul></section>`).join("")
+        || `<p class="vazio">${E.refazer.length ? "Nada com esse filtro." : "Nenhum Reels pra refazer ainda."}</p>`}`;
+    $("#refz-busca", el).addEventListener("input", (e) => { u.busca = e.target.value; const pos = e.target.selectionStart; desenhar(); const i = $("#refz-busca"); if (i) { i.focus(); i.setSelectionRange(pos, pos); } });
+    $("#refz-sit", el).addEventListener("click", (e) => { const b = e.target.closest("[data-s]"); if (b) { u.situacao = b.dataset.s; desenhar(); } });
+    $("#refz-novo", el).addEventListener("click", () => formRefz(null));
+    el.addEventListener("change", async (e) => {
+      const s = e.target.closest("[data-sit-refz]"); if (!s) return;
+      const r = E.refazer.find((x) => x.id === s.closest("[data-refz]").dataset.refz);
+      const salvo = await gravar("refazer", { situacao: s.value }, r.id); if (salvo) { Object.assign(r, salvo); recado("Etapa salva"); desenhar(); }
+    });
+    el.addEventListener("click", (e) => { const li = e.target.closest("[data-refz]"); if (li && e.target.closest("[data-editar-refz]")) formRefz(E.refazer.find((x) => x.id === li.dataset.refz)); });
+  }
+  function formRefz(r) {
+    formTabela("refazer", "refazer", r, "Reels pra refazer", [
+      { nome: "titulo", rotulo: "Do que é o Reels", obrigatorio: true, inteiro: true },
+      { nome: "nicho", rotulo: "Nicho", sugestoes: nichos().map((n) => n.nome) },
+      { nome: "criador", rotulo: "Criador original", placeholder: "@perfil" },
+      { nome: "link", rotulo: "Link", inteiro: true },
+      { nome: "situacao", rotulo: "Etapa", tipo: "select", opcoes: SIT_REFZ.map((s) => [s, s]) },
+      { nome: "prioridade", rotulo: "Prioridade", tipo: "select", opcoes: [["alta", "Alta"], ["média", "Média"], ["baixa", "Baixa"]] },
+      { nome: "ideia", rotulo: "Como eu faria do meu jeito", tipo: "textarea" }
+    ], { situacao: "quero refazer", prioridade: "média" });
+  }
+
+  /* ---------- CONTEÚDO PRÓPRIO ---------- */
+  const SIT_PROP = ["ideia", "roteirizado", "gravado", "editado", "postado"];
+  function telaProprio(el) {
+    el.innerHTML = `
+      <div class="cal-barra"><p class="apagada" style="margin:0">Lifestyle, séries e o que é só seu, sem divulgação.</p><span style="flex:1"></span><button type="button" class="botao principal" id="prop-novo">${IC.mais} Ideia</button></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;align-items:start">
+        ${SIT_PROP.map((s) => { const it = E.proprio.filter((p) => p.situacao === s).sort((a, b) => compara(a.data || "9", b.data || "9")); return `<section class="cartao" style="margin:0">
+          <div class="cartao-topo"><h2>${esc(s[0].toUpperCase() + s.slice(1))} <span class="pilula cinza">${it.length}</span></h2></div>
+          ${it.length ? `<ul class="limpa lista-ganchos">${it.map((p) => `<li data-prop="${esc(p.id)}" style="cursor:pointer">
+            <p><b>${esc(p.ideia)}</b></p>
+            <div class="meta">${p.categoria ? `<span class="pilula caramelo">${esc(p.categoria)}</span>` : ""}<span class="pilula cinza">${esc(p.formato)}</span>${p.data ? `<small class="apagada">${esc(dataBR(p.data))}</small>` : ""}</div></li>`).join("")}</ul>` : `<p class="vazio">Vazio</p>`}
+        </section>`; }).join("")}
+      </div>`;
+    $("#prop-novo", el).addEventListener("click", () => formProp(null));
+    el.addEventListener("click", (e) => { const li = e.target.closest("[data-prop]"); if (li) formProp(E.proprio.find((x) => x.id === li.dataset.prop)); });
+  }
+  function formProp(p) {
+    formTabela("proprio", "proprio", p, "conteúdo", [
+      { nome: "ideia", rotulo: "Ideia", obrigatorio: true, inteiro: true, placeholder: "Arruma comigo pro rodeio" },
+      { nome: "categoria", rotulo: "Série ou categoria", sugestoes: [...new Set(E.proprio.map((x) => x.categoria).concat(["Diário da Mudança", "Diário da Roça", "Fé", "Família", "Country", "Lifestyle", "Look"]))] },
+      { nome: "formato", rotulo: "Formato", tipo: "select", opcoes: [["reels", "Reels"], ["stories", "Stories"], ["carrossel", "Carrossel"], ["foto", "Foto"], ["tiktok", "TikTok"]] },
+      { nome: "situacao", rotulo: "Etapa", tipo: "select", opcoes: SIT_PROP.map((s) => [s, s]) },
+      { nome: "data", rotulo: "Quando postar", tipo: "date" },
+      { nome: "notas", rotulo: "Notas e roteiro", tipo: "textarea" }
+    ], { situacao: "ideia", formato: "reels" });
+  }
+
+  /* ---------- AGENDADOR ---------- */
+  const PLATAF = { "Instagram": "https://business.facebook.com/latest/content_calendar", "Facebook": "https://business.facebook.com/latest/content_calendar", "TikTok": "https://www.tiktok.com/tiktokstudio/upload", "YouTube Shorts": "https://studio.youtube.com", "Pinterest": "https://www.pinterest.com/pin-creation-tool/" };
+  /* no jeito dela: "meu povo" (nunca "gente"), mineirês leve, CTA no final */
+  const ABERT = {
+    "Leve": ["E aí, meu povo?! 🤠", "Bom dia, meu povo ☀️"],
+    "Divertido": ["Uai, sô… eu não aguento 😂", "Alguém mais é assim ou só eu? 🤭"],
+    "Fé": ["Bom dia, meu povo 🙏🏽", "Entregando a semana nas mãos de Deus 🙏🏽"],
+    "Publi": ["Meu povo, achei um trem bom demais e precisava dividir com vocês ✨", "Vem comigo que eu vou te mostrar uma coisa, meu povo 💛"]
+  };
+  const CTA_AG = {
+    "Comentar": "Comenta aqui pra eu saber se você faria igual ⤵️",
+    "Salvar": "Salva pra ver depois e manda pra quem precisa ver isso 📌",
+    "Marcar": "Marca aqui quem precisa ver isso ♥️",
+    "Enviar pro love": "Envie pro seu love ♥️♥️",
+    "Cupom": "Usa o meu cupom, tá na bio 🔗",
+    "Amém": "Comenta \"Amém\" se você está nessa comigo 🙏🏽"
+  };
+  function gerarLegendaAg(tema, tom, cta, marca) {
+    const a = ABERT[tom] || ABERT.Leve, ab = a[Math.floor(Math.random() * a.length)];
+    let t = String(tema || "").trim().replace(/\.$/, ""); t = t.charAt(0).toUpperCase() + t.slice(1);
+    const meio = tom === "Publi" && marca ? `${t}. Quem me acompanha sabe que eu só indico o que eu uso de verdade, e a ${marca} entrou pra minha rotina.` : `${t}.`;
+    const tags = ["#lifestyle", "#country", ...(tom === "Fé" ? ["#fe", "#deus"] : []), ...(tom === "Publi" ? ["#publi"] : [])];
+    return `${ab}\n\n${meio}\n\n${CTA_AG[cta] || CTA_AG.Comentar}\n.\n.\n.\n${tags.join(" ")}`;
+  }
+  function telaAgendador(el) {
+    const u = E.agUI = E.agUI || { tema: "", tom: "Leve", cta: "Comentar", marca: "", legenda: "", plats: ["Instagram", "TikTok"], quando: somaDias(hoje(), 1) + "T19:00", video: "" };
+    const lista = E.agendados.slice().sort((a, b) => compara(a.quando, b.quando));
+    const quandoBR = (q) => q ? new Date(q).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "sem data";
+    el.innerHTML = `
+      <div class="faixa-aviso info"><span>O agendador guarda o post, gera a legenda no seu jeito e abre cada rede já no lugar de agendar (Instagram e Facebook juntos pelo Meta Business Suite). Publicar sozinho precisa ligar as contas, fica pra próxima etapa.</span></div>
+      <div class="duas-colunas iguais">
+        <section class="cartao"><div class="cartao-topo"><h2>Novo post</h2></div>
+          <form class="grade-form" id="ag-form" onsubmit="return false">
+            <div class="campo inteiro"><label for="ag-tema">Sobre o que é o post</label><input id="ag-tema" value="${esc(u.tema)}" placeholder="meu look pro rodeio de sábado"></div>
+            <div class="campo"><label for="ag-tom">Tom</label><select id="ag-tom">${Object.keys(ABERT).map((t) => `<option ${u.tom === t ? "selected" : ""}>${t}</option>`).join("")}</select></div>
+            <div class="campo"><label for="ag-cta">Chamada no final</label><select id="ag-cta">${Object.keys(CTA_AG).map((t) => `<option ${u.cta === t ? "selected" : ""}>${t}</option>`).join("")}</select></div>
+            ${u.tom === "Publi" ? `<div class="campo inteiro"><label for="ag-marca">Marca</label><input id="ag-marca" value="${esc(u.marca)}" list="ag-marcas"><datalist id="ag-marcas">${real(E.marcas).map((m) => `<option value="${esc(m.nome)}">`).join("")}</datalist></div>` : ""}
+            <div class="campo inteiro"><button type="button" class="botao" id="ag-gerar">${u.legenda ? "Gerar outra legenda" : "Gerar legenda"}</button></div>
+            <div class="campo inteiro"><label for="ag-legenda">Legenda</label><textarea id="ag-legenda" rows="8" placeholder="A legenda aparece aqui. Pode editar.">${esc(u.legenda)}</textarea></div>
+          </form></section>
+        <section class="cartao"><div class="cartao-topo"><h2>Onde e quando</h2></div>
+          <div class="chips" id="ag-plats" style="margin-bottom:12px">${Object.keys(PLATAF).map((p) => `<button type="button" class="chip ${u.plats.includes(p) ? "ativo" : ""}" data-p="${esc(p)}">${esc(p)}</button>`).join("")}</div>
+          <div class="grade-form">
+            <div class="campo"><label for="ag-quando">Data e hora</label><input type="datetime-local" id="ag-quando" value="${esc(u.quando)}"></div>
+            <div class="campo"><label for="ag-video">Vídeo (link ou nome)</label><input id="ag-video" value="${esc(u.video)}" placeholder="link do Drive"></div>
+          </div>
+          <button type="button" class="botao principal" id="ag-agendar" style="width:100%;margin-top:12px">Agendar em ${plural(u.plats.length, "plataforma", "plataformas")}</button>
+        </section>
+      </div>
+      <section class="cartao"><div class="cartao-topo"><h2>Posts agendados <span class="pilula cinza">${lista.length}</span></h2></div>
+        ${lista.length ? `<ul class="limpa lista-ganchos">${lista.map((a) => `<li data-ag="${esc(a.id)}">
+          <p><b>${esc(a.tema)}</b> <small class="apagada">${esc(quandoBR(a.quando))}</small></p>
+          <div class="meta"><span class="pilula ${a.situacao === "publicado" ? "verde" : a.situacao === "agendado" ? "amarelo" : "cinza"}">${esc(a.situacao)}</span>
+            ${(a.plataformas || []).map((p) => `<a class="botao mini" target="_blank" rel="noopener" href="${esc(PLATAF[p] || "#")}">${esc(p)}</a>`).join("")}
+            <span style="flex:1"></span>
+            <button type="button" class="botao mini" data-copiar-ag>Copiar legenda</button>
+            ${a.situacao !== "publicado" ? `<button type="button" class="botao mini" data-publicado-ag>Publicado</button>` : ""}
+            <button type="button" class="icone-btn" data-apagar-ag aria-label="Apagar">${IC.apagar}</button></div></li>`).join("")}</ul>`
+          : `<p class="vazio">Nenhum post agendado ainda.</p>`}
+      </section>`;
+    const ler_ = () => { u.tema = $("#ag-tema", el).value; u.legenda = $("#ag-legenda", el).value; u.quando = $("#ag-quando", el).value; u.video = $("#ag-video", el).value; const m = $("#ag-marca", el); if (m) u.marca = m.value; };
+    $("#ag-tom", el).addEventListener("change", (e) => { ler_(); u.tom = e.target.value; desenhar(); });
+    $("#ag-cta", el).addEventListener("change", (e) => { u.cta = e.target.value; });
+    $("#ag-gerar", el).addEventListener("click", () => { ler_(); if (!u.tema.trim()) { recado("Escreva sobre o que é o post.", true); return; } u.legenda = gerarLegendaAg(u.tema, u.tom, u.cta, u.marca); desenhar(); });
+    $("#ag-plats", el).addEventListener("click", (e) => { const b = e.target.closest("[data-p]"); if (!b) return; ler_(); const p = b.dataset.p; u.plats = u.plats.includes(p) ? u.plats.filter((x) => x !== p) : u.plats.concat(p); desenhar(); });
+    $("#ag-agendar", el).addEventListener("click", async () => {
+      ler_();
+      if (!u.tema.trim() || !u.plats.length) { recado("Falta o tema ou escolher uma plataforma.", true); return; }
+      const s = await gravar("agendados", { tema: u.tema.trim(), legenda: u.legenda, plataformas: u.plats, quando: u.quando ? new Date(u.quando).toISOString() : null, video: u.video, situacao: "agendado" });
+      if (!s) return;
+      E.agendados.push(s); Object.assign(u, { tema: "", legenda: "", video: "", marca: "" }); recado("Agendado"); desenhar();
+    });
+    el.addEventListener("click", async (e) => {
+      const li = e.target.closest("[data-ag]"); if (!li) return;
+      const a = E.agendados.find((x) => x.id === li.dataset.ag); if (!a) return;
+      if (e.target.closest("[data-copiar-ag]")) copiar(a.legenda);
+      else if (e.target.closest("[data-publicado-ag]")) { const s = await gravar("agendados", { situacao: "publicado" }, a.id); if (s) { Object.assign(a, s); desenhar(); } }
+      else if (e.target.closest("[data-apagar-ag]")) { if (confirm("Apagar este agendamento?") && await apagar("agendados", a.id)) { E.agendados = E.agendados.filter((x) => x !== a); desenhar(); } }
+    });
+  }
+
+  /* ---------- TENDÊNCIAS DE IA ---------- */
+  const NOTA = ["", "Fraco", "Baixo", "Médio", "Alto", "Muito alto"];
+  const ganchoNoticia = (t) => { const s = String(t).replace(/\s+/g, " ").trim(); const op = [`Meu povo, vocês viram isso? ${s}. E quase ninguém tá falando do que isso muda pra quem cria conteúdo.`, `Para tudo: ${s}. Te explico em 30 segundos.`, `Uai, sô… ${s}. Bora entender?`]; return op[s.length % op.length]; };
+  async function buscarTendencias() {
+    const u = E.tendUI; u.carregando = true; desenhar();
+    try {
+      const { data, error } = await sb.functions.invoke("tendencias");
+      if (error) throw error;
+      u.dados = data;
+    } catch (e) { recado("Não consegui buscar as notícias agora. Tente de novo em instantes.", true); }
+    u.carregando = false; if (E.aba === "tendencias") desenhar();
+  }
+  function telaTendencias(el) {
+    const u = E.tendUI;
+    if (!u.dados && !u.carregando) { buscarTendencias(); return; }
+    const d = u.dados || { noticias: [], fontes: [] };
+    const lista = d.noticias.filter((n) => n.potencial >= u.minimo);
+    el.innerHTML = `
+      <div class="faixa-numeros">
+        <div><span>Notícias encontradas</span><strong>${u.carregando && !u.dados ? "..." : d.noticias.length}</strong></div>
+        <div><span>Potencial alto ou mais</span><strong>${d.noticias.filter((n) => n.potencial >= 4).length}</strong></div>
+        <div><span>Fontes que responderam</span><strong>${d.fontes.filter((f) => f.ok).length} de ${d.fontes.length || 12}</strong></div>
+      </div>
+      <div class="ferramentas">
+        <div class="chips" id="tend-min">${[1, 2, 3, 4].map((n) => `<button type="button" class="chip ${u.minimo === n ? "ativo" : ""}" data-m="${n}">${n === 1 ? "Todas" : NOTA[n] + " ou mais"}</button>`).join("")}</div>
+        <span style="flex:1"></span><button type="button" class="botao" id="tend-atualizar" ${u.carregando ? "disabled" : ""}>${u.carregando ? "Buscando..." : "Atualizar"}</button>
+      </div>
+      ${u.carregando && !u.dados ? `<p class="vazio">Buscando notícias nas 12 fontes...</p>` : lista.length ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px">${lista.map((n, i) => { const g = ganchoNoticia(n.titulo); return `<section class="cartao" style="margin:0" data-tend="${i}">
+          <p class="apagada" style="margin:0 0 6px;font-size:12px">${esc(n.fonte)} · ${esc(new Date(n.data).toLocaleDateString("pt-BR"))} · <b style="color:${n.potencial >= 4 ? "var(--caramelo, #b8763e)" : "inherit"}">${"🔥".repeat(n.potencial)} ${esc(NOTA[n.potencial])}</b></p>
+          <p style="margin:0 0 6px"><a href="${esc(linkSeguro(n.link))}" target="_blank" rel="noopener" class="link-texto"><b>${esc(n.titulo)}</b></a></p>
+          ${n.resumo ? `<p class="apagada" style="margin:0 0 8px;font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(n.resumo)}</p>` : ""}
+          <p style="margin:0 0 8px">${n.motivos.map((m) => `<span class="pilula cinza">${esc(m)}</span>`).join(" ")}</p>
+          <p style="margin:0 0 10px;font-size:13px"><span class="pilula caramelo">ideia de gancho</span> ${esc(g)}</p>
+          <div class="meta" style="display:flex;gap:6px;flex-wrap:wrap">
+            <button type="button" class="botao mini" data-tend-gancho ${u.salvos.has("g" + n.link) ? "disabled" : ""}>${u.salvos.has("g" + n.link) ? "No banco de ganchos" : "Salvar como gancho"}</button>
+            <button type="button" class="botao mini" data-tend-prop ${u.salvos.has("p" + n.link) ? "disabled" : ""}>${u.salvos.has("p" + n.link) ? "Nas ideias" : "Virar ideia de conteúdo"}</button></div>
+        </section>`; }).join("")}</div>` : `<p class="vazio">Nenhuma notícia com esse filtro.</p>`}`;
+    $("#tend-min", el).addEventListener("click", (e) => { const b = e.target.closest("[data-m]"); if (b) { u.minimo = Number(b.dataset.m); desenhar(); } });
+    $("#tend-atualizar", el).addEventListener("click", buscarTendencias);
+    el.addEventListener("click", async (e) => {
+      const c = e.target.closest("[data-tend]"); if (!c) return;
+      const n = lista[Number(c.dataset.tend)], g = ganchoNoticia(n.titulo);
+      if (e.target.closest("[data-tend-gancho]")) {
+        const s = await gravar("ganchos", { tipo: "gancho", texto: g, nicho: "IA", origem: "notícia: " + n.fonte }); if (s) { E.ganchos.push(s); u.salvos.add("g" + n.link); recado("Guardado no banco de ganchos"); desenhar(); }
+      } else if (e.target.closest("[data-tend-prop]")) {
+        const s = await gravar("proprio", { ideia: n.titulo, categoria: "IA", formato: "reels", situacao: "ideia", notas: g + "\n\nFonte: " + n.link }); if (s) { E.proprio.push(s); u.salvos.add("p" + n.link); recado("Guardado em Conteúdo próprio"); desenhar(); }
+      }
+    });
+  }
+
   /* =====================================================================
      3. MENU, ABAS E SAIR
      ===================================================================== */
@@ -3584,7 +3970,13 @@ CTA: texto`;
     entregas: ["Entregas da semana", telaEntregas],
     calendario: ["Calendário", telaCalendario],
     referencias: ["Referências", telaReferencias],
-    checklist: ["Checklist do portfólio", telaChecklist]
+    checklist: ["Checklist do portfólio", telaChecklist],
+    metricas: ["Métricas", telaMetricas],
+    concorrentes: ["Concorrentes", telaConcorrentes],
+    refazer: ["Reels pra refazer", telaRefazer],
+    proprio: ["Conteúdo próprio", telaProprio],
+    agendador: ["Agendador", telaAgendador],
+    tendencias: ["Tendências de IA", telaTendencias]
   };
   function desenhar() {
     /* cada desenho começa numa caixa nova, pra não acumular cliques repetidos */
