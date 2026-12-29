@@ -107,6 +107,7 @@
     r.className = "recado" + (erro ? " erro" : "");
     r.textContent = texto;
     $("#recados").appendChild(r);
+    while ($("#recados").children.length > 3) $("#recados").firstElementChild.remove();
     setTimeout(() => r.remove(), erro ? 6000 : 2600);
   }
 
@@ -1967,7 +1968,11 @@
     const saud = new Date().getHours() < 12 ? "Bom dia" : new Date().getHours() < 18 ? "Boa tarde" : "Boa noite";
 
     el.innerHTML = `
-      <p class="saudacao">${saud}, Jordana! Hoje é ${esc(new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" }))}.</p>
+      <header class="oi"><div><p class="oi-data">${esc(paraData(h).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" }))}</p>
+        <p class="oi-nome">${saud}, Jordana!</p>
+        <p>${totalAtrasos ? `Tem ${plural(totalAtrasos, "coisa atrasada", "coisas atrasadas")} pra resolver primeiro.` : entHoje.length ? `${plural(entHoje.length, "entrega", "entregas")} pra hoje. Bora!` : "Tudo em dia por aqui."}</p></div>
+        <a href="#vida" class="oi-meta">${(() => { const mt = E.metas.find((m) => m.fonte === "seguidores" && !m.feita_em), dt = E.metas.filter((m) => m.tipo === "data" && !m.feita_em && m.data >= h).sort((a, b) => compara(a.data, b.data))[0];
+          return `${mt ? `<span><b>${inteiro(progresso(mt).falta)}</b> pra ${esc(mt.titulo)}</span>` : ""}${dt ? `<span><b>${inteiro(diasEntre(h, dt.data))}</b> dias pra ${esc(dt.titulo)}</span>` : ""}<em>Ver o meu 2027</em>`; })()}</a></header>
       <div class="faixa-numeros">
         <div><span>Entregas de hoje</span><strong>${entHoje.length}</strong><small>${entHoje.filter((e) => e.situacao === "postado").length} já postada(s)</small></div>
         <div><span>Atrasos</span><strong class="${totalAtrasos ? "texto-vermelho" : ""}">${totalAtrasos}</strong><small>${totalAtrasos ? "entregas, prazos e pagamentos" : "tudo em dia"}</small></div>
@@ -3969,17 +3974,17 @@ CTA: texto`;
   const NOTA = ["", "Fraco", "Baixo", "Médio", "Alto", "Muito alto"];
   const ganchoNoticia = (t) => { const s = String(t).replace(/\s+/g, " ").trim(); const op = [`Meu povo, vocês viram isso? ${s}. E quase ninguém tá falando do que isso muda pra quem cria conteúdo.`, `Para tudo: ${s}. Te explico em 30 segundos.`, `Uai, sô… ${s}. Bora entender?`]; return op[s.length % op.length]; };
   async function buscarTendencias() {
-    const u = E.tendUI; u.carregando = true; desenhar();
+    const u = E.tendUI; u.carregando = true; u.falhou = false; desenhar();
     try {
       const { data, error } = await sb.functions.invoke("tendencias");
       if (error) throw error;
       u.dados = data;
-    } catch (e) { recado("Não consegui buscar as notícias agora. Tente de novo em instantes.", true); }
+    } catch (e) { u.falhou = true; recado("Não consegui buscar as notícias agora. Tente de novo em instantes.", true); }
     u.carregando = false; if (E.aba === "tendencias") desenhar();
   }
   function telaTendencias(el) {
     const u = E.tendUI;
-    if (!u.dados && !u.carregando) { buscarTendencias(); return; }
+    if (!u.dados && !u.carregando && !u.falhou) { buscarTendencias(); return; }
     const d = u.dados || { noticias: [], fontes: [] };
     const lista = d.noticias.filter((n) => n.potencial >= u.minimo);
     el.innerHTML = `
@@ -4448,6 +4453,9 @@ CTA: texto`;
     if (pedida === "ganchos") { E.refUI.sub = "ganchos"; pedida = "referencias"; history.replaceState(null, "", "#referencias"); }
     E.aba = ABAS[pedida] ? pedida : "inicio";
     $$(".menu-lateral nav a").forEach((a) => { const on = a.dataset.aba === E.aba; a.classList.toggle("ativo", on); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+    /* abre o grupo do menu onde está a aba; os outros ficam como ela deixou */
+    const grupo = $(".menu-lateral nav a.ativo").closest("details"); if (grupo) grupo.open = true;
+    $("#app").dataset.aba = E.aba;
     $("#titulo-aba").textContent = ABAS[E.aba][0];
     document.title = `${ABAS[E.aba][0]} | Painel`;
     $("#app").classList.remove("menu-aberto");
@@ -4455,6 +4463,13 @@ CTA: texto`;
     desenhar();
     window.scrollTo(0, 0);
   }
+  try {
+    const abertos = JSON.parse(localStorage.getItem("menu-abertos") || '["Trabalho"]');
+    $$(".grupo-menu").forEach((g) => {
+      g.open = abertos.includes(g.dataset.grupo);
+      g.addEventListener("toggle", () => localStorage.setItem("menu-abertos", JSON.stringify($$(".grupo-menu").filter((x) => x.open).map((x) => x.dataset.grupo))));
+    });
+  } catch (e) { $$(".grupo-menu").forEach((g) => { g.open = true; }); }
   window.addEventListener("hashchange", irPara);
   $("#abrir-menu").addEventListener("click", () => $("#app").classList.add("menu-aberto"));
   $("#fundo-menu").addEventListener("click", () => $("#app").classList.remove("menu-aberto"));

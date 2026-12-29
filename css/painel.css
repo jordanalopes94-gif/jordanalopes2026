@@ -551,7 +551,7 @@ label.botao{cursor:pointer}
 @media (max-width:760px){.funil{grid-template-columns:repeat(4,78vw)}}
 
 /* ===================== MEU 2027 ===================== */
-.vida{--noite:#1b1311;--brasa:#c4452a;--ouro:#e9b872;--slab:"Alfa Slab One",Georgia,serif;display:flex;flex-direction:column;gap:20px;max-width:1180px}
+.vida{display:flex;flex-direction:column;gap:20px;max-width:1180px}
 .vida h2,.vida h3{text-wrap:balance}
 .vida .link-texto{font-size:inherit}
 .v-capa{position:relative;overflow:hidden;border-radius:var(--raio);background:var(--noite);color:#fdf3e7;min-height:320px;display:flex;align-items:flex-end}
@@ -655,3 +655,84 @@ label.botao{cursor:pointer}
 .v-din .v-conta b{color:var(--ouro)}
 @media (max-width:1180px){.v-dia{grid-template-columns:1fr 1fr}.v-lado{grid-column:1/-1;flex-direction:row}}
 @media (max-width:760px){.v-dia{grid-template-columns:1fr}.v-lado{flex-direction:column}}
+
+/* =====================================================================
+   VISUAL 2027: a mesma cara do Meu 2027 em todas as abas
+   ===================================================================== */
+:root{
+  --noite:#1b1311; --brasa:#c4452a; --ouro:#e9b872; --slab:"Alfa Slab One",Georgia,serif;
+  --caramelo:#b83f25; --caramelo-claro:#e7ab98; --caramelo-suave:#fae5dc; --cafe:#1b1311; --apagado:#7a6e65;
+}
+.app{grid-template-columns:236px 1fr}
+.conteudo{padding:26px 32px 70px}
+.topo{margin-bottom:20px}
+.topo h1{font:400 30px/1.1 var(--slab);letter-spacing:-.01em}
+.app[data-aba=inicio] .topo h1,.app[data-aba=vida] .topo h1{display:none}
+.app[data-aba=inicio] .topo,.app[data-aba=vida] .topo{margin-bottom:0}
+
+/* menu escuro com grupos que abrem e fecham */
+.menu-lateral{background:var(--noite);border-right:0;padding:22px 12px 14px;color:#eadbcb}
+.menu-lateral .marca{font:400 20px/1.1 var(--slab);color:#fdf3e7;padding:2px 12px 20px}
+.menu-lateral .marca em{color:var(--ouro)}
+.menu-lateral nav{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#4d3b34 transparent}
+.menu-lateral nav a{color:#d9c8b8;border-radius:10px;padding:8px 12px}
+.menu-lateral nav a:hover{background:#2d211d;color:#fff}
+.menu-lateral nav a.ativo{background:var(--ouro);color:var(--noite)}
+.menu-lateral :focus-visible{outline-color:var(--ouro)}
+.grupo-menu{margin-top:10px}
+.grupo-menu summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:8px 12px;font-size:13px;font-weight:800;color:#fdf3e7;border-radius:10px}
+.grupo-menu summary::-webkit-details-marker{display:none}
+.grupo-menu summary:hover{background:#2d211d}
+.grupo-menu summary::after{content:"";width:7px;height:7px;border:solid #a8958a;border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .15s}
+.grupo-menu[open] summary::after{transform:rotate(45deg)}
+.menu-lateral .pe{border-top-color:#3b2c27;margin-top:10px}
+.menu-lateral .pe .email{color:#b7a497}
+.menu-lateral .pe .botao{background:transparent;border-color:#4d3b34;color:#eadbcb}
+.menu-lateral .pe .botao:hover{background:#2d211d}
+
+/* boas-vindas do Início */
+.oi{background:var(--noite);color:#fdf3e7;border-radius:var(--raio);padding:28px 30px;display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:18px}
+.oi p{font-size:15px;color:#e6d6c6}
+.oi .oi-data{font-size:13px;font-weight:700;color:#d8c3ae}
+.oi .oi-nome{font:400 clamp(30px,4.6vw,52px)/1.08 var(--slab);color:var(--ouro);margin:4px 0 10px}
+.oi-meta{background:var(--brasa);border-radius:var(--raio-p);padding:14px 18px;text-decoration:none;color:#fff6ec;display:grid;gap:5px;font-size:13px;font-weight:600}
+.oi-meta b{font:400 20px/1.1 var(--slab);font-variant-numeric:tabular-nums}
+.oi-meta em{font-style:normal;font-weight:800;text-decoration:underline;text-underline-offset:3px;font-size:12.5px}
+.oi-meta:hover{background:#b03b22}
+
+/* números, títulos e cartões */
+.faixa-numeros>div{padding:15px 18px}
+.faixa-numeros strong{font:400 20px/1.25 var(--slab);font-variant-numeric:tabular-nums}
+.faixa-numeros{grid-template-columns:repeat(auto-fit,minmax(172px,1fr))}
+.cartao{padding:20px 22px}
+.cartao h2{font-size:17px}
+.preco-total{font:400 38px/1.1 var(--slab);color:var(--brasa)}
+.valor-lista{font-size:14.5px}
+.sub-abas{gap:6px;border-bottom:0;padding-bottom:2px}
+.sub-abas button{border:1px solid var(--linha);background:var(--papel);border-radius:999px;padding:7px 15px;margin:0}
+.sub-abas button:hover{border-color:var(--brasa)}
+.sub-abas button.ativo{background:var(--noite);border-color:var(--noite);color:#fdf3e7}
+.sub-abas button.ativo small{color:#d8c3ae}
+.chip.ativo{background:var(--noite);border-color:var(--noite);color:#fdf3e7}
+.cal-barra .mes{font:400 19px/1.2 var(--slab)}
+.cal-dia.hoje .num-dia{background:var(--brasa)}
+.sem-dia.hoje .sem-cab b{color:var(--brasa)}
+.progresso .trilho,.lista-origem .trilho{height:9px}
+.janela .cab h2{font-size:18px}
+.recado{background:var(--noite)}
+
+/* login */
+.tela-login{background:var(--noite)}
+.cartao-login .marca{font:400 26px/1.1 var(--slab);margin-bottom:6px}
+
+@media (max-width:760px){
+  .app{grid-template-columns:1fr}
+  .conteudo{padding:16px 14px 60px}
+  .topo h1{font-size:24px}
+  .app[data-aba=inicio] .topo,.app[data-aba=vida] .topo{margin-bottom:8px}
+  .oi{padding:22px 20px}
+  .oi-meta{width:100%}
+  .faixa-numeros{grid-template-columns:1fr 1fr}
+  .faixa-numeros>div{padding:12px 13px}
+  .faixa-numeros strong{font-size:16px}
+}
