@@ -4287,28 +4287,28 @@ CTA: texto`;
     /* ----- meu dia: tarefas, agenda, hábitos, leitura e dinheiro ----- */
     const doTipo = (t) => ms.filter((m) => m.tipo === t).sort((a, b) => compara(a.criado_em, b.criado_em));
     const tarefas = doTipo("tarefa").filter((m) => m.feita_em ? m.feita_em === h : true).sort((a, b) => Number(!!a.feita_em) - Number(!!b.feita_em));
-    const limite = somaDias(h, 7);
-    const agenda = E.entregas.filter((e) => e.situacao !== "postado" && e.data >= h && e.data <= limite && !(e.formato === "stories" && e.origem === "plano")).map((e) => ({ data: e.data, hora: String(e.hora || "").slice(0, 5), titulo: e.titulo, ir: "#entregas" }))
-      .concat(E.calendario.filter((c) => c.status !== "feito" && !c.exemplo && c.data >= h && c.data <= limite).map((c) => ({ data: c.data, hora: "", titulo: c.titulo, ir: "#calendario" })))
+    const limite = somaDias(h, 7), mesDin = antes ? `${ANO_META}-01` : mesAtual(); /* o Meu 2027 começa zerado: nada de 2026 entra aqui */
+    const agenda = E.entregas.filter((e) => e.situacao !== "postado" && e.data >= h && e.data >= ini && e.data <= limite && !(e.formato === "stories" && e.origem === "plano")).map((e) => ({ data: e.data, hora: String(e.hora || "").slice(0, 5), titulo: e.titulo, ir: "#entregas" }))
+      .concat(E.calendario.filter((c) => c.status !== "feito" && !c.exemplo && c.data >= h && c.data >= ini && c.data <= limite).map((c) => ({ data: c.data, hora: "", titulo: c.titulo, ir: "#calendario" })))
       .sort((a, b) => compara(a.data + (a.hora || "99"), b.data + (b.hora || "99"))).slice(0, 6);
     const quando = (d) => d === h ? "hoje" : d === somaDias(h, 1) ? "amanhã" : paraData(d).toLocaleDateString("pt-BR", { weekday: "short", day: "numeric" }).replace(".", "");
     const segunda = segundaDe(h), semana = Array.from({ length: 7 }, (_, i) => somaDias(segunda, i));
     const habitos = doTipo("habito").filter((m) => !m.feita_em), livro = doTipo("livro").find((m) => !m.feita_em);
     const fez = (m, d) => (m.passos || []).includes(d);
-    const din = resumoDoMes(mesAtual());
+    const din = resumoDoMes(mesDin);
     const meuDia = `<div class="v-cab"><h2>Meu dia</h2><small class="apagada">${esc(paraData(h).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" }))}</small></div>
       <div class="v-dia">
         <section class="v-meta"><h3>O que não pode faltar</h3>
           ${tarefas.length ? `<ul class="limpa v-passos">${tarefas.map((m) => `<li data-meta="${esc(m.id)}"><label class="${m.feita_em ? "ok" : ""}"><input type="checkbox" data-tarefa ${m.feita_em ? "checked" : ""}> <span>${esc(m.titulo)}</span></label><button type="button" class="icone-btn" data-tirar aria-label="Tirar ${esc(m.titulo)}">${IC.fechar}</button></li>`).join("")}</ul>` : ""}
           <form id="v-tarefa"><input type="text" name="t" maxlength="160" placeholder="Escreva e aperte Enter" aria-label="Nova tarefa do dia"><button type="submit" class="botao" aria-label="Adicionar tarefa">${IC.mais}</button></form>
-          <h3 class="v-h3b">Vem aí</h3>${agenda.length ? `<ul class="limpa v-agenda">${agenda.map((a) => `<li><time>${esc(quando(a.data))}${a.hora ? " " + a.hora : ""}</time><a href="${a.ir}">${esc(a.titulo)}</a></li>`).join("")}</ul>` : `<p class="apagada" style="font-size:13px">Nada marcado nos próximos 7 dias.</p>`}</section>
+          <h3 class="v-h3b">Vem aí</h3>${agenda.length ? `<ul class="limpa v-agenda">${agenda.map((a) => `<li><time>${esc(quando(a.data))}${a.hora ? " " + a.hora : ""}</time><a href="${a.ir}">${esc(a.titulo)}</a></li>`).join("")}</ul>` : `<p class="apagada" style="font-size:13px">${antes ? "Os compromissos de 2027 aparecem aqui." : "Nada marcado nos próximos 7 dias."}</p>`}</section>
         <section class="v-meta"><div class="v-rot"><h3>Hábitos da semana</h3><button type="button" class="botao mini" data-nova="habito">${IC.mais} Hábito</button></div>
           ${habitos.length ? `<div class="v-hab"><span></span>${semana.map((d, i) => `<b class="${d === h ? "hj" : ""}">${"STQQSSD"[i]}</b>`).join("")}
             ${habitos.map((m) => `<button type="button" class="link-texto v-hn" data-meta="${esc(m.id)}" data-editar-meta>${esc(m.titulo)}<small>${semana.filter((d) => fez(m, d)).length} de ${inteiro(m.alvo)}</small></button>${semana.map((d) => `<button type="button" class="v-hc ${fez(m, d) ? "on" : ""}" data-meta="${esc(m.id)}" data-hab="${d}" ${d > h ? "disabled" : ""} aria-pressed="${fez(m, d)}" aria-label="${esc(m.titulo)}, ${dataBR(d)}"></button>`).join("")}`).join("")}</div>`
             : `<p class="apagada" style="font-size:13px">Escolha o que você quer repetir toda semana:</p><div class="v-sug">${[["Treinar", 4], ["Ler", 5], ["Oração", 7], ["Beber água", 7]].map(([t, n]) => `<button type="button" class="chip" data-sug-hab="${t}|${n}">+ ${t}, ${n}x</button>`).join("")}</div>`}</section>
         <div class="v-lado"><section class="v-meta" ${livro ? `data-meta="${esc(livro.id)}"` : ""}><div class="v-rot"><h3>Minha leitura</h3>${livro ? `<button type="button" class="icone-btn" data-editar-meta aria-label="Editar o livro">${IC.editar}</button>` : `<button type="button" class="botao mini" data-nova="livro">${IC.mais} Livro</button>`}</div>
           ${livro ? `<p><b>${esc(livro.titulo)}</b></p>${barraM(progresso(livro).pct, livro.titulo)}<div class="v-pe"><small>página ${inteiro(livro.atual)} de ${inteiro(livro.alvo)}</small><span><button type="button" class="botao mini" data-pagina>Atualizar página</button>${progresso(livro).pct >= 100 ? `<button type="button" class="botao mini principal" data-feita>Terminei</button>` : ""}</span></div>` : `<p class="apagada" style="font-size:13px">Qual livro você está lendo?</p>`}</section>
-          <a class="v-meta v-din" href="#valores"><h3>Dinheiro de ${esc(nomeDoMes(mesAtual()).split(" ")[0].toLowerCase())}</h3><p class="v-conta"><b>${reais(din.te - din.tg)}</b> sobrou</p><small>entrou ${reais(din.te)}, saiu ${reais(din.tg)}</small></a></div></div>`;
+          <a class="v-meta v-din" href="#valores"><h3>Dinheiro de ${esc(nomeDoMes(mesDin).split(" ")[0].toLowerCase())}</h3><p class="v-conta"><b>${reais(din.te - din.tg)}</b> sobrou</p><small>entrou ${reais(din.te)}, saiu ${reais(din.tg)}</small></a></div></div>`;
 
     const sugestoes = [
       { tipo: "numero", titulo: "Receber R$ 30.972 no ano", area: "Dinheiro", fonte: "renda", alvo: num(ajuste("meta_mes", 2581)) * 12, unidade: "R$" },
@@ -4453,8 +4453,6 @@ CTA: texto`;
     if (pedida === "ganchos") { E.refUI.sub = "ganchos"; pedida = "referencias"; history.replaceState(null, "", "#referencias"); }
     E.aba = ABAS[pedida] ? pedida : "inicio";
     $$(".menu-lateral nav a").forEach((a) => { const on = a.dataset.aba === E.aba; a.classList.toggle("ativo", on); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
-    /* abre o grupo do menu onde está a aba; os outros ficam como ela deixou */
-    const grupo = $(".menu-lateral nav a.ativo").closest("details"); if (grupo) grupo.open = true;
     $("#app").dataset.aba = E.aba;
     $("#titulo-aba").textContent = ABAS[E.aba][0];
     document.title = `${ABAS[E.aba][0]} | Painel`;
@@ -4463,13 +4461,6 @@ CTA: texto`;
     desenhar();
     window.scrollTo(0, 0);
   }
-  try {
-    const abertos = JSON.parse(localStorage.getItem("menu-abertos") || '["Trabalho"]');
-    $$(".grupo-menu").forEach((g) => {
-      g.open = abertos.includes(g.dataset.grupo);
-      g.addEventListener("toggle", () => localStorage.setItem("menu-abertos", JSON.stringify($$(".grupo-menu").filter((x) => x.open).map((x) => x.dataset.grupo))));
-    });
-  } catch (e) { $$(".grupo-menu").forEach((g) => { g.open = true; }); }
   window.addEventListener("hashchange", irPara);
   $("#abrir-menu").addEventListener("click", () => $("#app").classList.add("menu-aberto"));
   $("#fundo-menu").addEventListener("click", () => $("#app").classList.remove("menu-aberto"));

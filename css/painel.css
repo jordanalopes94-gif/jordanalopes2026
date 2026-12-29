@@ -670,7 +670,8 @@ label.botao{cursor:pointer}
 .app[data-aba=inicio] .topo h1,.app[data-aba=vida] .topo h1{display:none}
 .app[data-aba=inicio] .topo,.app[data-aba=vida] .topo{margin-bottom:0}
 
-/* menu escuro com grupos que abrem e fecham */
+/* menu escuro */
+.menu-lateral .secao{color:#b7a497}
 .menu-lateral{background:var(--noite);border-right:0;padding:22px 12px 14px;color:#eadbcb}
 .menu-lateral .marca{font:400 20px/1.1 var(--slab);color:#fdf3e7;padding:2px 12px 20px}
 .menu-lateral .marca em{color:var(--ouro)}
@@ -679,12 +680,6 @@ label.botao{cursor:pointer}
 .menu-lateral nav a:hover{background:#2d211d;color:#fff}
 .menu-lateral nav a.ativo{background:var(--ouro);color:var(--noite)}
 .menu-lateral :focus-visible{outline-color:var(--ouro)}
-.grupo-menu{margin-top:10px}
-.grupo-menu summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:8px 12px;font-size:13px;font-weight:800;color:#fdf3e7;border-radius:10px}
-.grupo-menu summary::-webkit-details-marker{display:none}
-.grupo-menu summary:hover{background:#2d211d}
-.grupo-menu summary::after{content:"";width:7px;height:7px;border:solid #a8958a;border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .15s}
-.grupo-menu[open] summary::after{transform:rotate(45deg)}
 .menu-lateral .pe{border-top-color:#3b2c27;margin-top:10px}
 .menu-lateral .pe .email{color:#b7a497}
 .menu-lateral .pe .botao{background:transparent;border-color:#4d3b34;color:#eadbcb}
