@@ -549,3 +549,80 @@ label.botao{cursor:pointer}
 .linha-calc{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--fundo-2);font-size:13px}
 .preco-total{font-size:30px;font-weight:800;color:var(--caramelo);margin-bottom:8px}
 @media (max-width:760px){.funil{grid-template-columns:repeat(4,78vw)}}
+
+/* ===================== MEU 2027 ===================== */
+.vida{--noite:#1b1311;--brasa:#c4452a;--ouro:#e9b872;--slab:"Alfa Slab One",Georgia,serif;display:flex;flex-direction:column;gap:20px;max-width:1180px}
+.vida h2,.vida h3{text-wrap:balance}
+.vida .link-texto{font-size:inherit}
+.v-capa{position:relative;overflow:hidden;border-radius:var(--raio);background:var(--noite);color:#fdf3e7;min-height:320px;display:flex;align-items:flex-end}
+.v-capa img{position:absolute;right:0;top:0;height:100%;width:min(56%,460px);object-fit:cover;object-position:50% 22%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 45%);mask-image:linear-gradient(90deg,transparent,#000 45%)}
+.v-capa-txt{position:relative;padding:28px 30px;max-width:620px;width:100%}
+.v-ano{font:400 clamp(84px,15vw,176px)/.82 var(--slab);color:var(--ouro);letter-spacing:-.02em;margin-left:-4px}
+.v-frase{font-size:17px;font-weight:600;margin:18px 0 16px;max-width:34ch}
+.v-frase .link-texto{color:#d8c3ae;font-size:12px;font-weight:600;margin-left:6px}
+.v-meses{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;max-width:420px}
+.v-meses span{height:26px;display:grid;place-items:center;font-size:11px;font-weight:800;border-radius:5px;background:rgba(255,255,255,.12);color:#d8c3ae}
+.v-meses .foi{background:var(--ouro);color:var(--noite)}
+.v-meses .agora{background:#fdf3e7;color:var(--noite)}
+.v-dias{margin-top:10px;font-size:13px;color:#e6d6c6}
+.v-topo{display:grid;grid-template-columns:1.65fr 1fr;gap:20px}
+.v-topo>section:only-child{grid-column:1/-1}
+.v-seg,.v-data{border-radius:var(--raio);padding:22px 24px}
+.v-seg{background:var(--papel);border:1px solid var(--linha)}
+.v-seg h2{font-size:clamp(20px,2.6vw,28px);line-height:1.2;margin:4px 0 18px}
+.v-seg h2 b{font:400 1.5em/1 var(--slab);color:var(--brasa);font-variant-numeric:tabular-nums}
+.v-seg p{font-size:13.5px;margin:10px 0 4px}
+.v-seg small{color:var(--tinta-suave);font-size:12px}
+.v-linha{width:100%;height:46px;display:block;margin-top:12px}
+.v-linha polyline{fill:none;stroke:var(--brasa);stroke-width:2.5;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.v-rot{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:700;color:var(--tinta-suave);min-height:30px}
+.v-data{background:var(--brasa);color:#fff6ec;display:flex;flex-direction:column}
+.v-data .v-rot,.v-data .icone-btn{color:#ffe3d3}
+.v-data .icone-btn:hover{background:rgba(0,0,0,.18);color:#fff}
+.v-num{font:400 clamp(64px,8.5vw,108px)/.95 var(--slab);margin-top:auto;font-variant-numeric:tabular-nums}
+.v-un{font-size:18px;font-weight:800;margin-bottom:12px}
+.v-data h2{font-size:18px}
+.v-data p:last-child{font-size:13px;margin-top:3px}
+.v-barra{height:16px;border-radius:99px;background:var(--fundo-2);overflow:hidden}
+.v-barra i{display:block;height:100%;border-radius:99px;background:var(--brasa);transition:width .5s ease-out}
+.v-pontas{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--tinta-suave);margin-top:7px;font-variant-numeric:tabular-nums}
+.v-pontas b{color:var(--tinta)}
+.v-datas{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.v-datas button{text-align:left;border:1px solid var(--linha);background:var(--papel);border-radius:var(--raio-p);padding:14px 16px;cursor:pointer}
+.v-datas button:hover{border-color:var(--brasa)}
+.v-datas b{font:400 28px/1 var(--slab);color:var(--brasa)}
+.v-datas strong,.v-datas small{display:block}
+.v-datas strong{margin-top:6px}
+.v-datas small{color:var(--tinta-suave)}
+.v-cab{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.v-cab h2,.v-foco h2{font-size:19px}
+.v-add{display:flex;gap:8px;flex-wrap:wrap}
+.v-metas{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.v-meta{background:var(--papel);border:1px solid var(--linha);border-radius:var(--raio);padding:14px 18px 16px;display:flex;flex-direction:column;gap:10px}
+.v-meta h3{font-size:17px;line-height:1.25}
+.v-meta .v-barra{height:10px;margin-top:auto}
+.v-conta{font-size:13px;color:var(--tinta-suave)}
+.v-conta b{font:400 26px/1.1 var(--slab);color:var(--tinta);display:block;font-variant-numeric:tabular-nums}
+.v-passos label{display:flex;gap:9px;align-items:flex-start;padding:5px 0;font-size:14px;cursor:pointer}
+.v-passos input{width:17px;height:17px;margin-top:2px;accent-color:var(--brasa);flex:0 0 auto}
+.v-passos .ok{color:var(--tinta-suave);text-decoration:line-through}
+.v-pe{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.v-pe>span{display:flex;gap:6px}
+.v-pe small{color:var(--tinta-suave);font-size:12px}
+.v-sug{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--tinta-suave)}
+.v-base{display:grid;grid-template-columns:1fr 1.65fr;gap:20px;align-items:start}
+.v-foco,.v-feitos{background:var(--fundo-2);border-radius:var(--raio);padding:20px 22px}
+.v-foco textarea{margin:12px 0 6px;background:var(--papel)}
+.v-foco small{font-size:12px;color:var(--tinta-suave)}
+.v-feitos li{display:grid;grid-template-columns:62px 1fr auto;gap:12px;padding:11px 0;border-top:1px solid var(--linha);font-size:14px}
+.v-feitos ol{margin-top:12px}
+.v-feitos time{font-weight:800;color:var(--brasa);font-size:13px}
+.v-feitos small{color:var(--tinta-suave)}
+@media (max-width:900px){.v-topo,.v-base{grid-template-columns:1fr}}
+@media (max-width:560px){
+  .v-capa{min-height:460px}
+  .v-capa img{width:100%;height:78%;-webkit-mask-image:linear-gradient(#000 45%,transparent);mask-image:linear-gradient(#000 45%,transparent)}
+  .v-capa-txt{padding:20px}
+  .v-add{width:100%}.v-add .botao{flex:1 1 auto}
+}
+@media (prefers-reduced-motion:reduce){.v-barra i{transition:none}}

@@ -922,4 +922,45 @@ alter table public.campanhas add column if not exists direitos text not null def
 alter table public.campanhas add column if not exists direitos_ate date;
 alter table public.campanhas add column if not exists produto text not null default '';
 
+-- ---------------------------------------------------------------------
+-- BLOCO 26. Meu 2027: metas, datas especiais, conquistas e seguidores
+-- ---------------------------------------------------------------------
+create table if not exists public.metas (
+  id uuid primary key default gen_random_uuid(),
+  ano integer not null default 2027,
+  tipo text not null default 'numero',
+  titulo text not null default '',
+  area text not null default '',
+  fonte text not null default 'manual',
+  atual numeric not null default 0,
+  inicial numeric not null default 0,
+  alvo numeric not null default 0,
+  unidade text not null default '',
+  passos jsonb not null default '[]'::jsonb,
+  data date,
+  feita_em date,
+  destaque boolean not null default false,
+  obs text not null default '',
+  criado_em timestamptz not null default now()
+);
+create table if not exists public.seguidores_dia (
+  data date primary key default ((now() at time zone 'America/Sao_Paulo')::date),
+  total integer not null check (total >= 0),
+  atualizado_em timestamptz not null default now()
+);
+alter table public.metas enable row level security;
+alter table public.seguidores_dia enable row level security;
+revoke all on public.metas, public.seguidores_dia from anon;
+grant all on public.metas, public.seguidores_dia to authenticated;
+do $$
+declare t text;
+begin
+  foreach t in array array['metas', 'seguidores_dia'] loop
+    if not exists (select 1 from pg_policies where schemaname = 'public' and tablename = t and policyname = 'so eu') then
+      execute format('create policy "so eu" on public.%I for all to authenticated using (public.sou_eu()) with check (public.sou_eu())', t);
+    end if;
+  end loop;
+end
+$$;
+
 -- Pronto. Se apareceu "Success. No rows returned", deu tudo certo.
