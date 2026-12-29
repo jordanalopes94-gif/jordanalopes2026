@@ -4252,8 +4252,9 @@ CTA: texto`;
     const h = hoje(), ini = `${ANO_META}-01-01`, fim = `${ANO_META}-12-31`;
     const antes = h < ini, diaAno = antes ? 0 : Math.min(365, diasEntre(ini, h) + 1);
     const ms = E.metas.filter((m) => num(m.ano) === ANO_META);
-    const feitas = ms.filter((m) => m.feita_em).sort((a, b) => compara(b.feita_em, a.feita_em));
-    const abertas = ms.filter((m) => !m.feita_em && m.tipo !== "data").sort((a, b) => Number(b.destaque) - Number(a.destaque) || compara(a.criado_em, b.criado_em));
+    const DIA = ["tarefa", "habito", "livro"];
+    const feitas = ms.filter((m) => m.feita_em && m.tipo !== "tarefa").sort((a, b) => compara(b.feita_em, a.feita_em));
+    const abertas = ms.filter((m) => !m.feita_em && m.tipo !== "data" && !DIA.includes(m.tipo)).sort((a, b) => Number(b.destaque) - Number(a.destaque) || compara(a.criado_em, b.criado_em));
     const datas = ms.filter((m) => !m.feita_em && m.tipo === "data" && dataValida(m.data)).sort((a, b) => compara(a.data, b.data));
     const seg = abertas.find((m) => m.fonte === "seguidores"), outras = abertas.filter((m) => m !== seg);
     const dGrande = datas.find((m) => m.destaque) || datas[0], dOutras = datas.filter((m) => m !== dGrande);
@@ -4275,8 +4276,34 @@ CTA: texto`;
         <div class="v-pontas"><span><b>${inteiro(p.v)}</b> agora</span><span>${p.pct}% do caminho</span><span><b>${inteiro(seg.alvo)}</b> meta</span></div>
         ${hist.length > 2 ? `<svg class="v-linha" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}"/></svg>` : ""}
         <p>${p.falta ? `Dá <b>${inteiro(Math.ceil(p.falta / rest))} por dia</b> até 31 de dezembro de ${ANO_META}.` : "Bora colocar uma meta maior?"}${dif != null ? ` Nos últimos dias: <b>${dif >= 0 ? "+" : ""}${inteiro(dif)}</b>.` : ""}</p>
-        <small>${s ? `Atualiza sozinho toda manhã. Última vez: ${dataBR(s.data)}.` : "Ainda sem leitura do Instagram."} <button type="button" class="link-texto" id="v-seg-manual">Colocar o número de hoje</button></small></section>`;
+        <small>${s ? `Lido do Instagram em ${dataBR(s.data)}.` : "Ainda sem leitura do Instagram."} <button type="button" class="link-texto" id="v-seg-manual">Colocar o número de hoje</button></small></section>`;
     }
+
+    /* ----- meu dia: tarefas, agenda, hábitos, leitura e dinheiro ----- */
+    const doTipo = (t) => ms.filter((m) => m.tipo === t).sort((a, b) => compara(a.criado_em, b.criado_em));
+    const tarefas = doTipo("tarefa").filter((m) => m.feita_em ? m.feita_em === h : true).sort((a, b) => Number(!!a.feita_em) - Number(!!b.feita_em));
+    const limite = somaDias(h, 7);
+    const agenda = E.entregas.filter((e) => e.situacao !== "postado" && e.data >= h && e.data <= limite && !(e.formato === "stories" && e.origem === "plano")).map((e) => ({ data: e.data, hora: String(e.hora || "").slice(0, 5), titulo: e.titulo, ir: "#entregas" }))
+      .concat(E.calendario.filter((c) => c.status !== "feito" && !c.exemplo && c.data >= h && c.data <= limite).map((c) => ({ data: c.data, hora: "", titulo: c.titulo, ir: "#calendario" })))
+      .sort((a, b) => compara(a.data + (a.hora || "99"), b.data + (b.hora || "99"))).slice(0, 6);
+    const quando = (d) => d === h ? "hoje" : d === somaDias(h, 1) ? "amanhã" : paraData(d).toLocaleDateString("pt-BR", { weekday: "short", day: "numeric" }).replace(".", "");
+    const segunda = segundaDe(h), semana = Array.from({ length: 7 }, (_, i) => somaDias(segunda, i));
+    const habitos = doTipo("habito").filter((m) => !m.feita_em), livro = doTipo("livro").find((m) => !m.feita_em);
+    const fez = (m, d) => (m.passos || []).includes(d);
+    const din = resumoDoMes(mesAtual());
+    const meuDia = `<div class="v-cab"><h2>Meu dia</h2><small class="apagada">${esc(paraData(h).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" }))}</small></div>
+      <div class="v-dia">
+        <section class="v-meta"><h3>O que não pode faltar</h3>
+          ${tarefas.length ? `<ul class="limpa v-passos">${tarefas.map((m) => `<li data-meta="${esc(m.id)}"><label class="${m.feita_em ? "ok" : ""}"><input type="checkbox" data-tarefa ${m.feita_em ? "checked" : ""}> <span>${esc(m.titulo)}</span></label><button type="button" class="icone-btn" data-tirar aria-label="Tirar ${esc(m.titulo)}">${IC.fechar}</button></li>`).join("")}</ul>` : ""}
+          <form id="v-tarefa"><input type="text" name="t" maxlength="160" placeholder="Escreva e aperte Enter" aria-label="Nova tarefa do dia"><button type="submit" class="botao" aria-label="Adicionar tarefa">${IC.mais}</button></form>
+          <h3 class="v-h3b">Vem aí</h3>${agenda.length ? `<ul class="limpa v-agenda">${agenda.map((a) => `<li><time>${esc(quando(a.data))}${a.hora ? " " + a.hora : ""}</time><a href="${a.ir}">${esc(a.titulo)}</a></li>`).join("")}</ul>` : `<p class="apagada" style="font-size:13px">Nada marcado nos próximos 7 dias.</p>`}</section>
+        <section class="v-meta"><div class="v-rot"><h3>Hábitos da semana</h3><button type="button" class="botao mini" data-nova="habito">${IC.mais} Hábito</button></div>
+          ${habitos.length ? `<div class="v-hab"><span></span>${semana.map((d, i) => `<b class="${d === h ? "hj" : ""}">${"STQQSSD"[i]}</b>`).join("")}
+            ${habitos.map((m) => `<button type="button" class="link-texto v-hn" data-meta="${esc(m.id)}" data-editar-meta>${esc(m.titulo)}<small>${semana.filter((d) => fez(m, d)).length} de ${inteiro(m.alvo)}</small></button>${semana.map((d) => `<button type="button" class="v-hc ${fez(m, d) ? "on" : ""}" data-meta="${esc(m.id)}" data-hab="${d}" ${d > h ? "disabled" : ""} aria-pressed="${fez(m, d)}" aria-label="${esc(m.titulo)}, ${dataBR(d)}"></button>`).join("")}`).join("")}</div>`
+            : `<p class="apagada" style="font-size:13px">Escolha o que você quer repetir toda semana:</p><div class="v-sug">${[["Treinar", 4], ["Ler", 5], ["Oração", 7], ["Beber água", 7]].map(([t, n]) => `<button type="button" class="chip" data-sug-hab="${t}|${n}">+ ${t}, ${n}x</button>`).join("")}</div>`}</section>
+        <div class="v-lado"><section class="v-meta" ${livro ? `data-meta="${esc(livro.id)}"` : ""}><div class="v-rot"><h3>Minha leitura</h3>${livro ? `<button type="button" class="icone-btn" data-editar-meta aria-label="Editar o livro">${IC.editar}</button>` : `<button type="button" class="botao mini" data-nova="livro">${IC.mais} Livro</button>`}</div>
+          ${livro ? `<p><b>${esc(livro.titulo)}</b></p>${barraM(progresso(livro).pct, livro.titulo)}<div class="v-pe"><small>página ${inteiro(livro.atual)} de ${inteiro(livro.alvo)}</small><span><button type="button" class="botao mini" data-pagina>Atualizar página</button>${progresso(livro).pct >= 100 ? `<button type="button" class="botao mini principal" data-feita>Terminei</button>` : ""}</span></div>` : `<p class="apagada" style="font-size:13px">Qual livro você está lendo?</p>`}</section>
+          <a class="v-meta v-din" href="#valores"><h3>Dinheiro de ${esc(nomeDoMes(mesAtual()).split(" ")[0].toLowerCase())}</h3><p class="v-conta"><b>${reais(din.te - din.tg)}</b> sobrou</p><small>entrou ${reais(din.te)}, saiu ${reais(din.tg)}</small></a></div></div>`;
 
     const sugestoes = [
       { tipo: "numero", titulo: "Receber R$ 30.972 no ano", area: "Dinheiro", fonte: "renda", alvo: num(ajuste("meta_mes", 2581)) * 12, unidade: "R$" },
@@ -4301,6 +4328,8 @@ CTA: texto`;
 
       ${dOutras.length ? `<div class="v-datas">${dOutras.map((m) => `<button type="button" data-meta="${esc(m.id)}" data-editar-meta><b>${faltaDia(m.data)[0]}</b> <span>${faltaDia(m.data)[1]}</span><strong>${esc(m.titulo)}</strong><small>${dataBR(m.data)}</small></button>`).join("")}</div>` : ""}
 
+      ${meuDia}
+
       <div class="v-cab"><h2>Minhas metas</h2><div class="v-add"><button type="button" class="botao" data-nova="data">${IC.mais} Data especial</button><button type="button" class="botao" data-nova="passos">${IC.mais} Lista de passos</button><button type="button" class="botao principal" data-nova="numero">${IC.mais} Meta com número</button></div></div>
       ${outras.length ? `<div class="v-metas">${outras.map((m) => { const p = progresso(m); return `<article class="v-meta" data-meta="${esc(m.id)}">
           <div class="v-rot">${esc(m.area || "Meta")}<button type="button" class="icone-btn" data-editar-meta aria-label="Editar ${esc(m.titulo)}">${IC.editar}</button></div><h3>${esc(m.titulo)}</h3>
@@ -4320,6 +4349,10 @@ CTA: texto`;
       const b = e.target.closest("button"); if (!b) return;
       const m = achar(e), d = b.dataset;
       if (d.nova) formMeta(null, d.nova);
+      else if (d.hab) mudar(m, { passos: fez(m, d.hab) ? m.passos.filter((x) => x !== d.hab) : (m.passos || []).concat(d.hab) });
+      else if (d.sugHab) { const [t, n] = d.sugHab.split("|"), s = await gravar("metas", { ano: ANO_META, tipo: "habito", titulo: t, alvo: Number(n) }); if (s) { E.metas.push(s); desenhar(); } }
+      else if ("tirar" in d) { if (await apagar("metas", m.id)) { E.metas = E.metas.filter((x) => x !== m); desenhar(); } }
+      else if ("pagina" in d) { const v = prompt("Em que página você está?", String(num(m.atual) || "")); if (v != null && numeroBR(v) >= 0) mudar(m, { atual: Math.min(num(m.alvo), numeroBR(v)) }); }
       else if (d.sug) { const s = await gravar("metas", Object.assign({ ano: ANO_META }, sugestoes[Number(d.sug)])); if (s) { E.metas.push(s); recado("Meta criada. Dá pra mudar no lápis."); desenhar(); } }
       else if ("editarMeta" in d) formMeta(m, m.tipo);
       else if ("feita" in d) mudar(m, { feita_em: hoje() }, "Mais uma vitória! Foi pra lista do que você já fez.");
@@ -4333,25 +4366,33 @@ CTA: texto`;
         E.seguidores = E.seguidores.filter((s) => s.data !== hoje()).concat(data || []); recado("Atualizado"); desenhar();
       }
     });
+    $("#v-tarefa", el).addEventListener("submit", async (e) => {
+      e.preventDefault(); const t = e.target.t.value.trim(); if (!t) return;
+      const s = await gravar("metas", { ano: ANO_META, tipo: "tarefa", titulo: t }); if (s) { E.metas.push(s); desenhar(); $("#v-tarefa input").focus(); }
+    });
     el.addEventListener("change", async (e) => {
+      if ("tarefa" in e.target.dataset) mudar(achar(e), { feita_em: e.target.checked ? hoje() : null });
       if (e.target.dataset.passo != null) { const m = achar(e), ps = copia(m.passos); ps[Number(e.target.dataset.passo)].ok = e.target.checked; mudar(m, { passos: ps }, ps.every((x) => x.ok) ? "Todos os passos feitos! Toque em Já fiz." : ""); }
       if (e.target.id === "v-foco" && await salvarAjuste("foco_2027", Object.assign({}, ajuste("foco_2027", {}), { [chaveFoco]: e.target.value.trim() }))) recado("Foco salvo");
     });
   }
 
   function formMeta(m, tipo) {
-    const campos = [{ nome: "titulo", rotulo: tipo === "feito" ? "O que você conquistou" : tipo === "data" ? "O que vai acontecer" : "Sua meta", obrigatorio: true, inteiro: true }];
-    if (tipo !== "feito") campos.push({ nome: "area", rotulo: "Área da vida", sugestoes: AREAS_META.concat(E.metas.map((x) => x.area)) });
+    const campos = [{ nome: "titulo", rotulo: tipo === "habito" ? "Hábito" : tipo === "livro" ? "Nome do livro" : tipo === "feito" ? "O que você conquistou" : tipo === "data" ? "O que vai acontecer" : "Sua meta", obrigatorio: true, inteiro: true }];
+    if (tipo === "habito") campos.push({ nome: "alvo", rotulo: "Vezes por semana", tipo: "number" });
+    if (tipo === "livro") campos.push({ nome: "alvo", rotulo: "Total de páginas", tipo: "number" }, { nome: "atual", rotulo: "Página de agora", tipo: "number" });
+    if (!["feito", "habito", "livro"].includes(tipo)) campos.push({ nome: "area", rotulo: "Área da vida", sugestoes: AREAS_META.concat(E.metas.map((x) => x.area)) });
     if (tipo === "numero") campos.push({ nome: "fonte", rotulo: "Quem atualiza o número", tipo: "select", opcoes: FONTES_META }, { nome: "alvo", rotulo: "Quero chegar em", tipo: "number", passo: "0.01" }, { nome: "atual", rotulo: "Já tenho (se você mesma atualiza)", tipo: "number", passo: "0.01" }, { nome: "unidade", rotulo: "Unidade", placeholder: "km, livros, R$...", sugestoes: ["R$", "vídeos", "livros", "kg", "treinos"] });
     if (tipo === "passos") campos.push({ nome: "lista", rotulo: "Passos (um por linha)", tipo: "textarea" });
     if (tipo === "data") campos.push({ nome: "data", rotulo: "Data", tipo: "date", obrigatorio: true }, { nome: "destaque", rotulo: "Mostrar em destaque no topo", tipo: "checkbox", inteiro: true });
     if (tipo === "feito") campos.push({ nome: "feita_em", rotulo: "Quando", tipo: "date", obrigatorio: true });
     campos.push({ nome: "obs", rotulo: "Observação", tipo: "textarea" });
     abrirFormulario({
-      titulo: m ? "Editar" : { numero: "Nova meta com número", passos: "Nova lista de passos", data: "Nova data especial", feito: "Nova conquista" }[tipo],
-      valores: m ? Object.assign({}, m, { lista: (m.passos || []).map((x) => x.t).join("\n") }) : { fonte: "manual", atual: 0, alvo: 0, feita_em: hoje() }, campos,
+      titulo: m ? "Editar" : { numero: "Nova meta com número", passos: "Nova lista de passos", data: "Nova data especial", habito: "Novo hábito", livro: "Novo livro", feito: "Nova conquista" }[tipo],
+      valores: m ? Object.assign({}, m, { lista: (m.passos || []).map((x) => x.t).join("\n") }) : { fonte: "manual", atual: 0, alvo: tipo === "habito" ? 3 : 0, feita_em: hoje() }, campos,
       aoSalvar: async (o) => {
-        if (tipo === "numero" && !(o.alvo > 0)) { recado("Diga em que número quer chegar.", true); return false; }
+        if (["numero", "habito", "livro"].includes(tipo) && !(o.alvo > 0)) { recado(tipo === "habito" ? "Diga quantas vezes por semana." : tipo === "livro" ? "Diga quantas páginas o livro tem." : "Diga em que número quer chegar.", true); return false; }
+        if (tipo === "habito") o.alvo = Math.min(7, Math.round(o.alvo));
         if (tipo === "passos") { const velhos = (m && m.passos) || []; o.passos = o.lista.split("\n").map((t) => t.trim()).filter(Boolean).map((t) => ({ t, ok: velhos.some((x) => x.t === t && x.ok) })); delete o.lista; if (!o.passos.length) { recado("Coloque pelo menos um passo.", true); return false; } }
         if (!m) { o.tipo = tipo; o.ano = ANO_META; if (o.fonte === "seguidores") { const s = seguidoresHoje(); o.inicial = s ? s.total : 0; } }
         /* só um destaque por vez */

@@ -626,3 +626,32 @@ label.botao{cursor:pointer}
   .v-add{width:100%}.v-add .botao{flex:1 1 auto}
 }
 @media (prefers-reduced-motion:reduce){.v-barra i{transition:none}}
+
+.v-dia{display:grid;grid-template-columns:1.2fr 1.2fr .9fr;gap:16px;align-items:stretch}
+.v-lado{display:flex;flex-direction:column;gap:16px}
+.v-lado>*{flex:1}
+.v-dia .v-meta h3{font-size:16px;color:var(--tinta)}
+.v-h3b{margin-top:8px}
+.v-dia .v-passos li{display:flex;align-items:flex-start;justify-content:space-between;gap:6px}
+.v-dia .v-passos label{flex:1;min-width:0;overflow-wrap:anywhere}
+#v-tarefa{display:flex;gap:6px}
+#v-tarefa input{flex:1;min-width:0}
+.v-agenda li{display:grid;grid-template-columns:76px 1fr;gap:8px;padding:6px 0;border-top:1px solid var(--fundo-2);font-size:13px}
+.v-agenda time{font-weight:800;color:var(--brasa)}
+.v-agenda a{text-decoration:none;overflow-wrap:anywhere}
+.v-agenda a:hover{text-decoration:underline}
+.v-hab{display:grid;grid-template-columns:minmax(74px,1fr) repeat(7,minmax(22px,28px));gap:8px 4px;align-items:center;justify-items:center}
+.v-hab>b{font-size:11px;color:var(--tinta-suave)}
+.v-hab>.hj{color:var(--brasa)}
+.v-hn{justify-self:start;text-align:left;text-decoration:none;color:var(--tinta);font-size:13.5px!important;line-height:1.25}
+.v-hn small{display:block;font-weight:600;color:var(--tinta-suave);font-size:11.5px}
+.v-hc{width:100%;aspect-ratio:1;border-radius:7px;border:1.5px solid var(--linha);background:var(--fundo);cursor:pointer;padding:0;transition:background .15s}
+.v-hc:hover:not(:disabled){border-color:var(--brasa)}
+.v-hc.on{background:var(--brasa);border-color:var(--brasa)}
+.v-hc:disabled{opacity:.45;cursor:default}
+.v-din{background:var(--noite);border-color:var(--noite);color:#fdf3e7;text-decoration:none}
+.v-dia .v-din h3,.v-din .v-conta b{color:#fdf3e7}
+.v-din .v-conta,.v-din small{color:#d8c3ae;font-size:12.5px}
+.v-din .v-conta b{color:var(--ouro)}
+@media (max-width:1180px){.v-dia{grid-template-columns:1fr 1fr}.v-lado{grid-column:1/-1;flex-direction:row}}
+@media (max-width:760px){.v-dia{grid-template-columns:1fr}.v-lado{flex-direction:column}}
