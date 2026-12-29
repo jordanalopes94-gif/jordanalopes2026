@@ -135,7 +135,7 @@
       "logo", "tipo_marca", "link_login", "link_vendas", "cupom", "comissao_pct", "canal", "canal_nome", "no_site", "soma_contador"],
     calendario: ["titulo", "marca", "tipo", "data", "status", "exemplo"],
     campanhas: ["campanha", "cliente", "tipo", "status", "qtd", "valor", "prazo", "pagamento", "ativa", "favorita", "exemplo",
-      "marca_id", "roteiro", "contrato", "contrato_data", "fechamento", "permuta", "forma_pagamento", "data_pagamento", "inicio", "fim"],
+      "marca_id", "roteiro", "contrato", "contrato_data", "fechamento", "permuta", "forma_pagamento", "data_pagamento", "inicio", "fim", "direitos", "direitos_ate", "produto"],
     marcados: ["chave", "marcado"],
     visitas: ["data", "pagina", "origem"],
     conteudo: ["chave", "valor"],
@@ -1524,13 +1524,14 @@
       <td><span class="pilula ${p.pagamento === "pago" ? "verde" : "amarelo"}">${p.pagamento === "pago" ? "Pago" : "Pendente"}</span></td>
     </tr>`).join("");
   }
-  function formCampanha(p, marcaFixa, depois) {
+  function formCampanha(p, marcaFixa, depois, preset) {
     const marcasOrdem = real(E.marcas).concat(E.marcas.filter((x) => x.exemplo)).sort((a, b) => compara(a.nome, b.nome));
     const marcaAtual = p ? marcaDaCampanha(p) : marcaFixa;
     const valores = p ? Object.assign({}, p, { marca_id: marcaAtual ? marcaAtual.id : "" })
       : { tipo: "Conteúdo", status: "Briefing", roteiro: "a fazer", contrato: "sem contrato", qtd: 1, valor: 0, pagamento: "pendente", ativa: true, favorita: false, permuta: false, marca_id: marcaFixa ? marcaFixa.id : "", fechamento: hoje() };
+    if (!p && preset) Object.assign(valores, preset);
     abrirFormulario({
-      titulo: p ? "Editar campanha" : "Adicionar campanha",
+      titulo: p ? "Editar campanha" : preset && preset.permuta ? "Nova permuta" : "Adicionar campanha",
       valores,
       campos: [
         { nome: "campanha", rotulo: "Campanha", obrigatorio: true, inteiro: true },
@@ -1547,6 +1548,9 @@
         { nome: "qtd", rotulo: "Quantidade de vídeos", tipo: "number" },
         { nome: "valor", rotulo: "Valor (R$)", tipo: "number", passo: "0.01" },
         { nome: "permuta", rotulo: "É permuta (paga em produto)", tipo: "checkbox" },
+        { nome: "produto", rotulo: "Produto recebido (se for permuta)", ajuda: "No valor, coloque o preço de loja do produto." },
+        { nome: "direitos", rotulo: "Direito de uso combinado", sugestoes: ["Uso em anúncio por 30 dias", "Uso em anúncio por 90 dias", "Só no perfil da marca", "Só no meu perfil"] },
+        { nome: "direitos_ate", rotulo: "Uso do vídeo até", tipo: "date", ajuda: "O painel avisa quando estiver acabando." },
         { nome: "forma_pagamento", rotulo: "Forma de pagamento", sugestoes: ["Pix", "Transferência", "Boleto", "Pela plataforma", "Pela agência", "Nota fiscal"].concat(E.campanhas.map((x) => x.forma_pagamento)) },
         { nome: "pagamento", rotulo: "Situação do pagamento", tipo: "select", opcoes: [["pendente", "Pendente"], ["pago", "Pago"]] },
         { nome: "data_pagamento", rotulo: "Data do pagamento", tipo: "date", ajuda: "Aparece sozinho no calendário." },
@@ -1983,6 +1987,7 @@
             ${pagAtras.map((p) => `<li data-abrir-camp="${esc(p.id)}"><span class="pilula verde">Pagamento</span><span class="titulo"><b>${reais(p.valor)}</b> <span class="apagada">· ${esc(p.cliente || p.campanha)}</span><br><small class="apagada">era pra ${dataBR(p.data_pagamento)}</small></span><span class="pilula vermelho">há ${plural(diasEntre(p.data_pagamento, h), "dia", "dias")}</span></li>`).join("")}</ul>`
             : `<p class="vazio">Nada atrasado. Tudo em dia!</p>`}
         </section>
+        ${direitosVencendo(15).length ? `<section class="cartao"><h2>Direitos de uso acabando</h2><ul class="limpa lista-ent">${direitosVencendo(15).map((p) => `<li data-abrir-camp="${esc(p.id)}"><span class="titulo"><b>${esc(p.cliente || "Sem marca")}</b> <span class="apagada">· ${esc(p.campanha)}</span><br><small class="apagada">até ${dataBR(p.direitos_ate)}</small></span><span class="pilula ${prazoDireito(p)[0]}">${prazoDireito(p)[1]}</span></li>`).join("")}</ul></section>` : ""}
         <section class="cartao">
           <h2>Valores a receber</h2>
           ${aReceber.length ? `<ul class="limpa lista-ent">${aReceber.slice(0, 8).map((p) => `<li data-abrir-camp="${esc(p.id)}"><span class="titulo"><b>${esc(p.cliente || "Sem marca")}</b> <span class="apagada">· ${esc(p.campanha)}</span><br>
@@ -2785,6 +2790,7 @@
         <button type="button" class="icone-btn" id="val-prox" aria-label="Próximo mês">${IC.dir}</button>
         <button type="button" class="botao mini" id="val-este">Este mês</button>
         <span style="flex:1"></span>
+        <button type="button" class="botao" id="val-pdf">${IC.baixar} PDF</button>
         <button type="button" class="botao" id="val-csv">${IC.baixar} CSV</button>
         <button type="button" class="botao" id="val-gasto">${IC.mais} Gasto</button>
         <button type="button" class="botao principal" id="val-entrada">${IC.mais} Entrada</button>
@@ -2823,6 +2829,7 @@
       if (error) { recado(explicarErro(error, "ajustes").texto, true); return; }
       E.ajustes = E.ajustes.filter((a) => a.chave !== "meta_mes").concat(data || []); recado("Meta salva"); desenhar();
     });
+    $("#val-pdf", el).addEventListener("click", () => relatorioPDF(u.mes));
     $("#val-csv", el).addEventListener("click", () => baixarCSV("valores-" + mes, ["Data", "Tipo", "Descrição", "Marca", "Categoria", "Valor", "Situação", "Todo mês"],
       [...entradas, ...gastos].map((l) => [dataBR(l.data), l.tipo, l.descricao, nomeMarca(l.marca_id), l.categoria, num(l.valor).toFixed(2).replace(".", ","), l.situacao, l.recorrente ? "sim" : ""])
         .concat(auto.map((a) => [dataBR(a.data), "entrada", a.descricao, a.marca, a.categoria, a.valor.toFixed(2).replace(".", ","), "recebido", ""]))));
@@ -4005,6 +4012,216 @@ CTA: texto`;
   }
 
   /* =====================================================================
+     NEGOCIAÇÃO: funil das marcas, calculadora de preço, mensagens prontas,
+     permutas e direitos de uso
+     ===================================================================== */
+  const ajuste = (chave, padrao) => { const a = E.ajustes.find((x) => x.chave === chave); return a && a.valor != null ? a.valor : padrao; };
+  async function salvarAjuste(chave, valor) {
+    try {
+      const { data, error } = await sb.from("ajustes").upsert({ chave, valor, atualizado_em: new Date().toISOString() }).select();
+      if (error) throw error;
+      E.ajustes = E.ajustes.filter((a) => a.chave !== chave).concat(data || []);
+      return true;
+    } catch (e) { recado(explicarErro(e, "ajustes").texto, true); return false; }
+  }
+  const PRECOS_PADRAO = {
+    itens: { ugc: 200, reels: 250, tiktok: 250, feed: 150, stories: 100 },
+    uso: { d30: 20, d90: 40, d180: 60, d365: 100 }, exclusivo: { d30: 25, d90: 50 }, urgente: 25, revisao: 10
+  };
+  const ITENS_PRECO = [["ugc", "Vídeo UGC"], ["reels", "Reels no meu perfil"], ["tiktok", "TikTok no meu perfil"], ["feed", "Post no feed"], ["stories", "Combo de stories"]];
+  const USOS = [["", "Sem uso em anúncio", 0], ["d30", "30 dias", 30], ["d90", "90 dias", 90], ["d180", "6 meses", 180], ["d365", "12 meses", 365]];
+  function precos() { const p = ajuste("tabela_precos", {}); return { itens: Object.assign({}, PRECOS_PADRAO.itens, p.itens), uso: Object.assign({}, PRECOS_PADRAO.uso, p.uso), exclusivo: Object.assign({}, PRECOS_PADRAO.exclusivo, p.exclusivo), urgente: p.urgente != null ? p.urgente : PRECOS_PADRAO.urgente, revisao: p.revisao != null ? p.revisao : PRECOS_PADRAO.revisao }; }
+  const marcasPorNome = () => real(E.marcas).sort((a, b) => compara(a.nome, b.nome));
+  /* dias que faltam pro direito de uso acabar (negativo = já acabou) */
+  const direitosVencendo = (limite) => real(E.campanhas).filter((p) => dataValida(p.direitos_ate) && diasEntre(hoje(), p.direitos_ate) <= limite && diasEntre(hoje(), p.direitos_ate) >= -30).sort((a, b) => compara(a.direitos_ate, b.direitos_ate));
+  const prazoDireito = (p) => { const d = diasEntre(hoje(), p.direitos_ate); return d < 0 ? ["vermelho", `acabou há ${plural(-d, "dia", "dias")}`] : d === 0 ? ["vermelho", "acaba hoje"] : d <= 15 ? ["amarelo", `acaba em ${plural(d, "dia", "dias")}`] : ["verde", `faltam ${d} dias`]; };
+
+  function telaNegociacao(el) {
+    const u = E.negUI = E.negUI || { sub: "funil", calc: { qtd: { ugc: 1 }, uso: "", exclusivo: "", urgente: false, revisoes: 0, marca: "" }, msg: { tipo: "cobranca", tom: "leve", alvo: "" } };
+    el.innerHTML = `<div class="sub-abas" role="tablist">${[["funil", "Funil"], ["calculadora", "Calculadora"], ["mensagens", "Mensagens"], ["permutas", "Permutas"], ["direitos", "Direitos de uso"]].map(([v, t]) => `<button type="button" role="tab" aria-selected="${u.sub === v}" class="${u.sub === v ? "ativo" : ""}" data-neg="${v}">${t}</button>`).join("")}</div><div></div>`;
+    $(".sub-abas", el).addEventListener("click", (e) => { const b = e.target.closest("[data-neg]"); if (b) { u.sub = b.dataset.neg; desenhar(); } });
+    ({ funil: negFunil, calculadora: negCalculadora, mensagens: negMensagens, permutas: negPermutas, direitos: negDireitos })[u.sub](el.lastElementChild, u);
+  }
+
+  /* ---------- funil: arrasta no computador, troca pelo menu no celular ---------- */
+  function negFunil(el) {
+    el.innerHTML = `<p class="ajuda-p" style="margin-top:0">Arraste a marca pra outra coluna, ou troque a etapa no menu do cartão. Quando ela vira Cliente, entra no portfólio e soma no número de marcas.</p>
+      <div class="funil">${SITUACOES.map(([v, t, cor]) => {
+        const ms = marcasPorNome().filter((m) => (m.situacao || "lead") === v);
+        return `<section class="funil-col" data-col="${v}"><h3><span class="pilula ${cor}">${t}</span> <small class="apagada">${ms.length}</small></h3>
+          ${ms.map((m) => { const cs = campanhasDaMarca(m), total = cs.reduce((x, p) => x + num(p.valor), 0);
+            return `<article class="funil-card" draggable="true" data-m="${esc(m.id)}"><button type="button" class="link-texto nome-marca" data-ficha>${logoHTML(m)} ${esc(m.nome)}</button>
+              ${cs.length ? `<small class="apagada">${plural(cs.length, "campanha", "campanhas")}${total ? " · " + reais(total) : ""}</small>` : ""}
+              <select data-etapa aria-label="Etapa de ${esc(m.nome)}">${SITUACOES.map(([a, b]) => `<option value="${a}" ${a === v ? "selected" : ""}>${b}</option>`).join("")}</select></article>`; }).join("") || `<p class="vazio">Nenhuma</p>`}</section>`;
+      }).join("")}</div>`;
+    pintarLogos(el);
+    const mover = async (id, situacao) => {
+      const m = E.marcas.find((x) => x.id === id); if (!m || m.situacao === situacao) return;
+      const s = await gravar("marcas", { situacao, ultimo_contato: hoje() }, id);
+      if (s) { Object.assign(m, s); recado(`${m.nome} agora está em ${SITUACOES.find((x) => x[0] === situacao)[1]}`); }
+      desenhar();
+    };
+    el.addEventListener("click", (e) => { const c = e.target.closest("[data-ficha]"); if (c) fichaMarca(E.marcas.find((x) => x.id === c.closest("[data-m]").dataset.m)); });
+    el.addEventListener("change", (e) => { if (e.target.matches("[data-etapa]")) mover(e.target.closest("[data-m]").dataset.m, e.target.value); });
+    let puxando = "";
+    el.addEventListener("dragstart", (e) => { const c = e.target.closest("[data-m]"); if (c) { puxando = c.dataset.m; e.dataTransfer.setData("text/plain", puxando); } });
+    el.addEventListener("dragover", (e) => { const c = e.target.closest("[data-col]"); if (!c) return; e.preventDefault(); $$(".funil-col", el).forEach((x) => x.classList.toggle("alvo", x === c)); });
+    el.addEventListener("drop", (e) => { const c = e.target.closest("[data-col]"); if (!c || !puxando) return; e.preventDefault(); mover(puxando, c.dataset.col); });
+    el.addEventListener("dragend", () => $$(".funil-col", el).forEach((x) => x.classList.remove("alvo")));
+  }
+
+  /* ---------- calculadora ---------- */
+  function contaPreco(c) {
+    const p = precos(), linhas = [];
+    let base = 0;
+    ITENS_PRECO.forEach(([k, t]) => { const n = num(c.qtd[k]); if (n) { const v = n * num(p.itens[k]); base += v; linhas.push([`${n}x ${t}`, v]); } });
+    const mais = (rot, pct) => { if (pct && base) linhas.push([`${rot} (+${pct}%)`, base * pct / 100]); };
+    if (c.uso) mais(`Uso em anúncio por ${USOS.find((x) => x[0] === c.uso)[1]}`, num(p.uso[c.uso]));
+    if (c.exclusivo) mais(`Exclusividade por ${c.exclusivo === "d30" ? "30" : "90"} dias`, num(p.exclusivo[c.exclusivo]));
+    if (c.urgente) mais("Prazo urgente", num(p.urgente));
+    if (num(c.revisoes)) mais(`${plural(num(c.revisoes), "revisão extra", "revisões extras")}`, num(p.revisao) * num(c.revisoes));
+    return { base, linhas, total: Math.round(linhas.reduce((t, l) => t + l[1], 0)) };
+  }
+  function negCalculadora(el, u) {
+    const c = u.calc, p = precos();
+    const campoPct = (chave, rot, v) => `<label class="campo"><span>${rot}</span><input type="text" inputmode="decimal" data-preco="${chave}" value="${String(v).replace(".", ",")}"></label>`;
+    el.innerHTML = `<div class="duas-colunas iguais">
+      <section class="cartao"><h2>O que a marca pediu</h2>
+        ${ITENS_PRECO.map(([k, t]) => `<div class="linha-calc"><span>${t} <small class="apagada">${reais(p.itens[k])} cada</small></span><input type="number" min="0" max="50" class="qtd-plano" data-qtd="${k}" value="${num(c.qtd[k]) || ""}" placeholder="0" aria-label="Quantidade de ${t}"></div>`).join("")}
+        <div class="grade-form" style="margin-top:12px">
+          <div class="campo"><label for="calc-uso">Uso em anúncio</label><select id="calc-uso">${USOS.map(([v, t]) => `<option value="${v}" ${c.uso === v ? "selected" : ""}>${t}</option>`).join("")}</select></div>
+          <div class="campo"><label for="calc-exc">Exclusividade</label><select id="calc-exc">${[["", "Não"], ["d30", "30 dias"], ["d90", "90 dias"]].map(([v, t]) => `<option value="${v}" ${c.exclusivo === v ? "selected" : ""}>${t}</option>`).join("")}</select></div>
+          <div class="campo"><label for="calc-rev">Revisões extras (além de 2)</label><input type="number" min="0" max="10" id="calc-rev" value="${num(c.revisoes)}"></div>
+          <div class="campo"><label class="check" style="margin-top:26px"><input type="checkbox" id="calc-urg" ${c.urgente ? "checked" : ""}> Prazo urgente</label></div>
+        </div>
+        <details class="colar-resposta"><summary>Meus preços e porcentagens</summary>
+          <p class="ajuda-p">Os valores iniciais vieram do que você me contou que cobra. As porcentagens são só um ponto de partida: ajuste do seu jeito.</p>
+          <div class="grade-metricas">${ITENS_PRECO.map(([k, t]) => campoPct("itens." + k, t + " (R$)", p.itens[k])).join("")}
+            ${campoPct("uso.d30", "Uso 30 dias (%)", p.uso.d30)}${campoPct("uso.d90", "Uso 90 dias (%)", p.uso.d90)}${campoPct("uso.d180", "Uso 6 meses (%)", p.uso.d180)}${campoPct("uso.d365", "Uso 12 meses (%)", p.uso.d365)}
+            ${campoPct("exclusivo.d30", "Exclusivo 30 dias (%)", p.exclusivo.d30)}${campoPct("exclusivo.d90", "Exclusivo 90 dias (%)", p.exclusivo.d90)}${campoPct("urgente", "Urgência (%)", p.urgente)}${campoPct("revisao", "Cada revisão (%)", p.revisao)}</div>
+          <button type="button" class="botao mini" id="calc-salvar">Salvar meus preços</button></details>
+      </section>
+      <section class="cartao"><h2>Valor sugerido</h2><div id="calc-res"></div>
+        <div class="campo" style="margin-top:12px"><label for="calc-marca">Marca</label><select id="calc-marca"><option value="">Escolha a marca</option>${marcasPorNome().map((m) => `<option value="${esc(m.id)}" ${c.marca === m.id ? "selected" : ""}>${esc(m.nome)}</option>`).join("")}</select></div>
+        <div class="ficha-botoes"><button type="button" class="botao" id="calc-copiar">Copiar proposta</button><button type="button" class="botao principal" id="calc-criar">Criar campanha com esse valor</button></div></section></div>`;
+    const mostrar = () => { const r = contaPreco(c); $("#calc-res", el).innerHTML = r.linhas.length ? `<p class="preco-total">${reais(r.total)}</p><ul class="limpa">${r.linhas.map(([t, v]) => `<li class="linha-calc"><span>${esc(t)}</span><b>${reais(v)}</b></li>`).join("")}</ul>` : `<p class="vazio">Coloque a quantidade de pelo menos um item.</p>`; };
+    mostrar();
+    el.addEventListener("input", (e) => {
+      const t = e.target;
+      if (t.dataset.qtd) c.qtd[t.dataset.qtd] = Math.max(0, num(t.value));
+      else if (t.id === "calc-uso") c.uso = t.value; else if (t.id === "calc-exc") c.exclusivo = t.value;
+      else if (t.id === "calc-rev") c.revisoes = Math.max(0, num(t.value)); else if (t.id === "calc-urg") c.urgente = t.checked;
+      else if (t.id === "calc-marca") c.marca = t.value; else return;
+      mostrar();
+    });
+    $("#calc-salvar", el).addEventListener("click", async () => {
+      const novo = copia(precos());
+      $$("[data-preco]", el).forEach((i) => { const [a, b] = i.dataset.preco.split("."), v = Math.max(0, numeroBR(i.value)); if (b) novo[a][b] = v; else novo[a] = v; });
+      if (await salvarAjuste("tabela_precos", novo)) { recado("Preços salvos"); desenhar(); }
+    });
+    $("#calc-copiar", el).addEventListener("click", () => {
+      const r = contaPreco(c); if (!r.total) { recado("Coloque a quantidade primeiro.", true); return; }
+      const m = E.marcas.find((x) => x.id === c.marca);
+      copiar([`Oi${m ? ", " + m.nome : ""}! Segue a proposta:`, "", ...ITENS_PRECO.filter(([k]) => num(c.qtd[k])).map(([k, t]) => `• ${num(c.qtd[k])}x ${t}`),
+        c.uso ? `• Uso em anúncio por ${USOS.find((x) => x[0] === c.uso)[1]}` : "• Sem uso em anúncio pago", c.exclusivo ? `• Exclusividade por ${c.exclusivo === "d30" ? 30 : 90} dias` : "", `• ${2 + num(c.revisoes)} revisões incluídas`, c.urgente ? "• Entrega com prazo urgente" : "", "", `Investimento: ${reais(r.total)}`, "", "Qualquer dúvida é só me chamar!"].filter((x, i, a) => x !== "" || a[i - 1] !== "").join("\n"), "Proposta copiada");
+    });
+    $("#calc-criar", el).addEventListener("click", async () => {
+      const r = contaPreco(c), m = E.marcas.find((x) => x.id === c.marca);
+      if (!r.total || !m) { recado(!m ? "Escolha a marca primeiro." : "Coloque a quantidade primeiro.", true); return; }
+      const uso = USOS.find((x) => x[0] === c.uso), perfil = num(c.qtd.reels) + num(c.qtd.tiktok) + num(c.qtd.feed) + num(c.qtd.stories);
+      const s = await gravar("campanhas", { marca_id: m.id, cliente: m.nome, campanha: ITENS_PRECO.filter(([k]) => num(c.qtd[k])).map(([k, t]) => `${num(c.qtd[k])}x ${t}`).join(" + "), tipo: perfil ? "Publicidade" : "Conteúdo", status: "Briefing", qtd: ITENS_PRECO.reduce((t, [k]) => t + num(c.qtd[k]), 0), valor: r.total, pagamento: "pendente", ativa: true, fechamento: hoje(), direitos: c.uso ? `Uso em anúncio por ${uso[1]}` : "", direitos_ate: c.uso ? somaDias(hoje(), uso[2]) : null });
+      if (s) { E.campanhas.push(s); recado("Campanha criada. Confira os dados."); formCampanha(s); }
+    });
+  }
+
+  /* ---------- mensagens prontas ---------- */
+  function textoMensagem(u) {
+    const d = ajuste("meus_dados", {}), eu = d.nome || "Jordana Lopes", site = "https://jordanalopes94-gif.github.io/jordanalopes2026/";
+    if (u.tipo === "cobranca") {
+      const p = E.campanhas.find((x) => x.id === u.alvo); if (!p) return "";
+      const venc = dataValida(p.data_pagamento) ? dataBR(p.data_pagamento) : "", v = reais(p.valor), pix = d.pix ? `\n\nMinha chave Pix: ${d.pix}` : "", q = p.cliente || "tudo bem";
+      return { leve: `Oi, ${q}! Tudo bem por aí?\n\nPassando pra lembrar do pagamento da campanha "${p.campanha}", no valor de ${v}${venc ? `, combinado pra ${venc}` : ""}. Se já foi feito, pode desconsiderar!${pix}\n\nObrigada pela parceria!\n${eu}`,
+        direta: `Oi, ${q}! O pagamento da campanha "${p.campanha}" (${v}) ${venc ? `estava combinado pra ${venc} e ` : ""}ainda não caiu aqui.\n\nVocê consegue me passar a previsão, por favor?${pix}\n\n${eu}`,
+        firme: `Oi, ${q}. O pagamento da campanha "${p.campanha}", de ${v}, ${venc ? `venceu em ${venc} e ` : ""}continua em aberto.\n\nPreciso que ele seja regularizado ou que me passem uma data certa até amanhã. Os conteúdos já combinados ficam pausados até lá.${pix}\n\n${eu}` }[u.tom];
+    }
+    const m = E.marcas.find((x) => x.id === u.alvo), q = m ? m.nome : "[nome da marca]";
+    return { leve: `Oi, ${q}! Tudo bem?\n\nEu sou a ${eu}, criadora de conteúdo do universo country e lifestyle aqui do interior de Minas. Acompanho vocês e queria muito criar um conteúdo com [produto].\n\nAqui tem os meus trabalhos: ${site}\n\nPosso mandar umas ideias?`,
+      direta: `Oi, ${q}! Sou a ${eu}, creator UGC. Faço vídeos de review, unboxing, vlog e humor pra marcas usarem no perfil e em anúncios.\n\nPortfólio: ${site}\n\nCom quem eu falo sobre parcerias?`,
+      firme: `Oi, ${q}! Tive uma ideia de vídeo pra vocês: [ideia em uma frase].\n\nSou a ${eu}, creator, e gravo tudo aqui, do roteiro à edição. Os trabalhos que já fiz estão aqui: ${site}\n\nTopam que eu mande o roteiro completo?` }[u.tom];
+  }
+  function negMensagens(el, ui) {
+    const u = ui.msg, cobr = u.tipo === "cobranca", d = ajuste("meus_dados", {});
+    const abertas = real(E.campanhas).filter(pendente).sort((a, b) => compara(a.data_pagamento || "9999", b.data_pagamento || "9999"));
+    const opcoes = cobr ? abertas.map((p) => [p.id, `${p.cliente || "Sem marca"}: ${p.campanha} (${reais(p.valor)}${dataValida(p.data_pagamento) ? ", " + dataBR(p.data_pagamento) : ""})`]) : marcasPorNome().filter((m) => m.situacao !== "cliente").concat(marcasPorNome().filter((m) => m.situacao === "cliente")).map((m) => [m.id, m.nome]);
+    if (!opcoes.some(([v]) => v === u.alvo)) u.alvo = cobr && opcoes[0] ? opcoes[0][0] : "";
+    el.innerHTML = `<div class="duas-colunas iguais"><section class="cartao"><h2>Mensagem</h2>
+      <div class="chips" style="margin-bottom:12px">${[["cobranca", "Cobrar pagamento"], ["prospeccao", "Chamar uma marca"]].map(([v, t]) => `<button type="button" class="chip ${u.tipo === v ? "ativo" : ""}" data-tipo="${v}">${t}</button>`).join("")}</div>
+      <div class="campo"><label for="msg-alvo">${cobr ? "Campanha com pagamento pendente" : "Marca"}</label><select id="msg-alvo">${cobr ? "" : `<option value="">Outra marca</option>`}${opcoes.map(([v, t]) => `<option value="${esc(v)}" ${u.alvo === v ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></div>
+      <div class="chips" style="margin-bottom:12px">${(cobr ? [["leve", "Leve"], ["direta", "Direta"], ["firme", "Firme"]] : [["leve", "Próxima"], ["direta", "Direta"], ["firme", "Com ideia"]]).map(([v, t]) => `<button type="button" class="chip ${u.tom === v ? "ativo" : ""}" data-tom="${v}">${t}</button>`).join("")}</div>
+      ${cobr && !opcoes.length ? `<p class="vazio">Nenhuma campanha com valor pendente. Nada pra cobrar!</p>` : `<textarea id="msg-texto" rows="11" aria-label="Mensagem">${esc(textoMensagem(u))}</textarea>
+        <div class="ficha-botoes" style="margin-top:10px"><button type="button" class="botao principal" id="msg-copiar">Copiar</button><button type="button" class="botao" id="msg-whats">${IC.whats} Abrir no WhatsApp</button></div><p class="ajuda-p">O botão só abre a conversa com o texto pronto. Quem envia é você.</p>`}</section>
+      <section class="cartao"><h2>Meus dados</h2><p class="ajuda-p" style="margin-top:0">Entram sozinhos nas mensagens. Só você vê.</p>
+        <div class="campo"><label for="md-nome">Como assino</label><input type="text" id="md-nome" value="${esc(d.nome || "Jordana Lopes")}"></div>
+        <div class="campo"><label for="md-pix">Chave Pix (opcional)</label><input type="text" id="md-pix" value="${esc(d.pix || "")}"></div>
+        <button type="button" class="botao" id="md-salvar">Salvar meus dados</button></section></div>`;
+    el.addEventListener("click", async (e) => {
+      const t = e.target.closest("[data-tipo]"), o = e.target.closest("[data-tom]");
+      if (t) { u.tipo = t.dataset.tipo; u.alvo = ""; desenhar(); } else if (o) { u.tom = o.dataset.tom; desenhar(); }
+      else if (e.target.closest("#msg-copiar")) copiar($("#msg-texto", el).value, "Mensagem copiada");
+      else if (e.target.closest("#msg-whats")) {
+        const m = cobr ? marcaDaCampanha(E.campanhas.find((x) => x.id === u.alvo) || {}) : E.marcas.find((x) => x.id === u.alvo);
+        window.open((linkWhats(m && m.telefone) || "https://wa.me/") + "?text=" + encodeURIComponent($("#msg-texto", el).value), "_blank", "noopener");
+      } else if (e.target.closest("#md-salvar")) { if (await salvarAjuste("meus_dados", { nome: $("#md-nome", el).value.trim(), pix: $("#md-pix", el).value.trim() })) { recado("Salvo"); desenhar(); } }
+    });
+    $("#msg-alvo", el).addEventListener("change", (e) => { u.alvo = e.target.value; desenhar(); });
+  }
+
+  /* ---------- permutas e direitos de uso (vêm das campanhas) ---------- */
+  function listaCampanhasNeg(el, itens, vazio, lado) {
+    el.innerHTML += itens.length ? `<section class="cartao"><ul class="limpa lista-ent">${itens.map((p) => `<li data-camp-neg="${esc(p.id)}"><span class="titulo"><b>${esc(p.cliente || "Sem marca")}</b> <span class="apagada">· ${esc(p.campanha)}</span><br><small class="apagada">${esc(lado(p)[0])}</small></span>${lado(p)[1]}</li>`).join("")}</ul></section>` : `<p class="vazio">${vazio}</p>`;
+    el.addEventListener("click", (e) => { const li = e.target.closest("[data-camp-neg]"); if (li) formCampanha(E.campanhas.find((x) => x.id === li.dataset.campNeg)); });
+  }
+  function negPermutas(el) {
+    const ps = real(E.campanhas).filter((p) => p.permuta).sort((a, b) => compara(b.fechamento || b.criado_em, a.fechamento || a.criado_em)), ano = hoje().slice(0, 4);
+    const doAno = ps.filter((p) => String(p.fechamento || p.criado_em).slice(0, 4) === ano);
+    el.innerHTML = `<div class="faixa-numeros"><div><span>Permutas</span><strong>${ps.length}</strong></div><div><span>Em produtos em ${ano}</span><strong>${reais(doAno.reduce((t, p) => t + num(p.valor), 0))}</strong></div><div><span>Sem valor estimado</span><strong>${ps.filter((p) => !num(p.valor)).length}</strong></div></div>
+      <div class="ferramentas"><span class="ajuda-p" style="margin:0">Coloque o preço de loja do produto no valor. Assim dá pra saber se a troca compensou o trabalho.</span><span class="espaco"></span><button type="button" class="botao principal" id="neg-permuta">${IC.mais} Nova permuta</button></div>`;
+    listaCampanhasNeg(el, ps, "Nenhuma permuta ainda.", (p) => [[p.produto || "produto não informado", dataBR(p.fechamento)].filter(Boolean).join(" · "), `<b class="valor-lista">${num(p.valor) ? reais(p.valor) : "sem valor"}</b>`]);
+    $("#neg-permuta", el).addEventListener("click", () => formCampanha(null, null, null, { permuta: true }));
+  }
+  function negDireitos(el) {
+    const ps = real(E.campanhas).filter((p) => dataValida(p.direitos_ate)).sort((a, b) => compara(a.direitos_ate, b.direitos_ate));
+    el.innerHTML = `<p class="ajuda-p" style="margin-top:0">Até quando cada marca pode usar o seu vídeo em anúncio. Quando estiver acabando, avisa aqui e no Início: é a hora de oferecer a renovação.</p>`;
+    listaCampanhasNeg(el, ps, "Nenhum direito de uso com data. Coloque a data na campanha, em \"Uso do vídeo até\".", (p) => { const [cor, t] = prazoDireito(p); return [`${p.direitos || "Uso do vídeo"} · até ${dataBR(p.direitos_ate)}`, `<span class="pilula ${cor}">${t}</span>`]; });
+  }
+
+  /* ---------- relatório financeiro (abre pronto pra salvar em PDF) ---------- */
+  function resumoDoMes(mes) {
+    const ent = E.lancamentos.filter((l) => l.tipo === "entrada" && l.situacao === "recebido" && lancNoMes(l, mes)).map((l) => [dataBR(l.data), l.descricao || l.categoria, nomeMarca(l.marca_id), num(l.valor)])
+      .concat(real(E.campanhas).filter((p) => p.pagamento === "pago" && !p.permuta && dataValida(p.data_pagamento) && p.data_pagamento.slice(0, 7) === mes).map((p) => [dataBR(p.data_pagamento), p.campanha, p.cliente, num(p.valor)]))
+      .concat(E.vendas.filter((v) => String(v.mes || "").slice(0, 7) === mes && num(v.comissao)).map((v) => [dataBR(v.mes), "Comissão do mês", nomeMarca(v.marca_id), num(v.comissao)]));
+    const gas = E.lancamentos.filter((l) => l.tipo === "gasto" && lancNoMes(l, mes)).map((l) => [l.recorrente ? "todo mês" : dataBR(l.data), l.descricao || l.categoria, l.categoria, num(l.valor)]);
+    const soma = (x) => x.reduce((t, l) => t + l[3], 0);
+    return { ent, gas, te: soma(ent), tg: soma(gas) };
+  }
+  function relatorioPDF(mes) {
+    abrirJanela("Relatório em PDF", `<div class="campo"><label for="rel-per">Período</label><select id="rel-per"><option value="mes">${esc(nomeDoMes(mes))}</option><option value="ano">Ano de ${mes.slice(0, 4)}</option></select></div><p class="ajuda-p">Abre a janela de impressão. Em "Impressora" ou "Destino", escolha "Salvar como PDF".</p>`,
+      `<button type="button" class="botao" data-fechar2>Cancelar</button><button type="button" class="botao principal" id="rel-ok">Gerar</button>`);
+    $("[data-fechar2]", janela).addEventListener("click", () => janela.close());
+    $("#rel-ok", janela).addEventListener("click", () => {
+      const anual = $("#rel-per", janela).value === "ano";
+      const meses = anual ? Array.from({ length: 12 }, (_, i) => `${mes.slice(0, 4)}-${pad(i + 1)}`).filter((m) => m <= mesAtual()) : [mes];
+      const rs = meses.map((m) => [m, resumoDoMes(m)]), te = rs.reduce((t, r) => t + r[1].te, 0), tg = rs.reduce((t, r) => t + r[1].tg, 0);
+      const tab = (cab, ls) => ls.length ? `<table><tr>${cab.map((c) => `<th>${c}</th>`).join("")}</tr>${ls.map((l) => `<tr>${l.map((c) => `<td>${typeof c === "number" ? reais(c) : esc(c || "")}</td>`).join("")}</tr>`).join("")}</table>` : "<p>Nada neste período.</p>";
+      const w = window.open("", "_blank"); if (!w) { recado("O navegador bloqueou a janela. Libere os pop-ups deste site.", true); return; }
+      w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Relatório ${esc(anual ? mes.slice(0, 4) : nomeDoMes(mes))}</title><style>body{font:14px Arial,sans-serif;color:#211b17;margin:32px}h1{font-size:22px;margin:0}h2{font-size:16px;margin:24px 0 8px;color:#b8612b}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid #e2d7ca}td:last-child,th:last-child{text-align:right}.t{display:flex;gap:32px;margin:16px 0}.t b{display:block;font-size:18px}</style></head><body>
+        <h1>Relatório financeiro</h1><p>${esc(ajuste("meus_dados", {}).nome || "Jordana Lopes")} · ${esc(anual ? "ano de " + mes.slice(0, 4) : nomeDoMes(mes))}</p><div class="t"><div>Recebido<b>${reais(te)}</b></div><div>Gastos<b>${reais(tg)}</b></div><div>Sobrou<b>${reais(te - tg)}</b></div></div>
+        ${anual ? "<h2>Mês a mês</h2>" + tab(["Mês", "Recebido", "Gastos", "Sobrou"], rs.map(([m, r]) => [nomeDoMes(m), r.te, r.tg, r.te - r.tg])) : "<h2>Entradas</h2>" + tab(["Data", "Descrição", "Marca", "Valor"], rs[0][1].ent) + "<h2>Gastos</h2>" + tab(["Data", "Descrição", "Categoria", "Valor"], rs[0][1].gas)}</body></html>`);
+      w.document.close(); janela.close(); setTimeout(() => w.print(), 300);
+    });
+  }
+
+  /* =====================================================================
      3. MENU, ABAS E SAIR
      ===================================================================== */
   const ABAS = {
@@ -4014,6 +4231,7 @@ CTA: texto`;
     textos: ["Textos do site", telaTextos],
     marcas: ["Marcas", telaMarcas],
     campanhas: ["Campanhas", telaCampanhas],
+    negociacao: ["Negociação", telaNegociacao],
     mes: ["Entregas do mês", telaMes],
     valores: ["Valores", telaValores],
     entregas: ["Entregas da semana", telaEntregas],

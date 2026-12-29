@@ -538,3 +538,14 @@ label.botao{cursor:pointer}
 .links-marca .pilula{border:0;cursor:pointer}
 .acoes-links{display:flex;gap:4px;align-items:center;margin-top:4px}
 .lista-ent li.auto{cursor:default;opacity:.9}
+
+/* negociação */
+.funil{display:grid;grid-template-columns:repeat(4,minmax(200px,1fr));gap:12px;overflow-x:auto;align-items:start}
+.funil-col{background:var(--fundo-2);border-radius:var(--raio-p);padding:10px;display:flex;flex-direction:column;gap:8px;min-height:140px}
+.funil-col.alvo{outline:2px dashed var(--caramelo)}
+.funil-card{background:var(--papel);border:1px solid var(--linha);border-radius:var(--raio-p);padding:9px;display:flex;flex-direction:column;gap:6px;cursor:grab}
+.funil-card .nome-marca{display:flex;align-items:center;gap:8px;text-align:left;text-decoration:none;color:var(--tinta)}
+.funil-card select{padding:5px 8px;font-size:12px}
+.linha-calc{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--fundo-2);font-size:13px}
+.preco-total{font-size:30px;font-weight:800;color:var(--caramelo);margin-bottom:8px}
+@media (max-width:760px){.funil{grid-template-columns:repeat(4,78vw)}}

@@ -915,4 +915,11 @@ $$;
 revoke all on function public.marcas_do_site() from public;
 grant execute on function public.marcas_do_site() to anon, authenticated;
 
+-- ---------------------------------------------------------------------
+-- BLOCO 25. Negociação: direitos de uso e produto da permuta
+-- ---------------------------------------------------------------------
+alter table public.campanhas add column if not exists direitos text not null default '';
+alter table public.campanhas add column if not exists direitos_ate date;
+alter table public.campanhas add column if not exists produto text not null default '';
+
 -- Pronto. Se apareceu "Success. No rows returned", deu tudo certo.
