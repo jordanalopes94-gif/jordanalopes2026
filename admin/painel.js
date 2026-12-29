@@ -4247,8 +4247,8 @@ CTA: texto`;
     return num(m.atual);
   }
   const mostraValor = (m, v) => m.fonte === "renda" || m.unidade === "R$" ? reais(v) : inteiro(v);
-  function progresso(m) {
-    if (m.tipo === "passos") { const p = Array.isArray(m.passos) ? m.passos : [], f = p.filter((x) => x.ok).length; return { v: f, pct: p.length ? Math.round(f / p.length * 100) : 0, falta: p.length - f }; }
+  function progresso(m) { /* projeto conta por passos, igual à lista */
+    if (m.tipo === "passos" || m.tipo === "projeto") { const p = Array.isArray(m.passos) ? m.passos : [], f = p.filter((x) => x.ok).length; return { v: f, pct: p.length ? Math.round(f / p.length * 100) : 0, falta: p.length - f }; }
     const v = valorMeta(m), alvo = num(m.alvo), bruto = alvo > 0 ? v / alvo * 100 : 0;
     return { v, pct: Math.max(0, Math.min(100, bruto >= 100 ? 100 : Math.floor(bruto))), falta: Math.max(0, num(m.alvo) - v) };
   }
@@ -4257,8 +4257,8 @@ CTA: texto`;
     const h = hoje(), ini = `${ANO_META}-01-01`, fim = `${ANO_META}-12-31`;
     const antes = h < ini, diaAno = antes ? 0 : Math.min(365, diasEntre(ini, h) + 1);
     const ms = E.metas.filter((m) => num(m.ano) === ANO_META);
-    const DIA = ["tarefa", "habito", "livro"];
-    const feitas = ms.filter((m) => m.feita_em && m.tipo !== "tarefa").sort((a, b) => compara(b.feita_em, a.feita_em));
+    const DIA = ["tarefa", "habito", "livro", "compromisso", "projeto", "plano"];
+    const feitas = ms.filter((m) => m.feita_em && !["tarefa", "plano", "compromisso"].includes(m.tipo)).sort((a, b) => compara(b.feita_em, a.feita_em));
     const abertas = ms.filter((m) => !m.feita_em && m.tipo !== "data" && !DIA.includes(m.tipo)).sort((a, b) => Number(b.destaque) - Number(a.destaque) || compara(a.criado_em, b.criado_em));
     const datas = ms.filter((m) => !m.feita_em && m.tipo === "data" && dataValida(m.data)).sort((a, b) => compara(a.data, b.data));
     const seg = abertas.find((m) => m.fonte === "seguidores"), outras = abertas.filter((m) => m !== seg);
@@ -4290,18 +4290,19 @@ CTA: texto`;
     const limite = somaDias(h, 7), mesDin = antes ? `${ANO_META}-01` : mesAtual(); /* o Meu 2027 começa zerado: nada de 2026 entra aqui */
     const agenda = E.entregas.filter((e) => e.situacao !== "postado" && e.data >= h && e.data >= ini && e.data <= limite && !(e.formato === "stories" && e.origem === "plano")).map((e) => ({ data: e.data, hora: String(e.hora || "").slice(0, 5), titulo: e.titulo, ir: "#entregas" }))
       .concat(E.calendario.filter((c) => c.status !== "feito" && !c.exemplo && c.data >= h && c.data >= ini && c.data <= limite).map((c) => ({ data: c.data, hora: "", titulo: c.titulo, ir: "#calendario" })))
+      .concat(ms.filter((m) => m.tipo === "compromisso" && m.data >= h && m.data <= limite).map((m) => ({ data: m.data, hora: m.unidade, titulo: m.titulo, id: m.id })))
       .sort((a, b) => compara(a.data + (a.hora || "99"), b.data + (b.hora || "99"))).slice(0, 6);
     const quando = (d) => d === h ? "hoje" : d === somaDias(h, 1) ? "amanhã" : paraData(d).toLocaleDateString("pt-BR", { weekday: "short", day: "numeric" }).replace(".", "");
     const segunda = segundaDe(h), semana = Array.from({ length: 7 }, (_, i) => somaDias(segunda, i));
     const habitos = doTipo("habito").filter((m) => !m.feita_em), livro = doTipo("livro").find((m) => !m.feita_em);
     const fez = (m, d) => (m.passos || []).includes(d);
     const din = resumoDoMes(mesDin);
-    const meuDia = `<div class="v-cab"><h2>Meu dia</h2><small class="apagada">${esc(paraData(h).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" }))}</small></div>
+    const meuDia = `<div class="v-cab" id="v-meudia"><h2>Meu dia</h2><small class="apagada">${esc(paraData(h).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" }))}</small></div>
       <div class="v-dia">
         <section class="v-meta"><h3>O que não pode faltar</h3>
           ${tarefas.length ? `<ul class="limpa v-passos">${tarefas.map((m) => `<li data-meta="${esc(m.id)}"><label class="${m.feita_em ? "ok" : ""}"><input type="checkbox" data-tarefa ${m.feita_em ? "checked" : ""}> <span>${esc(m.titulo)}</span></label><button type="button" class="icone-btn" data-tirar aria-label="Tirar ${esc(m.titulo)}">${IC.fechar}</button></li>`).join("")}</ul>` : ""}
           <form id="v-tarefa"><input type="text" name="t" maxlength="160" placeholder="Escreva e aperte Enter" aria-label="Nova tarefa do dia"><button type="submit" class="botao" aria-label="Adicionar tarefa">${IC.mais}</button></form>
-          <h3 class="v-h3b">Vem aí</h3>${agenda.length ? `<ul class="limpa v-agenda">${agenda.map((a) => `<li><time>${esc(quando(a.data))}${a.hora ? " " + a.hora : ""}</time><a href="${a.ir}">${esc(a.titulo)}</a></li>`).join("")}</ul>` : `<p class="apagada" style="font-size:13px">${antes ? "Os compromissos de 2027 aparecem aqui." : "Nada marcado nos próximos 7 dias."}</p>`}</section>
+          <h3 class="v-h3b">Vem aí</h3>${agenda.length ? `<ul class="limpa v-agenda">${agenda.map((a) => `<li><time>${esc(quando(a.data))}${a.hora ? " " + a.hora : ""}</time>${a.id ? `<button type="button" class="link-texto" data-meta="${esc(a.id)}" data-editar-meta>${esc(a.titulo)}</button>` : `<a href="${a.ir}">${esc(a.titulo)}</a>`}</li>`).join("")}</ul>` : `<p class="apagada" style="font-size:13px">${antes ? "Os compromissos de 2027 aparecem aqui." : "Nada marcado nos próximos 7 dias."}</p>`}</section>
         <section class="v-meta"><div class="v-rot"><h3>Hábitos da semana</h3><button type="button" class="botao mini" data-nova="habito">${IC.mais} Hábito</button></div>
           ${habitos.length ? `<div class="v-hab"><span></span>${semana.map((d, i) => `<b class="${d === h ? "hj" : ""}">${"STQQSSD"[i]}</b>`).join("")}
             ${habitos.map((m) => `<button type="button" class="link-texto v-hn" data-meta="${esc(m.id)}" data-editar-meta>${esc(m.titulo)}<small>${semana.filter((d) => fez(m, d)).length} de ${inteiro(m.alvo)}</small></button>${semana.map((d) => `<button type="button" class="v-hc ${fez(m, d) ? "on" : ""}" data-meta="${esc(m.id)}" data-hab="${d}" ${d > h ? "disabled" : ""} aria-pressed="${fez(m, d)}" aria-label="${esc(m.titulo)}, ${dataBR(d)}"></button>`).join("")}`).join("")}</div>`
@@ -4309,6 +4310,36 @@ CTA: texto`;
         <div class="v-lado"><section class="v-meta" ${livro ? `data-meta="${esc(livro.id)}"` : ""}><div class="v-rot"><h3>Minha leitura</h3>${livro ? `<button type="button" class="icone-btn" data-editar-meta aria-label="Editar o livro">${IC.editar}</button>` : `<button type="button" class="botao mini" data-nova="livro">${IC.mais} Livro</button>`}</div>
           ${livro ? `<p><b>${esc(livro.titulo)}</b></p>${barraM(progresso(livro).pct, livro.titulo)}<div class="v-pe"><small>página ${inteiro(livro.atual)} de ${inteiro(livro.alvo)}</small><span><button type="button" class="botao mini" data-pagina>Atualizar página</button>${progresso(livro).pct >= 100 ? `<button type="button" class="botao mini principal" data-feita>Terminei</button>` : ""}</span></div>` : `<p class="apagada" style="font-size:13px">Qual livro você está lendo?</p>`}</section>
           <a class="v-meta v-din" href="#valores"><h3>Dinheiro de ${esc(nomeDoMes(mesDin).split(" ")[0].toLowerCase())}</h3><p class="v-conta"><b>${reais(din.te - din.tg)}</b> sobrou</p><small>entrou ${reais(din.te)}, saiu ${reais(din.tg)}</small></a></div></div>`;
+
+    /* ----- agenda do mês, projetos, plano do ano e evolução ----- */
+    const u = E.vidaUI = E.vidaUI || { mes: antes ? `${ANO_META}-01` : h > fim ? `${ANO_META}-12` : mesAtual() };
+    const pri = `${u.mes}-01`, nDias = new Date(ANO_META, Number(u.mes.slice(5)), 0).getDate(), vazias = diasEntre(segundaDe(pri), pri);
+    const marcos = ms.filter((m) => (m.tipo === "compromisso" || (m.tipo === "data" && !m.feita_em)) && String(m.data || "").slice(0, 7) === u.mes).sort((a, b) => compara(a.data + (a.unidade || ""), b.data + (b.unidade || "")));
+    const agendaMes = `<section class="v-bloco" id="v-agenda"><div class="v-cab"><h2>Minha agenda</h2><div class="v-add"><button type="button" class="icone-btn" data-mes="-1" aria-label="Mês anterior" ${u.mes.endsWith("-01") ? "disabled" : ""}>‹</button><b class="v-mes">${esc(nomeDoMes(u.mes))}</b><button type="button" class="icone-btn" data-mes="1" aria-label="Próximo mês" ${u.mes.endsWith("-12") ? "disabled" : ""}>›</button><button type="button" class="botao principal" data-dia="${u.mes === h.slice(0, 7) ? h : pri}">${IC.mais} Compromisso</button></div></div>
+      <div class="v-cal">${"STQQSSD".split("").map((l) => `<b>${l}</b>`).join("")}${"<span></span>".repeat(vazias)}${Array.from({ length: nDias }, (_, i) => { const d = `${u.mes}-${pad(i + 1)}`, c = marcos.filter((m) => String(m.data).slice(0, 10) === d), t = E.entregas.filter((e) => e.data === d && e.formato !== "stories").length + E.calendario.filter((x) => x.data === d && !x.exemplo).length;
+        return `<button type="button" data-dia="${d}" class="${d === h ? "hj" : ""} ${c.length ? "tem" : ""}" aria-label="Dia ${i + 1}, ${plural(c.length, "compromisso", "compromissos")}. Adicionar"><i>${i + 1}</i>${c.slice(0, 2).map((m) => `<span>${esc(m.titulo)}</span>`).join("")}${c.length > 2 ? `<small>+${c.length - 2}</small>` : ""}${t ? `<small>${t} de trabalho</small>` : ""}</button>`; }).join("")}</div>
+      ${marcos.length ? `<ul class="limpa v-agenda">${marcos.map((m) => `<li><time>${dataBR(m.data).slice(0, 5)}${m.unidade && m.tipo === "compromisso" ? " " + esc(m.unidade) : ""}</time><button type="button" class="link-texto" data-meta="${esc(m.id)}" data-editar-meta>${esc(m.titulo)}</button></li>`).join("")}</ul>` : `<p class="apagada">Nenhum compromisso neste mês. Toque num dia pra marcar.</p>`}</section>`;
+
+    const projetos = doTipo("projeto").filter((m) => !m.feita_em);
+    const blocoProj = `<div class="v-cab" id="v-projetos"><h2>Projetos pessoais</h2><button type="button" class="botao principal" data-nova="projeto">${IC.mais} Projeto</button></div>
+      ${projetos.length ? `<div class="v-metas">${projetos.map((m) => { const p = progresso(m); return `<article class="v-meta" data-meta="${esc(m.id)}"><div class="v-rot">${esc(m.area || "Projeto")}<button type="button" class="icone-btn" data-editar-meta aria-label="Editar ${esc(m.titulo)}">${IC.editar}</button></div><h3>${esc(m.titulo)}</h3>
+        <ul class="limpa v-passos">${(m.passos || []).map((x, i) => `<li><label class="${x.ok ? "ok" : ""}"><input type="checkbox" data-passo="${i}" ${x.ok ? "checked" : ""}> ${esc(x.t)}</label></li>`).join("")}</ul>${barraM(p.pct, m.titulo)}
+        <div class="v-pe"><small>${p.falta ? (p.falta === 1 ? "falta 1 passo" : `faltam ${p.falta} passos`) : "tudo feito!"}${p.falta && dataValida(m.data) ? `, até ${dataBR(m.data)}` : ""}</small><button type="button" class="botao mini ${p.pct >= 100 ? "principal" : ""}" data-feita>Terminei</button></div></article>`; }).join("")}</div>` : `<p class="vazio">Nenhum projeto ainda. Crie um e divida em passos pequenos.</p>`}`;
+
+    const planos = doTipo("plano"), triAgora = antes ? 1 : Math.ceil(Number(h.slice(5, 7)) / 3);
+    const blocoPlano = `<div class="v-cab" id="v-plano"><h2>Meu plano do ano</h2><small class="apagada">${planos.length ? `${planos.filter((m) => m.feita_em).length} de ${planos.length} feitos` : "O que você quer fazer em cada parte do ano"}</small></div>
+      <div class="v-plano">${["Janeiro a março", "Abril a junho", "Julho a setembro", "Outubro a dezembro"].map((t, i) => { const q = String(i + 1), l = planos.filter((m) => m.area === q); return `<section class="v-meta ${i + 1 === triAgora ? "agora" : ""}"><h3>${t}</h3>
+        ${l.length ? `<ul class="limpa v-passos">${l.map((m) => `<li data-meta="${esc(m.id)}"><label class="${m.feita_em ? "ok" : ""}"><input type="checkbox" data-tarefa ${m.feita_em ? "checked" : ""}> <span>${esc(m.titulo)}</span></label><button type="button" class="icone-btn" data-tirar aria-label="Tirar ${esc(m.titulo)}">${IC.fechar}</button></li>`).join("")}</ul>` : ""}
+        <form class="v-linha-nova" data-plano="${q}"><input type="text" name="t" maxlength="160" placeholder="Novo passo" aria-label="Novo passo de ${t.toLowerCase()}"><button type="submit" class="botao" aria-label="Adicionar em ${t.toLowerCase()}">${IC.mais}</button></form></section>`; }).join("")}</div>`;
+
+    const meses = Array.from({ length: 12 }, (_, i) => `${ANO_META}-${pad(i + 1)}`), passou = (m) => m <= h.slice(0, 7);
+    const evo = [
+      ["Dinheiro recebido", meses.map((m) => passou(m) ? resumoDoMes(m).te : 0), (v) => reais(v), "soma"],
+      ["Conteúdos postados", meses.map((m) => E.entregas.filter((e) => e.situacao === "postado" && String(e.data).slice(0, 7) === m).length), inteiro, "soma"],
+      ["Seguidores ganhos", meses.map((m) => { const l = E.seguidores.filter((x) => String(x.data).slice(0, 7) === m).sort((a, b) => compara(a.data, b.data)); const a = E.seguidores.filter((x) => String(x.data).slice(0, 7) < m).sort((a, b) => compara(b.data, a.data))[0] || l[0]; return l.length ? num(l[l.length - 1].total) - num(a.total) : 0; }), inteiro, "soma"]
+    ];
+    const blocoEvo = `<div class="v-cab" id="v-evolucao"><h2>Minha evolução</h2><small class="apagada">Conta sozinha, mês a mês</small></div>
+      <div class="v-metas">${evo.map(([t, v, f]) => { const mx = Math.max(1, ...v); return `<section class="v-meta"><h3>${t}</h3><p class="v-conta"><b>${f(v.reduce((a, b) => a + b, 0))}</b> em ${ANO_META}</p><div class="v-evo" role="img" aria-label="${esc(t + ": " + v.map((x, i) => "JFMAMJJASOND"[i] + " " + f(x)).join(", "))}">${v.map((x, i) => `<span title="${esc(nomeDoMes(meses[i]) + ": " + f(x))}"><i style="height:${Math.max(0, x) / mx * 100}%"></i><b>${"JFMAMJJASOND"[i]}</b></span>`).join("")}</div></section>`; }).join("")}</div>`;
 
     const sugestoes = [
       { tipo: "numero", titulo: "Receber R$ 30.972 no ano", area: "Dinheiro", fonte: "renda", alvo: num(ajuste("meta_mes", 2581)) * 12, unidade: "R$" },
@@ -4327,6 +4358,8 @@ CTA: texto`;
           <div class="v-meses" aria-label="Meses do ano">${"JFMAMJJASOND".split("").map((l, i) => `<span class="${i + 1 < mesAgora ? "foi" : i + 1 === mesAgora ? "agora" : ""}">${l}</span>`).join("")}</div>
           <p class="v-dias">${antes ? `Começa em <b>${plural(diasEntre(h, ini), "dia", "dias")}</b>` : `Dia <b>${diaAno}</b> de 365, faltam ${365 - diaAno}`}</p></div></header>
 
+      <nav class="v-ir" aria-label="Partes do Meu 2027">${[["v-meudia", "Meu dia"], ["v-agenda", "Agenda"], ["v-metas", "Metas"], ["v-projetos", "Projetos"], ["v-plano", "Plano do ano"], ["v-evolucao", "Evolução"], ["v-feitos", "Já fiz"]].map(([i, t]) => `<button type="button" class="chip" data-ir="${i}">${t}</button>`).join("")}</nav>
+
       <div class="v-topo">${cartSeg}
         ${dGrande ? `<section class="v-data" data-meta="${esc(dGrande.id)}"><div class="v-rot">Contagem regressiva<button type="button" class="icone-btn" data-editar-meta aria-label="Editar ${esc(dGrande.titulo)}">${IC.editar}</button></div>
           <p class="v-num">${faltaDia(dGrande.data)[0]}</p><p class="v-un">${faltaDia(dGrande.data)[1]}</p><h2>${esc(dGrande.titulo)}</h2><p>${esc(dGrande.obs || dataBR(dGrande.data))}</p></section>` : ""}</div>
@@ -4335,7 +4368,9 @@ CTA: texto`;
 
       ${meuDia}
 
-      <div class="v-cab"><h2>Minhas metas</h2><div class="v-add"><button type="button" class="botao" data-nova="data">${IC.mais} Data especial</button><button type="button" class="botao" data-nova="passos">${IC.mais} Lista de passos</button><button type="button" class="botao principal" data-nova="numero">${IC.mais} Meta com número</button></div></div>
+      ${agendaMes}
+
+      <div class="v-cab" id="v-metas"><h2>Minhas metas</h2><div class="v-add"><button type="button" class="botao" data-nova="data">${IC.mais} Data especial</button><button type="button" class="botao" data-nova="passos">${IC.mais} Lista de passos</button><button type="button" class="botao principal" data-nova="numero">${IC.mais} Meta com número</button></div></div>
       ${outras.length ? `<div class="v-metas">${outras.map((m) => { const p = progresso(m); return `<article class="v-meta" data-meta="${esc(m.id)}">
           <div class="v-rot">${esc(m.area || "Meta")}<button type="button" class="icone-btn" data-editar-meta aria-label="Editar ${esc(m.titulo)}">${IC.editar}</button></div><h3>${esc(m.titulo)}</h3>
           ${m.tipo === "passos" ? `<ul class="limpa v-passos">${(m.passos || []).map((x, i) => `<li><label class="${x.ok ? "ok" : ""}"><input type="checkbox" data-passo="${i}" ${x.ok ? "checked" : ""}> ${esc(x.t)}</label></li>`).join("")}</ul>` : `<p class="v-conta"><b>${mostraValor(m, p.v)}</b> de ${mostraValor(m, m.alvo)}${m.unidade && m.unidade !== "R$" ? " " + esc(m.unidade) : ""}</p>`}
@@ -4344,9 +4379,14 @@ CTA: texto`;
             <span>${m.tipo === "numero" && m.fonte === "manual" ? `<button type="button" class="botao mini" data-mais1 aria-label="Somar em ${esc(m.titulo)}">+ somar</button>` : ""}<button type="button" class="botao mini ${p.pct >= 100 ? "principal" : ""}" data-feita>Já fiz</button></span></div></article>`; }).join("")}</div>` : `<p class="vazio">Sua primeira meta está ali em cima. Coloque as outras ou toque numa ideia aqui embaixo.</p>`}
       ${sug.length ? `<div class="v-sug"><span>Ideias pra começar:</span>${sug.map((x) => `<button type="button" class="chip" data-sug="${sugestoes.indexOf(x)}">+ ${esc(x.titulo)}</button>`).join("")}</div>` : ""}
 
-      <div class="v-base"><section class="v-foco"><h2>Foco de ${esc(nomeDoMes(`${ANO_META}-${chaveFoco}`).split(" ")[0].toLowerCase())}</h2><textarea id="v-foco" rows="4" placeholder="O que não pode faltar neste mês?" aria-label="Foco do mês">${esc(foco[chaveFoco] || "")}</textarea><small>Salva sozinho quando você sai do campo.</small></section>
+      ${blocoProj}
+      ${blocoPlano}
+      ${blocoEvo}
+
+      <div class="v-base" id="v-feitos"><section class="v-foco"><h2>Foco de ${esc(nomeDoMes(`${ANO_META}-${chaveFoco}`).split(" ")[0].toLowerCase())}</h2><textarea id="v-foco" rows="4" placeholder="O que não pode faltar neste mês?" aria-label="Foco do mês">${esc(foco[chaveFoco] || "")}</textarea><small>Salva sozinho quando você sai do campo.</small></section>
         <section class="v-feitos"><div class="v-cab"><h2>O que eu já fiz</h2><button type="button" class="botao mini" data-nova="feito">${IC.mais} Conquista</button></div>
-          ${feitas.length ? `<ol class="limpa">${feitas.map((m) => `<li data-meta="${esc(m.id)}"><time>${esc(paraData(m.feita_em).toLocaleDateString("pt-BR", { day: "2-digit", month: "short" }).replace(".", ""))}</time><span><b>${esc(m.titulo)}</b>${m.obs ? `<br><small>${esc(m.obs)}</small>` : ""}</span><button type="button" class="link-texto" data-voltar>${m.tipo === "feito" ? "editar" : "voltar"}</button></li>`).join("")}</ol>` : `<p class="vazio">Aqui vão aparecer as suas vitórias do ano, uma por uma.</p>`}</section></div></div>`;
+          ${feitas.length ? `<ol class="limpa">${feitas.map((m) => `<li data-meta="${esc(m.id)}"><time>${esc(paraData(m.feita_em).toLocaleDateString("pt-BR", { day: "2-digit", month: "short" }).replace(".", ""))}</time><span><b>${esc(m.titulo)}</b>${m.obs ? `<br><small>${esc(m.obs)}</small>` : ""}</span><button type="button" class="link-texto" data-voltar>${m.tipo === "feito" ? "editar" : "voltar"}</button></li>`).join("")}</ol>` : `<p class="vazio">Aqui vão aparecer as suas vitórias do ano, uma por uma.</p>`}</section></div>
+      <p class="v-copia"><button type="button" class="botao" id="v-copia">${IC.baixar} Baixar uma cópia de tudo</button> <small>Guarda num arquivo tudo o que está no painel.</small></p></div>`;
 
     const achar = (e) => { const c = e.target.closest("[data-meta]"); return c && E.metas.find((m) => m.id === c.dataset.meta); };
     const mudar = async (m, v, aviso) => { const s = await gravar("metas", v, m.id); if (s) { Object.assign(m, s); if (aviso) recado(aviso); } desenhar(); };
@@ -4354,6 +4394,10 @@ CTA: texto`;
       const b = e.target.closest("button"); if (!b) return;
       const m = achar(e), d = b.dataset;
       if (d.nova) formMeta(null, d.nova);
+      else if (d.ir) $("#" + d.ir, el).scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth", block: "start" });
+      else if (d.mes) { const y = scrollY; u.mes = `${ANO_META}-${pad(Number(u.mes.slice(5)) + Number(d.mes))}`; desenhar(); scrollTo(0, y); }
+      else if (d.dia) formMeta(null, "compromisso", { data: d.dia });
+      else if (b.id === "v-copia") baixarTudo(b);
       else if (d.hab) mudar(m, { passos: fez(m, d.hab) ? m.passos.filter((x) => x !== d.hab) : (m.passos || []).concat(d.hab) });
       else if (d.sugHab) { const [t, n] = d.sugHab.split("|"), s = await gravar("metas", { ano: ANO_META, tipo: "habito", titulo: t, alvo: Number(n) }); if (s) { E.metas.push(s); desenhar(); } }
       else if ("tirar" in d) { if (await apagar("metas", m.id)) { E.metas = E.metas.filter((x) => x !== m); desenhar(); } }
@@ -4375,6 +4419,10 @@ CTA: texto`;
       e.preventDefault(); const t = e.target.t.value.trim(); if (!t) return;
       const s = await gravar("metas", { ano: ANO_META, tipo: "tarefa", titulo: t }); if (s) { E.metas.push(s); desenhar(); $("#v-tarefa input").focus(); }
     });
+    $$("[data-plano]", el).forEach((f) => f.addEventListener("submit", async (e) => {
+      e.preventDefault(); const t = f.t.value.trim(), q = f.dataset.plano; if (!t) return;
+      const s = await gravar("metas", { ano: ANO_META, tipo: "plano", area: q, titulo: t }); if (s) { E.metas.push(s); desenhar(); $(`[data-plano="${q}"] input`).focus({ preventScroll: true }); }
+    }));
     el.addEventListener("change", async (e) => {
       if ("tarefa" in e.target.dataset) mudar(achar(e), { feita_em: e.target.checked ? hoje() : null });
       if (e.target.dataset.passo != null) { const m = achar(e), ps = copia(m.passos); ps[Number(e.target.dataset.passo)].ok = e.target.checked; mudar(m, { passos: ps }, ps.every((x) => x.ok) ? "Todos os passos feitos! Toque em Já fiz." : ""); }
@@ -4382,23 +4430,38 @@ CTA: texto`;
     });
   }
 
-  function formMeta(m, tipo) {
-    const campos = [{ nome: "titulo", rotulo: tipo === "habito" ? "Hábito" : tipo === "livro" ? "Nome do livro" : tipo === "feito" ? "O que você conquistou" : tipo === "data" ? "O que vai acontecer" : "Sua meta", obrigatorio: true, inteiro: true }];
+  /* cópia de segurança: lê tudo de novo e só entrega o arquivo se nada falhou */
+  async function baixarTudo(b) {
+    b.disabled = true; recado("Juntando tudo, só um instante");
+    const tudo = {}, falhou = [];
+    for (const t of Object.keys(CAMPOS)) { tudo[t] = await ler(t); if (!tabelaOk[t]) falhou.push(t); }
+    b.disabled = false;
+    if (falhou.length) { recado(`Não consegui ler: ${falhou.join(", ")}. A cópia não foi feita, tente de novo.`, true); return; }
+    const url = URL.createObjectURL(new Blob([JSON.stringify({ feita_em: new Date().toISOString(), dados: tudo }, null, 1)], { type: "application/json" }));
+    const a = document.createElement("a"); a.href = url; a.download = `copia-do-painel-${hoje()}.json`;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+    recado("Cópia baixada");
+  }
+  function formMeta(m, tipo, base) {
+    const campos = [{ nome: "titulo", rotulo: tipo === "habito" ? "Hábito" : tipo === "livro" ? "Nome do livro" : tipo === "feito" ? "O que você conquistou" : tipo === "data" ? "O que vai acontecer" : tipo === "compromisso" ? "Compromisso" : tipo === "projeto" ? "Nome do projeto" : "Sua meta", obrigatorio: true, inteiro: true }];
     if (tipo === "habito") campos.push({ nome: "alvo", rotulo: "Vezes por semana", tipo: "number" });
     if (tipo === "livro") campos.push({ nome: "alvo", rotulo: "Total de páginas", tipo: "number" }, { nome: "atual", rotulo: "Página de agora", tipo: "number" });
-    if (!["feito", "habito", "livro"].includes(tipo)) campos.push({ nome: "area", rotulo: "Área da vida", sugestoes: AREAS_META.concat(E.metas.map((x) => x.area)) });
+    if (!["feito", "habito", "livro", "compromisso"].includes(tipo)) campos.push({ nome: "area", rotulo: "Área da vida", sugestoes: AREAS_META.concat(E.metas.map((x) => x.area)) });
     if (tipo === "numero") campos.push({ nome: "fonte", rotulo: "Quem atualiza o número", tipo: "select", opcoes: FONTES_META }, { nome: "alvo", rotulo: "Quero chegar em", tipo: "number", passo: "0.01" }, { nome: "atual", rotulo: "Já tenho (se você mesma atualiza)", tipo: "number", passo: "0.01" }, { nome: "unidade", rotulo: "Unidade", placeholder: "km, livros, R$...", sugestoes: ["R$", "vídeos", "livros", "kg", "treinos"] });
-    if (tipo === "passos") campos.push({ nome: "lista", rotulo: "Passos (um por linha)", tipo: "textarea" });
+    if (tipo === "compromisso") campos.push({ nome: "data", rotulo: "Dia", tipo: "date", obrigatorio: true }, { nome: "unidade", rotulo: "Hora (se tiver)", tipo: "time" });
+    if (tipo === "projeto") campos.push({ nome: "data", rotulo: "Quero terminar até (se quiser)", tipo: "date" });
+    if (tipo === "passos" || tipo === "projeto") campos.push({ nome: "lista", rotulo: "Passos (um por linha)", tipo: "textarea" });
     if (tipo === "data") campos.push({ nome: "data", rotulo: "Data", tipo: "date", obrigatorio: true }, { nome: "destaque", rotulo: "Mostrar em destaque no topo", tipo: "checkbox", inteiro: true });
     if (tipo === "feito") campos.push({ nome: "feita_em", rotulo: "Quando", tipo: "date", obrigatorio: true });
     campos.push({ nome: "obs", rotulo: "Observação", tipo: "textarea" });
     abrirFormulario({
-      titulo: m ? "Editar" : { numero: "Nova meta com número", passos: "Nova lista de passos", data: "Nova data especial", habito: "Novo hábito", livro: "Novo livro", feito: "Nova conquista" }[tipo],
-      valores: m ? Object.assign({}, m, { lista: (m.passos || []).map((x) => x.t).join("\n") }) : { fonte: "manual", atual: 0, alvo: tipo === "habito" ? 3 : 0, feita_em: hoje() }, campos,
+      titulo: m ? "Editar" : { numero: "Nova meta com número", passos: "Nova lista de passos", data: "Nova data especial", habito: "Novo hábito", compromisso: "Novo compromisso", projeto: "Novo projeto", livro: "Novo livro", feito: "Nova conquista" }[tipo],
+      valores: m ? Object.assign({}, m, { lista: (m.passos || []).map((x) => x.t).join("\n") }) : Object.assign({ fonte: "manual", atual: 0, alvo: tipo === "habito" ? 3 : 0, feita_em: hoje() }, base), campos,
       aoSalvar: async (o) => {
         if (["numero", "habito", "livro"].includes(tipo) && !(o.alvo > 0)) { recado(tipo === "habito" ? "Diga quantas vezes por semana." : tipo === "livro" ? "Diga quantas páginas o livro tem." : "Diga em que número quer chegar.", true); return false; }
         if (tipo === "habito") o.alvo = Math.min(7, Math.round(o.alvo));
-        if (tipo === "passos") { const velhos = (m && m.passos) || []; o.passos = o.lista.split("\n").map((t) => t.trim()).filter(Boolean).map((t) => ({ t, ok: velhos.some((x) => x.t === t && x.ok) })); delete o.lista; if (!o.passos.length) { recado("Coloque pelo menos um passo.", true); return false; } }
+        if (tipo === "passos" || tipo === "projeto") { const velhos = (m && m.passos) || []; o.passos = o.lista.split("\n").map((t) => t.trim()).filter(Boolean).map((t) => ({ t, ok: velhos.some((x) => x.t === t && x.ok) })); delete o.lista; if (!o.passos.length) { recado("Coloque pelo menos um passo.", true); return false; } }
+        if (tipo === "compromisso") { if (String(o.data).slice(0, 4) !== String(ANO_META)) { recado(`Escolha um dia de ${ANO_META}.`, true); return false; } o.unidade = o.unidade || ""; }
         if (!m) { o.tipo = tipo; o.ano = ANO_META; if (o.fonte === "seguidores") { const s = seguidoresHoje(); o.inicial = s ? s.total : 0; } }
         /* só um destaque por vez */
         if (tipo === "data" && o.destaque) for (const x of E.metas.filter((y) => y.tipo === "data" && y.destaque && y !== m)) { const s = await gravar("metas", { destaque: false }, x.id); if (s) Object.assign(x, s); }

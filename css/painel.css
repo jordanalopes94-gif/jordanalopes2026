@@ -731,3 +731,47 @@ label.botao{cursor:pointer}
   .faixa-numeros>div{padding:12px 13px}
   .faixa-numeros strong{font-size:16px}
 }
+
+@media (max-width:1240px){.vida .v-plano{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.vida .v-plano{grid-template-columns:1fr}}
+/* Meu 2027: atalhos, agenda, projetos, plano e evolução */
+.v-ir{display:flex;gap:8px;flex-wrap:wrap}
+.vida [id^=v-]{scroll-margin-top:16px}
+.v-bloco{background:var(--papel);border:1px solid var(--linha);border-radius:var(--raio);padding:20px 22px;display:flex;flex-direction:column;gap:14px}
+.v-bloco .v-add{align-items:center}
+.v-mes{font:400 17px/1.2 var(--slab);min-width:170px;text-align:center}
+.v-bloco .icone-btn{font-size:22px;line-height:1}
+.v-bloco .icone-btn:disabled{opacity:.3}
+.v-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.v-cal>b{font-size:11.5px;color:var(--tinta-suave);text-align:center}
+.v-cal>button{min-height:78px;border:1px solid var(--linha);border-radius:10px;background:var(--fundo);padding:7px 8px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:3px;overflow:hidden}
+.v-cal>button:hover{border-color:var(--brasa)}
+.v-cal i{font-style:normal;font-weight:800;font-size:13px}
+.v-cal button span{font-size:11px;font-weight:700;background:var(--brasa);color:#fff6ec;border-radius:5px;padding:2px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.v-cal small{font-size:10.5px;color:var(--tinta-suave)}
+.v-cal .hj{border:2px solid var(--brasa)}
+.v-agenda .link-texto{text-align:left;color:var(--tinta);text-decoration:none;overflow-wrap:anywhere}
+.v-agenda .link-texto:hover{text-decoration:underline}
+.v-bloco .v-agenda li{grid-template-columns:92px 1fr;font-size:14px}
+.v-plano{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:start}
+.v-plano .agora{border:2px solid var(--brasa)}
+.v-plano .v-passos li{display:flex;justify-content:space-between;gap:4px}
+.v-plano .v-passos label{flex:1;min-width:0;overflow-wrap:anywhere}
+.v-linha-nova{display:flex;gap:6px}
+.v-linha-nova input{flex:1;min-width:0}
+.v-evo{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;height:96px}
+.v-evo span{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%;min-height:0;border-bottom:0}
+.v-evo i{display:block;width:100%;background:var(--brasa);border-radius:4px 4px 0 0;flex:0 1 auto}
+.v-evo b{font-size:10.5px;color:var(--tinta-suave);border-top:1px solid var(--linha);width:100%;text-align:center;padding-top:3px;flex:0 0 auto}
+.v-copia{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.v-copia small{color:var(--tinta-suave)}
+@media (max-width:640px){
+  .v-bloco{padding:16px 14px}
+  .v-cal{gap:3px}
+  .v-cal>button{min-height:46px;padding:5px;align-items:center}
+  .v-cal button span,.v-cal small{font-size:0;width:7px;height:7px;padding:0;border-radius:50%;background:var(--brasa)}
+  .v-cal small{background:var(--ouro)}
+  .v-bloco .v-add{justify-content:space-between}
+  .v-mes{min-width:0;flex:1;font-size:16px;white-space:nowrap}
+  .v-bloco .v-add .botao{flex:1 0 100%}
+}
